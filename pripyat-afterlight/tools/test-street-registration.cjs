@@ -62,9 +62,10 @@ const matches=checks.map(([way,card,x,z])=>{
 });
 assert.equal(matches.filter(o=>o.offsetM<=0).length,24);
 // v9 addresses the previously series-only w84141480 using the named
-// comparison in RESIDENTIAL-DISTRICT-FIVE.md; retain all earlier matches.
+// comparison in RESIDENTIAL-DISTRICT-FIVE.md. RESIDENTIAL-LENINA.md
+// verifies both offset wings of w84141598 independently in v11.
 assert.deepEqual(matches.filter(o=>o.evidence==='photo').map(o=>o.id).sort(),[
-  'w84141257','w84141266','w84141372','w84141388','w84141480','w84141646','w84141888','w84141956'
+  'w84141257','w84141266','w84141372','w84141388','w84141480','w84141598','w84141646','w84141888','w84141956'
 ]);
 // Projection of the roof corners on a 960x640 reference, estimated using
 // ONLY the two foreground roofs, not the three background roofs.

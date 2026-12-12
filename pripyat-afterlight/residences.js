@@ -47,7 +47,7 @@
     return {p, q, L, angle: Math.atan2(p[1] - q[1], q[0] - p[0])};
   }
 
-  function contour(points, hole) {
+  function contour(points, hole, keepNodes=false) {
     // Every local +Z faces outside. Retain all actual returns and recesses but
     // eliminate redundant vertices that would interrupt a run of panels.
     let p = points.slice();
@@ -56,7 +56,9 @@
       return n + x * v - z * u;
     }, 0);
     if ((area > 0) !== hole) p.reverse();
-    p = p.filter((q, i) => {
+    // Two galleries on the avenue split at mapped joints also used by
+    // the far model. Preserve these only when the profile requests it.
+    if(!keepNodes)p = p.filter((q, i) => {
       const a = p[(i + p.length - 1) % p.length], c = p[(i + 1) % p.length];
       return Math.cos(face(a,q).angle - face(q,c).angle) < .9996;
     });

@@ -2,6 +2,61 @@
   "scope": "OSM building footprints of the current navigable city scene; individual models here cover external architecture, never signify matched interiors or a scan.",
   "models": [
     {
+      "osm": "w278811217",
+      "label": "Колоннада между ДК «Энергетик» и рестораном",
+      "evidence": "22 OSM turns, upper view from 2007, opposite angle from 2009, twelve pier axes fitted to the panorama published in 2014, and lower oblique view from 2016. Two walkable park crossings. The adjoining restaurant end has one small opening, not four shop bays.",
+      "source": [
+        "https://www.openstreetmap.org/way/278811217",
+        "https://www.openstreetmap.org/way/205936235",
+        "https://commons.wikimedia.org/wiki/File:Pripjat_Panorama.jpg",
+        "https://commons.wikimedia.org/wiki/File:Pripyat_Hotel_Polissya_2009.jpg",
+        "https://photodocumentalist.org.ua/2014/pripyat/",
+        "https://commons.wikimedia.org/wiki/File:Chernobyl_30_Years_after_%E2%80%93_Public_Domain_CC0_-_44797440412.jpg"
+      ],
+      "unknown": [
+        "unseen sections of soffit, individual roof cells, exact structural sections, pier positions and grade",
+        "precise step count, 2010 finishes and damage, frame details, glazing and side door; no restaurant interior"
+      ]
+    },
+    {
+      "osm": "w279247051",
+      "label": "«Світлячок», ул. Дружбы Народов, 2А",
+      "evidence": "Single-storey shop (DomoPhoto 298470) identified by the approach from the bus station and dormitories 4 and 3. I. Kropyvnytskyi's 1974–75 album spread, PastVu 1424350: 12 bays on the long face, six ornamental storefront bays and six blind bays under transoms. 11 bays between the twelve projecting fins on the entrance side. Fit to 12 horizontal stations per face: 1.59 and 0.74 px RMS, respectively, including an estimated 68 px gutter loss. IAEA October 1986 Annex I, no. 371 and fig. I-16 support the location and a secondary pair of leaves on the eastern face.",
+      "source": [
+        "https://www.openstreetmap.org/way/279247051",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/298470/",
+        "https://uma.lvivcenter.org/uk/photos/6349",
+        "https://pastvu.com/p/1424350",
+        "https://pastvu.com/_p/a/8/6/s/86s8ogj73v55vsxgsc.jpg",
+        "https://pikabu.ru/story/doavariynyie_fotografii_goroda_pripyat_5424817",
+        "https://www-pub.iaea.org/MTCD/publications/PDF/TE_1678_CD/Reports/Theme_2_WorkingGroup2%28Urban%20Areas%29/Environmental%20ModellingofRemediationofUrbanContaminatedAreas.pdf#page=170"
+      ],
+      "unknown": [
+        "Historical street exterior, not a present-day survey. Rear closure, precise heights, depth of the entrance pocket, glazing profiles, motifs, colours and width of paving inferred. The later east diagram is schematic. Neighbouring market w279247074, outhouse and parking are not included. No interior route."
+      ]
+    },
+    {
+      "osm": "w209878492",
+      "label": "Пищеблок МСЧ‑126",
+      "evidence": "Named one-storey, 12.89 × 21.63 m rectangle. Short end and longer elevation linked by oblique 11, east courtyard pair, entrance views 15–18 and cross-album comparison. Separate ceramic slips, lost render, masonry, twelve window openings, slatted covers, steps and three mapped footways.",
+      "source": [
+        "CATERING.md",
+        "https://www.openstreetmap.org/way/209878492",
+        "https://www.openstreetmap.org/way/845502994",
+        "https://static.wikia.nocookie.net/pripyat/images/9/9a/При5_мсч-126_род_11.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/8/88/При5_мсч-126_пищеблок_01.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/d/dd/При5_мсч-126_пищеблок_03.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/4/45/При5_мсч-126_пищеблок_13.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/d/de/При5_мсч-126_пищеблок_16.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/3/3d/При5_мсч-126_молочная_кухня_02.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/1/1e/При5_мсч-126_молочная_кухня_03.jpg/revision/latest?path-prefix=ru&format=original"
+      ],
+      "unknown": [
+        "Some exterior views are indexed under the neighbouring dairy kitchen. Assignment based on the footprint, relative position and matching facade, not the shared captions. No confirmed exposure dates.",
+        "Heights, north and west elevations, roof furniture and the exact pattern of damage are approximate. No assumed interior or raised link."
+      ]
+    },
+    {
       "osm": "w769145670",
       "label": "Будка у колеса",
       "evidence": "one facade photograph / ground-level view, plan contour",
@@ -599,6 +654,26 @@
         "Heights, camera calibration, stair projections, secondary openings, vegetation and date of individual losses are inferred. Camera residuals are in-sample, not a survey.",
         "East wall undeciphered, closed without assumed windows. The gallery is exterior; no interior plan or signage reconstructed."
       ]
+    },
+    {
+      "osm": "w84141641",
+      "label": "Детский сад № 3 «Солнышко»",
+      "evidence": "Lenin Ave 16-A. All 20 corners of w84141641 lie in the named no. 3 campus w776620968. Two lengths of w776620975 face the footways. DomoPhoto 328981 (1975) and 328982 (date uncertain): stepped dark frieze, end-wall ball motif, gateside metal fans, shade, slide. Forgotten Chernobyl 2019-01-14: courtyard, windows, broken toy piano. See tools/SUNSHINE.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141641",
+        "https://www.openstreetmap.org/way/776620968",
+        "https://www.openstreetmap.org/way/776620975",
+        "https://www.openstreetmap.org/way/279284204",
+        "https://www.openstreetmap.org/way/279284205",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/photo/328981/",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/photo/328982/",
+        "https://www.forgottenchernobyl.net/kindergarten-no-3-sunshine-in-pripyat"
+      ],
+      "unknown": [
+        "exact year represented, design designation, colours and hidden elevations",
+        "position of gate opening, inner path, relative placement and survival of yard equipment",
+        "which courtyard the winter photo shows, stair dimensions and room location of the piano; no indoor access"
+      ]
     }
   ],
   "otherObjects": [
@@ -650,6 +725,22 @@
       ],
       "unknown": [
         "absolute height, full rail count, missing sections, precise gate placement, submerged elements and condition on any one date"
+      ]
+    },
+    {
+      "osm": "w531017912",
+      "label": "Проход и каменная стенка у набережной",
+      "evidence": "Mapped dry-stone wall (height 0.8 m) and pedestrian approach. Large square paving seen in two historic forecourt photographs; vegetated stair setting in 2008 and 2013. See tools/SHORE-WALK.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/531017912",
+        "https://www.openstreetmap.org/way/279475358",
+        "https://www.openstreetmap.org/way/531017917",
+        "https://old-lighting.ru/ru/excursions/ekskursiya-v-pripyat-chast-1-3",
+        "https://mikhed.com/uk/world/2008-08-zone-pripyat.html",
+        "https://swalker.ru/goroda/2510-chernobylskaya-zona-otchuzhdeniya-osen-2013.html"
+      ],
+      "unknown": [
+        "Width, stone colours and bond, number and dimensions of flags, losses, path surface. Existing stair is wider than mapped, shortening east end by 1.90 m. Gallery support rows still differ from the archive photos."
       ]
     }
   ]

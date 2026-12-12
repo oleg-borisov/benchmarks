@@ -176,11 +176,17 @@ window.Zone = (() => {
     const faces=T.ShapeUtils.triangulateShape(shape,cut);
     const coords=shape.concat(...cut).map(p=>[p.x,y,p.y]),uv=coords.map(p=>[p[0]/scale,p[2]/scale]);
     const ground=this.field.elevation&&y<.10&&material!=='water';
-    const edges=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[2]-b[2]));
+    // A local edge rule can refine existing 21 m leaves only. Adjacent
+    // faces share their split decision, avoiding height cracks at the seam.
+    const detail=ground&&window.cityGradeDetail?.(points,material,y);
+    const edges=(a,b)=>{
+      const d=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[2]-b[2]));
+      return detail&&d<=21&&!detail.refine(a,b)?0:d;
+    };
     const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2);
     const tri=(a,b,c,u,v,w)=>{
       const ab=edges(a,b),bc=edges(b,c),ca=edges(c,a);
-      if(ground&&Math.max(ab,bc,ca)>21){
+      if(ground&&Math.max(ab,bc,ca)>(detail?.span??21)){
         if(ab>=bc&&ab>=ca){const p=mid(a,b),q=mid(u,v);tri(a,p,c,u,q,w);tri(p,b,c,q,v,w);}
         else if(bc>=ca){const p=mid(b,c),q=mid(v,w);tri(a,b,p,u,v,q);tri(a,p,c,u,q,w);}
         else{const p=mid(c,a),q=mid(w,u);tri(a,b,p,u,v,q);tri(p,b,c,q,v,w);}

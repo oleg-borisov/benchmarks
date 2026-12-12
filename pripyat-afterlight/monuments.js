@@ -1,10 +1,10 @@
 /*
  * The civic centre, in metres. +Z is the front of each building.
  *
- * Plan envelopes and the open pergola follow © OpenStreetMap contributors,
+ * Plan envelopes and the curved colonnade follow © OpenStreetMap contributors,
  * https://www.openstreetmap.org/copyright (ODbL): r9198635, w357266685,
  * w205936235, w776612520, w278811217, r4122139. Heights, glazing and deterioration are
- * an interpretation, not surveyed or historical measurements. Three calibrated stone maps: tools/CIVIC.md.
+ * an interpretation, not surveyed or historical measurements. Three calibrated stone maps: tools/CIVIC.md. Arcade: tools/COLONNADE.md.
  *
  * Exterior references, on https://commons.wikimedia.org/wiki/File:
  * Palace_of_Culture_Front.jpg, Community_Center_Pripyat,_Ukraine_(11383813125).jpg,
@@ -790,13 +790,35 @@
         spall(b,r,sx,1.39,5.822,4,1.61,.44);
       }
     }
-    for(const z of [-6.25,-2.54,1.22,4.94]){
-      b.box(-19.12,2.019,z,.342,1.332,3.77,0x948777,'civicMasonry');
-      b.box(-19.12,5.93,z,.35,.99,3.77,0xaca490,'civicMasonry');
-      b.box(-19.12,4.024,z-1.785,.414,2.842,.299,0xbdb6a8,'civicMasonry');
-      b.box(-19.1,4.024,z,.12,2.84,.092,0x73563b,'metal');
-      if(z!==1.22)b.plane(-19.128,4.024,z,3.41,2.77,0xffffff,'vitre',-Math.PI/2);
-    }
+    // West return under the arcade. One low aperture between otherwise blank
+    // panels, not a row of four shop windows. OSM n7274995078 fixes a side
+    // entrance but not its appearance: keep the leaf and collider closed.
+    const wall=(l,r,bottom,top)=>{
+      const n=Math.ceil((r-l)/.674);
+      b.box(-19.032,(bottom+top)/2,(l+r)/2,.436,top-bottom,r-l,0x897e70,'civicGrime');
+      for(let j=0;j<n;j++){
+        const w=(r-l)/n;
+        b.box(-19.274,(bottom+top)/2,(l+r)/2+w*(j-(n-1)/2),
+          .058,top-bottom,w-.011,j%4?0xddd4c3:0xd3c9b8,'civicMasonry');
+      }
+    };
+    wall(-8.14,-3.18,1.37,6.52);
+    wall(-3.18,-1.14,1.37,1.614);
+    wall(-3.18,-1.14,3.407,6.52);
+    wall(-1.14,5.567,1.37,6.52);
+    wall(5.567,6.931,3.714,6.52);
+    wall(6.931,7.53,1.37,6.52);
+    b.box(-19.142,1.594,-2.16,.592,.097,2.184,0x9b9589,'civicGrime',0,0,.029);
+    for(const z of [-3.132,-2.16,-1.188])b.box(-19.083,2.512,z,.133,1.811,.078,0x614d42,'wood');
+    for(const y of [1.681,3.037,3.363])b.box(-19.082,y,-2.16,.142,.077,1.991,0x5c493e,'wood');
+    b.plane(-19.035,2.359,-2.646,.887,1.272,0xffffff,'vitre',-Math.PI/2);
+    b.plane(-19.035,3.201,-1.674,.887,.233,0xffffff,'vitre',-Math.PI/2);
+    // A short recessed return keeps the view inside the surviving volume.
+    b.box(-17.054,2.838,-2.144,.14,3.052,3.658,0x675e51,'civicGrime');
+    b.box(-18.083,2.838,-3.877,2.01,3.052,.137,0x706358,'civicGrime');
+    b.box(-19.055,2.539,6.249,.106,2.313,1.36,0x5e4436,'wood');
+    for(const z of [5.621,6.877])b.box(-19.093,2.539,z,.196,2.323,.106,0x624f42,'wood');
+    for(const y of [1.441,3.654])b.box(-19.093,y,6.249,.191,.11,1.357,0x715645,'wood');
     b.box(11.04,4.529,5.616,8.53,.61,.112,0xa79882,'civicMasonry');
     b.box(11.04,4.865,5.641,8.577,.042,.192,0x76513a,'rust');
     b.label('Р Е С Т О Р А Н',10.044,4.527,5.691,4.482,.366,0x42565b);
@@ -807,43 +829,199 @@
     return {width: 38.6, depth: 19.05, height: 8.1};
   };
 
-  // In world coordinates. An open lattice, rather than a solid building or a
-  // walled-off annular sector, leaves the original shortcut to the park usable.
-  window.buildColonnade = function buildColonnade(b) {
-    const inner = [[-23.99,-75.89],[-15.36,-79.26],[-8.57,-80.56],[-1.41,-80.94],
-      [5.98,-80.13],[12.04,-78.07],[17.43,-75.81],[22.38,-73.17],[26.93,-69.96],
-      [32.06,-65.39],[36.64,-60.21]];
-    const outer = [[-27.11,-80.43],[-17.73,-84.69],[-9.56,-86.11],[-1.22,-86.67],
-      [6.33,-86.31],[13.12,-84.62],[19.14,-82.13],[25.01,-79],[30.2,-75.33],
-      [36.16,-70.75],[40.67,-65.01]];
-    const between = (a, c, k) => [a[0] + k * (c[0] - a[0]), a[1] + k * (c[1] - a[1])];
-    function beam(p, q, y, h, width, color, mat = 'concrete') {
-      const dx = q[0] - p[0], dz = q[1] - p[1];
-      b.box((p[0] + q[0]) / 2, y, (p[1] + q[1]) / 2,
-        Math.hypot(dx, dz) + .09, h, width, color, mat, Math.atan2(-dz, dx));
+  // See tools/COLONNADE.md. The beams are ABOVE the soffit, not a pergola.
+  // Twelve axes fitted to the panorama, not posts at arbitrary OSM vertices.
+  window.buildColonnade = function buildColonnade(w,site) {
+    if(site?.id!=='w278811217')return;
+    const b=w.builder(),f=w.field,randomize=random(278811217);
+    const {sin,cos,atan2,hypot}=Math;
+    const cx=-2.804,cz=-33.094,angle=([x,z])=>atan2(x-cx,cz-z);
+    const at=(a,r)=>[cx+r*sin(a),cz-r*cos(a)];
+    const p=site.points,first=f.shapes.length;
+    // The exported contour has 22 turns. Keep both ties at the palace and
+    // the abrupt return on to the restaurant wall, not a free-standing arc.
+    const front=[p[21],...p.slice(0,10)],rear=p.slice(10,21).reverse();
+    const profile=path=>{
+      const a=angle(path[0]),span=angle(path.at(-1))-a;
+      const knots=path.map(q=>({u:(angle(q)-a)/span,q,r:hypot(q[0]-cx,q[1]-cz)}));
+      const sample=u=>{
+        let i=1;
+        while(i<knots.length-1&&u>knots[i].u)i++;
+        const A=knots[i-1],B=knots[i],t=(u-A.u)/(B.u-A.u);
+        // The faceted north-east seam is a shared party wall. Do not bend it.
+        if(path===rear&&i>=knots.length-2)return mix(A.q,B.q,t);
+        return at(a+u*span,A.r+(B.r-A.r)*t);
+      };
+      return {a,span,knots,sample};
+    };
+    const mix=(A,B,t)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];
+    const inside=profile(front),outside=profile(rear);
+    const clamp=t=>Math.max(0,Math.min(1,t));
+    const atAngle=t=>clamp((t-inside.a)/inside.span);
+    const ease=t=>clamp(t)**2*(3-2*clamp(t));
+    const rise=u=>.752*ease((u-.508)/.282);
+    const deck=u=>.172+rise(u);
+    const soffit=u=>4.237+rise(u);
+    const mid=u=>mix(inside.sample(u),outside.sample(u),.5);
+    const xyz=(q,y)=>[q[0],y,q[1]];
+    const floors=[];
+    // Walking height comes from the same triangles that draw the treads.
+    function triangle(mat,a,c,d,tint,scale,walkable){
+      const uv=([x,y,z])=>[x/scale,z/scale];
+      w.triangle(mat,a,c,d,uv(a),uv(c),uv(d),tint);
+      if(!walkable)return;
+      const v=c[0]-a[0],s=c[2]-a[2],t=d[0]-a[0],e=d[2]-a[2];
+      floors.push({x:a[0],y:a[1],z:a[2],v,s,t,e,inv:1/(v*e-t*s),
+        dy:c[1]-a[1],dz:d[1]-a[1],lo:Math.min(a[0],c[0],d[0]),hi:Math.max(a[0],c[0],d[0])});
     }
-    for (let i = 0; i < inner.length - 1; i++) {
-      const a = inner[i], c = outer[i], d = inner[i + 1], e = outer[i + 1];
-      for (const [p, q] of [[a, d], [c, e]]) {
-        beam(p, q, 4.805, .942, .284, i % 4 ? 0xddd4c1 : ash, 'concrete');
-        beam(p, q, 5.293, .074, .334, edge, 'metal');
-      }
-      beam(between(a, c, .52), between(d, e, .52), 4.58, .36, .34, 0xb8ae9a);
-      const n = i === 0 ? 5 : 4;
-      for (let k = 0; k < n; k++) {
-        if (i === 3 && k === 2 || i === 7 && k === 1) continue;
-        const p = between(a, d, k / n), q = between(c, e, k / n);
-        beam(p, q, 4.853, .35, .168, k === 0 ? ash : slab);
-      }
-      if (!i) continue;
-      for (const k of [.085, .915]) {
-        const [x, z] = between(a, c, k), yaw = Math.atan2(a[0] - c[0], a[1] - c[1]);
-        b.box(x, 2.28, z, .457, 4.56, .538, ash, 'concrete', yaw);
-        b.box(x, .247, z, .645, .494, .73, 0xa59c87, 'stone', yaw);
-        b.block(x, z, .645, .73, yaw);
-      }
+    function surface(mat,A,B,C,D,tint,scale=3.4,walkable=false){
+      triangle(mat,A,B,C,tint,scale,walkable);triangle(mat,A,C,D,tint,scale,walkable);
     }
-    return {width: 67.78, depth: 26.46, height: 5.33};
+    const length=(A,B)=>hypot(B[0]-A[0],B[1]-A[1]);
+    function beam(A,B,y,z,h,d,color,mat,extra=0){
+      const L=length(A,B);
+      b.box((A[0]+B[0])/2,(y+z)/2,(A[1]+B[1])/2,hypot(L,z-y)+extra,h,d,
+        color,mat,atan2(A[1]-B[1],B[0]-A[0]),0,atan2(z-y,L));
+    }
+    function barrier(A,B,width){
+      b.block((A[0]+B[0])/2,(A[1]+B[1])/2,length(A,B),width,atan2(A[1]-B[1],B[0]-A[0]));
+    }
+    const stone=[0xdcd5c7,0xd1cabc,0xe2dbcc,0xded7c6,0xcac0b2];
+    function fascia(A,B,y,z){
+      const L=length(A,B),s=(A[1]-B[1])/L,c=(B[0]-A[0])/L;
+      const out=(q,d)=>[q[0]+s*d,q[1]+c*d];
+      beam(out(A,-.079),out(B,-.079),y+.452,z+.452,.904,.161,0x776b5e,'civicGrime',.029);
+      beam(out(A,.021),out(B,.021),y+.461,z+.461,.865,.056,
+        stone[Math.floor(randomize()*stone.length)],'civicMasonry',-.012);
+      beam(out(A,-.041),out(B,-.041),y+.922,z+.922,.061,.237,0xb7b5a9,'metal',.019);
+      beam(out(A,.006),out(B,.006),y+.014,z+.014,.049,.119,0x805444,'rust',.011);
+    }
+    // Cut each fitted curve at its original controls and at narrow stone
+    // panel joints. The front and rear strips meet at identical stations.
+    const anchors=[...new Set([...inside.knots,...outside.knots].map(n=>n.u))].sort((a,b)=>a-b);
+    const stations=[0];
+    for(let i=1;i<anchors.length;i++){
+      const lo=anchors[i-1],hi=anchors[i],n=Math.max(1,Math.round((hi-lo)*101));
+      for(let k=1;k<=n;k++)stations.push(lo+(hi-lo)*k/n);
+    }
+    const stair=(u,j)=>{
+      const a=inside.a+u*inside.span,q=inside.sample(u),d=.39-j*.352;
+      return [q[0]+d*sin(a),q[1]-d*cos(a)];
+    };
+    // A low ledge at the west approach spreads to a broad flight at
+    // the restaurant. The rear approach grades down towards the park.
+    const backY=u=>.172+rise(u)*ease((u-.725)/.059);
+    const footY=(u,j)=>.172+rise(u)*(1-j/5);
+    const seal=(A,B,h,k)=>{
+      beam(A,B,h/2-.035,k/2-.035,Math.max(h,k)+.085,.102,0x857869,'civicGrime',.012);
+      if(Math.max(h,k)>.21)barrier(A,B,.105);
+    };
+    for(let i=1;i<stations.length;i++){
+      const u=stations[i-1],v=stations[i],y=soffit(u),z=soffit(v);
+      const A=inside.sample(u),B=inside.sample(v),C=outside.sample(v),D=outside.sample(u);
+      surface('shopSoffit',xyz(D,y),xyz(C,z),xyz(B,z),xyz(A,y),0xc9c3af,2.6);
+      surface('paving',xyz(A,y+.221),xyz(B,z+.221),xyz(C,z+.221),xyz(D,y+.221),0xbab5a8,3.9);
+      fascia(A,B,y,z);
+      if(v<=outside.knots.at(-2).u+1e-8)fascia(C,D,z,y);
+      const E=mid(u),F=mid(v);
+      beam(E,F,y+.433,z+.433,.451,.306,0xa69e8c,'civicGrime',.008);
+      const g=deck(u),h=deck(v);
+      surface('paving',xyz(stair(u,0),g),xyz(stair(v,0),h),xyz(F,h),xyz(E,g),0xd6d2c8,3.92,true);
+      surface('paving',xyz(E,g),xyz(F,h),xyz(C,backY(v)),xyz(D,backY(u)),0xc4bfb3,3.92,true);
+      for(let j=1;j<=5;j++){
+        const H=footY(u,j),K=footY(v,j),P=stair(u,j-1),Q=stair(v,j-1);
+        surface('paving',xyz(stair(u,j),H),xyz(stair(v,j),K),xyz(Q,K),xyz(P,H),
+          j%2?0xccc6b7:0xd6cec3,3.92,true);
+        const delta=Math.max(g-H,h-K)/j;
+        if(delta>.001){
+          beam(P,Q,H+.5*delta,K+.5*delta,delta+.012,.021,0xb4aa96,'civicGrime',.008);
+          beam(P,Q,footY(u,j-1)-.012,footY(v,j-1)-.012,.025,.059,0xbeb39f,'stone',.009);
+        }
+      }
+      beam(stair(u,5),stair(v,5),.059,.059,.217,.092,0x857967,'stone',.011);
+      seal(D,C,backY(u),backY(v));
+    }
+    for(const [u,reverse] of [[0,true],[1,false]]){
+      const A=inside.sample(u),D=outside.sample(u),Y=soffit(u);
+      const pieces=Math.ceil(length(A,D)/.692);
+      for(let j=0;j<pieces;j++){
+        const P=mix(A,D,j/pieces),Q=mix(A,D,(j+1)/pieces);
+        fascia(reverse?Q:P,reverse?P:Q,Y,Y);
+      }
+      seal(stair(u,0),D,deck(u),backY(u));
+      for(let j=1;j<=5;j++)seal(stair(u,j-1),stair(u,j),footY(u,j),footY(u,j));
+    }
+    const axes=[],start=-.3669,pitch=.1182,R=50.651;
+    for(let i=-1;i<23;i++){
+      const a=start+pitch*i/2,u=atAngle(a);
+      const E=inside.sample(u),F=outside.sample(u),h=soffit(u);
+      beam(E,F,h+.451,h+.451,.466,.316,0xbcb2a2,'civicMasonry',-.135);
+      if(i<0||i%2)continue;
+      const [x,z]=at(a,R),floor=deck(u);
+      axes.push([x,z]);const m=w.builder(x,z,-a);
+      const H=h-floor;
+      m.box(0,floor+.5*H,0,.649,H+.032,1.268,0x8c8275,'civicGrime');
+      m.box(0,floor+.047,0,.754,.358,1.385,0x684338,'stone');
+      m.box(0,floor+.224,0,.741,.021,1.374,0x54382e,'metal');
+      // Pale returns wrap the pier. Dark, irregular seams remain recessed.
+      for(const side of [-1,1]){
+        for(let j=0;j<5;j++){
+          const dy=(H-.236)/5,t=floor+.237+(j+.5)*dy;
+          m.box(0,t,side*.649,.707,dy-.006,.048,stone[(j+i)%5],'civicMasonry');
+          for(const d of [-1,1])
+            m.box(side*.338,t,d*.315,.054,dy-.007,.621,stone[(j+i+1)%5],'civicMasonry');
+        }
+      }
+      // Only the small unlit mounting seen on the side facing the square.
+      m.box(0,h-.783,.681,.247,.233,.026,0x5e5147,'rust');
+      m.box(.035,h-.794,.745,.141,.086,.129,0x493932,'metal');
+      m.box(.094,h-.729,.815,.066,.213,.043,0x593e30,'rust');
+      for(const d of [-1,1])m.rod(d*.091,h-.715,.689,d*.091,h-.715,.708,.016,0x3c342f,'metal');
+      if(u<.5||u>.795)m.plane(0,floor+.004,0,1.86,2.21,0x675343,'contact',0,-Math.PI/2);
+      m.block(0,0,.761,1.39);
+    }
+    // Three opaque boards span only the westernmost bay, not the central
+    // approach. No unsupported poster artwork, date or letters are supplied.
+    const [A,B]=axes,L=length(A,B),frame=w.builder(...A,atan2(A[1]-B[1],B[0]-A[0]));
+    const W=(L-.692)/3;
+    for(let i=0;i<3;i++){
+      const x=.346+(i+.5)*W;
+      frame.box(x,2.194,.036,W-.036,2.118,.114,[0x564f42,0x624237,0x49453b][i],'metal');
+      for(const y of [1.124,3.264])frame.box(x,y,.036,W,.059,.164,0x776856,'rust');
+      for(const side of [-1,1])frame.box(x+side*(W/2-.016),2.194,.036,.035,2.154,.154,0x665141,'rust');
+    }
+    frame.block(L/2,.036,L-.681,.171);
+    const previous=f.stepAt?.bind(f);
+    f.stepAt=(x,z)=>{
+      if(x>=-28&&x<=43&&z>=-88&&z<=-56){
+        for(const q of floors){
+          if(x<q.lo||x>q.hi)continue;
+          const dx=x-q.x,dz=z-q.z;
+          const a=(dx*q.e-dz*q.t)*q.inv,c=(dz*q.v-dx*q.s)*q.inv;
+          if(a>=-1e-7&&c>=-1e-7&&a+c<=1.0000001)return q.y+a*q.dy+c*q.dz;
+        }
+      }
+      return previous?.(x,z)??0;
+    };
+    const apron=[...stations.map(u=>stair(u,5)),...stations.map(outside.sample).reverse()];
+    w.arcadeApron=f.register(apron,'soil');
+    // The old two edge rows affected the shared planting PRNG. Retain their
+    // exclusion strips ONLY for the tree lottery: introducing one new solid
+    // before that pass would reshuffle trees in unrelated districts. Never
+    // insert these sampling masks into the player's collision field.
+    const real=new Set(f.shapes.slice(first)),mask=new Zone.Field();
+    for(let i=1;i<10;i++){
+      const A=front[i],D=i===9?[36.16,-70.75]:rear[i];
+      for(const k of [.085,.915])mask.register(Zone.rect(...mix(A,D,k),.645,.73,atan2(A[0]-D[0],A[1]-D[1])));
+    }
+    const soil=Object.create(f);
+    soil.at=(x,z)=>{
+      const near=f.at(x,z);
+      if(x< -30||x>45||z< -90||z> -55)return near;
+      return near.filter(o=>!real.has(o)).concat(mask.at(x,z));
+    };
+    w.arcadeSeed={soil,mask};
+    return {axes,ribs:24,height:soffit(1)+.953};
   };
 
   // Distinct from the low restaurant next to the hotel: the two-sided roof

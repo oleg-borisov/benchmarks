@@ -63,6 +63,16 @@ Object.assign(Zone, (()=>{
  function town(w,map){
   const townWorld=w;
   w.layer='houses';w.cell=210;w.apartments=[];w.publicSites=[];
+  // Four mapped projections belong to the parent galleries. Keep every
+  // footprint for collision and provenance, not a second opaque building.
+  const ids=new Set(map.buildings.map(a=>a.id)),loggias=new Map(),parts=new Set();
+  if(window.buildSurveyResidence)for(const a of map.buildings){
+    if(a.type!=='apartments')continue;
+    const owner=window.residentialProfile?.(a),part=owner?.mapped;
+    if(part&&ids.has(part.id)&&/[Gg]/.test(owner.runs?.[owner.balcony]||'')){
+      loggias.set(a.id,owner);parts.add(part.id);
+    }
+  }
   const skip=new Set(['palace','hotel','restaurant','restaurantAnnex','colonnade']);
   if(window.buildSports){skip.add('pool');skip.add('grandstand')}
   
@@ -78,6 +88,7 @@ Object.assign(Zone, (()=>{
     if(window.buildChildrensClinic?.(w,a))continue;
     if(window.buildSolnechny?.(w,a))continue;
     if(window.buildNeurology?.(w,a))continue;
+    if(window.buildCatering?.(w,a))continue;
     if(window.buildHospitalEast?.(w,a))continue;
     if(window.buildYubileyny?.(w,a))continue;
     if(a.id==='r3864267'){window.buildSchoolFive(w,a);continue;}
@@ -100,12 +111,15 @@ Object.assign(Zone, (()=>{
     if(window.buildGoldenKey?.(w,a))continue;
     if(window.buildFriendship?.(w,a))continue;
     if(window.buildIvushka?.(w,a))continue;
+    if(window.stageSunshine?.(w,a))continue;
+    if(window.buildSvitliachok?.(w,a))continue;
     if(window.buildKulttovary?.(w,a))continue;
     if(window.buildNeighborhoodShop?.(w,a))continue;
     if(window.buildMarket?.(w,a))continue;
     if(window.buildMunicipal?.(w,a))continue;
     if(a.landmark==='cinema'&&window.buildPrometey){window.buildPrometey(w,a);continue;}
     if(a.landmark!=='rainbow')w.field.register(p,'wall',a.holes);
+    if(parts.has(a.id))continue;
     w.parcel(p,h+.12,'road',0x847966,4,a.holes);
     if(a.landmark==='rainbow'){
       window.buildRaduga(w,a,h);continue;
@@ -185,6 +199,15 @@ Object.assign(Zone, (()=>{
         for(const side of [-1,1])wall.box(x+side*span*.49,(h+2.9)*.5,.57,.15,h-2.9,1.18,0xc4bcaa,'concrete');
         wall.box(x,h,.55,span,.21,1.19,0xa9a191,'concrete');
       }
+      const owner=loggias.get(a.id);
+      if(owner?.balcony===i){
+        // Keep the gallery footprint at both detail levels. Preserve the
+        // normal order of random draws above, so other homes do not move.
+        const {lo,hi,d0,d1}=owner.mapped,d=(d0+d1)*.5;
+        for(let k=0;k<levels;k++)
+          wall.box((lo+hi-L)*.5,.759+k*2.694+.55,d*.5,hi-lo,.98,d,0xbdb9aa,'tile');
+        continue;
+      }
       if(run){
         const step=L/run.length, pitch=profile.pitch||(levels===9?2.7:2.694), base=levels===9?.801:.759;
         for(const m of run.matchAll(/[Gg]+|R+|[SL]/g)){
@@ -217,7 +240,8 @@ Object.assign(Zone, (()=>{
   build('buildEnergetik',-68.887,-65.433,.600);
   build('buildPolissya',66.815,-106.89,-.968);
   build('buildRestaurant',53.075,-81.068,.6);
-  build('buildColonnade',0,0,0);if(window.buildSports)window.buildSports(w.builder(),w);if(!window.buildMarket)build('buildMarketSign',0,0,0);
+  window.buildColonnade?.(w,map.buildings.find(o=>o.id==='w278811217'));
+  if(window.buildSports)window.buildSports(w.builder(),w);if(!window.buildMarket)build('buildMarketSign',0,0,0);
   build('buildWheel',-113.7,-254.7,.564);
   const ride=(name,...p)=>window[name](w.builder(...p),w,...p);
   ride('buildCarousel',-133.2,-224.5,0);
@@ -265,6 +289,14 @@ Object.assign(Zone, (()=>{
     const yaw=random()*Math.PI*2, shade=.76+random()*.23;
     // Reject saplings on the entrance slabs after consuming the same seed.
     if(w.musicApron&&w.field.contains(w.musicApron,x,z))return;
+    if(w.arcadeSeed&&w.field.contains(w.arcadeApron,x,z)){
+      if(h>=3.3&&near){
+        const d=clamp(h*.011,.065,.185)*1.6;
+        w.arcadeSeed.mask.register(rect(x,z,d,d));
+      }
+      return;
+    }
+    if(w.svitliachokApron&&w.field.contains(w.svitliachokApron,x,z))return;
     const variant=Math.abs(Math.floor(x*27.37+z*13.9))%3;
     (w.trees ||= []).push({x,z,h,type,yaw,shade,variant});
     if(h>=3.3&&near){
@@ -275,11 +307,12 @@ Object.assign(Zone, (()=>{
  }
  function vegetation(w,map){
   const b=w.builder();w.layer='vegetation';w.cell=132;
+  const soil=w.arcadeSeed?.soil||w.field;
   const tryTree=(x,z,row=false)=>{
     if(Math.abs(x)>1340||Math.abs(z)>1340)return;
-    const kind=w.field.ground(x,z),d=Math.hypot(x,z);
+    const kind=soil.ground(x,z),d=Math.hypot(x,z);
     if(kind!=='soil'&&!(kind==='paving'&&d<338&&R()<.043))return;
-    if((d<640&&heroView(x,z))||!w.field.free(x,z,1.05))return;
+    if((d<640&&heroView(x,z))||!soil.free(x,z,1.05))return;
     
     const type=row?2:sample([0,0,1,1,1,2,3]),h=(row?18+R()*7:5+R()*16)*(kind==='paving'?.53:1);
     plant(w,b,x,z,h,type,true,d<282);
@@ -346,6 +379,10 @@ Object.assign(Zone, (()=>{
   // Keep the paving type during the tree lottery. The near-field pass may
   // then skip the threshold; local slab joints already have modeled growth.
   if(w.musicApron)w.musicApron.kind='covered';
+  w.arcadeSeed=null;
+  if(w.arcadeApron)w.arcadeApron.kind='covered';
+  if(w.svitliachokApron)w.svitliachokApron.kind='paving';
+  w.finishSunshine?.();
   w.flush();
  }
  return {cityGround,town,furniture,vegetation,plant,streetWidth};

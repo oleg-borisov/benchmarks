@@ -117,7 +117,49 @@
       wall:0xddd7c8,end:0xb37865,band:0xb38270,blue:0x726456,
       runs:{0:'WgGgGgwWWwgGgGgGgGgGgGwWWwgGgGgW',2:'WRSwwwSRRwSwwwSwwSwwwSwRRSwwwSRW'}}
   };
+  // Avenue walk, 23 through 5. The reverse-facing pairs cannot be aligned
+  // by "longest side". Geometry and qualification: tools/RESIDENTIAL-LENINA.md.
+  const leninaWalk={
+    w84141609:{family:'court60',evidence:'photo',refs:[307276],lane:'23',archive:['M115','M108','M202'],seen:[0,1,2,3],
+      wall:0xdfdbcf,end:0xa97860,farEnd:0xb4ada0,band:0xa87d6e,blue:0x696c63,
+      balcony:3,porch:1,sections:8,stacks:[.135,.262,.383,.502,.624,.739,.859],
+      runs:{1:'WRSwwwSRRwSwwwSwwSwwwSwRRSwwwSRW',3:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW'}},
+    w84141513:{family:'court60',evidence:'photo',refs:[334906],lane:'21',archive:['M115','M202','M215'],seen:[1,3],
+      wall:0xe1ded1,end:0xb09e89,farEnd:0xb4afa8,band:0xc2b7a3,blue:0x657173,
+      mapped:{id:'w777278479',lo:5.187,hi:48.113,d0:1.630,d1:1.629},
+      balcony:3,porch:1,sections:4,stacks:[.249,.493,.736],
+      runs:{1:'WRSwwSwwwwSwwSRW',3:'WgGgGgGgGgGgGgGW'}},
+    w84141532:{family:'court60',evidence:'photo',refs:[436558],lane:'15A',archive:['M115','M202','M215'],seen:[1,3],
+      wall:0xe5dfcf,end:0xb5987e,farEnd:0xc1bcb0,band:0xb5826d,blue:0x756a5e,
+      mapped:{id:'w777278480',lo:4.934,hi:47.137,d0:1.500,d1:1.240},
+      balcony:1,porch:3,sections:4,stacks:[.258,.496,.729],
+      runs:{1:'WGgGgGgGgGgGgGgW',3:'WRSwwSwwwwSwwSRW'}},
+    w84141527:{family:'court60',evidence:'photo',refs:[307274],lane:'15',archive:['M115','M108','M212'],seen:[0,2],
+      partial:'upper strips; court mostly screened by trees',wall:0xd9d3c4,end:0xa87867,farEnd:0xb28270,band:0x986955,
+      blue:0x656960,balcony:0,porch:2,sections:8,stacks:[.134,.256,.374,.499,.622,.737,.854],
+      runs:{0:'WGgGgGwWWwgGgGgGgGgGgGwWWwGgGgGW',2:'WRSwwwSRRwSwwwSwwSwwwSwRRSwwwSRW'}},
+    // The short continuations are real end panels; these almost collinear
+    // map joints are where the attached loggias end at 13 and start at 7A.
+    w84141546:{family:'court60',evidence:'photo',refs:[334898],lane:'13',archive:['M115','M215'],seen:[0,2,4],
+      wall:0xe4ddca,end:0xae8370,farEnd:0xb59c86,band:0xbdb6a4,blue:0x676354,
+      mapped:{id:'w777278482',lo:5.637,hi:46.246,d0:1.941,d1:1.809},
+      keepNodes:true,seamBefore:4,seamAfter:0,balcony:4,porch:2,sections:4,stacks:[.263,.491,.746],
+      runs:{0:'W_',2:'WRSwwSwwwwSwwSRW',4:'WgGgGgGgGgGgGgG'}},
+    w84141483:{family:'court60',evidence:'photo',refs:[298998],lane:'7A',archive:['M115','M210','M215'],seen:[1,2,4],
+      wall:0xdedacc,end:0xb49481,farEnd:0xb7aa9e,band:0xb98773,blue:0x6a726b,
+      mapped:{id:'w777278483',lo:0,hi:42.012,d0:1.667,d1:1.552},
+      keepNodes:true,seamBefore:1,seamAfter:2,balcony:2,porch:4,sections:4,stacks:[.251,.497,.741],
+      runs:{1:'_W',2:'gGgGgGgGgGgGgGW',4:'WRSwwSwwwwSwwSRW'}},
+    w84141830:{family:'court60',evidence:'photo',refs:[298992],lane:'5',archive:['M115','M205','M210','M212'],seen:[1,3],
+      partial:'upper galleries above trees',wall:0xd6d0c3,end:0xaa7c67,farEnd:0xb1937b,band:0xb5957f,blue:0x706456,
+      balcony:3,porch:1,sections:4,stacks:[.254,.488,.729],
+      runs:{1:'WRSwwSwwwwSwwSRW',3:'WGgGgGgGgGgGgGgW'}},
+    w84141598:{family:'offset438',evidence:'photo',refs:[315601],lane:'9',archive:['M115','M205','M210','M212','M215'],seen:[0,1,2,3,6,7],
+      wall:0xe3dfd3,band:0x998474,blue:0x6b746c,floors:9,pitch:2.8,skin:'exposed',porch:1,sections:1,
+      runs:{0:'Gggw',1:'wSw',2:'wgGG',3:'_wGgw_',4:'wgGG',5:'wsw',6:'GgGw',7:'_wgGw_'}}
+  };
   const address = {
+    ...leninaWalk,
     ...secondSurvey,
     // Street survey: evidence and the project/OSM discrepancies are itemised in
     // tools/RESIDENTIAL-STREETS.md. A series match alone is *not* photo evidence.
@@ -128,7 +170,6 @@
     w84141372: {family:'pinwheel',evidence:'photo', wall:0xe6e1d8, band:0xb98f81, flank:0xb78a78, fascia:0xa16559, slots18:true},
     w84141646: {family:'slab',evidence:'photo', wall:0xe2dfd1, end:0xa86257, blue:0x4569a2, n:6, main:-2.54, canopy:true},
     w84141388: {family:'offset438',evidence:'photo', wall:0xd4c9b3, band:0x877666, floors:9, pitch:2.8, skin:'exposed'},
-    w84141598: {family:'offset438',evidence:'series',wall:0xdacdb9, band:0x9a8679, floors:9, pitch:2.8, skin:'exposed'},
     w84141888: {family:'corner96',evidence:'photo',wall:0xded6c4, band:0xa35e45, blue:0x735848},
     w84141760: {family:'panel84',evidence:'series',wall:0xc8c3b4, band:0x977662, slots:true},
     w84141480:{family:'panel84',evidence:'photo',refs:[335218],wall:0xddd6c9,band:0xa37c6c,
@@ -414,7 +455,7 @@
     box(L/2,(H+.18+roof)/2,-.157,L+.014,H+.18-roof,.322,tint,skin);
     box(L/2,H+.204,-.145,L+.12,.075,.418,cap,'metal');
     box(L/2,roof+.017,-.057,L+.027,.068,.162,grey,'concrete');
-    if(L<9)return;
+    if(L<9||c.ix===c.seamBefore)return;
     const x=L-.305;
     b.rod(x,.431,.113,x,H+.1,.113,.063,0x756e65,'metal',8);
     b.rod(x,.44,.113,x,.211,.37,.075,0x6a5844,'rust',8);
@@ -1056,6 +1097,7 @@
   // Staggered brick towers on Lenina. Nine residential storeys, plus the
   // largely blind technical level in the ten-level map envelope.
   function offset438(c){
+    if(c.lane==='9')return laneTower(c);
     const {box,H,L,n,pitch,base,ix,tint,band}=c, roof=base+pitch*n;
     // Clockwise from the projected eastern corner, retain both offset wings.
     const kind=['GgW','sWW','WgG','BWWB_','WgG','W_s','GgW','BWWB_'][ix];
@@ -1527,12 +1569,132 @@
   // groups, gables and roof rhythms are observable at this scale. Door
   // hardware, corrosion and all dimensions of the secondary parts are
   // reconstruction. Work on the actual polygon edge, including the step at #8.
+  // A five-storey flank with white panel joints and a laterally divided
+  // gable. M115 and M202 distinguish the warm/cool ends of house 23.
+  // Entrance and weathering details are conjectural at all seven addresses.
+  function leninaFlank(c){
+    const {L,ix,n,pitch,base,box,band,H,tint}=c,paint=ix===0||ix===1?c.end:c.farEnd;
+    const attic=base+n*pitch,full=H+.18;
+    const axis=L*.5;
+    for(let i=0;i<2;i++){
+      const left=i*axis;
+      for(let j=0;j<n;j++)
+        bay(c,left,axis,j,'blank',paint);
+    }
+    for(let j=0;j<=n;j++){
+      const h=base+j*pitch;
+      box(axis,h,.003,L-.015,.108,.069,tint,'aggregate');
+      box(axis,h-.069,.026,L-.034,.026,.053,0x897b6d,'concrete');
+    }
+    box(axis,(base+attic)/2,.019,.126,attic-base,.091,tint,'aggregate');
+    for(const x of [.087,L-.087])box(x,(base+attic)/2,.013,.162,attic-base,.112,tint,'aggregate');
+    box(axis,(attic+full)/2,.029,L-.015,full-attic-.035,.087,band,'aggregate');
+    // Seat both ends of a shallow steel sill in a stone surround.
+    const inset=ix<2?.189:.811;
+    for(const d of [inset,1-inset]){
+      const x=d*L;
+      box(x,.386,.017,.823,.317,.113,0x3e3732,'dark');
+      box(x,.209,.118,.954,.092,.331,grey,'concrete',0,.084);
+      for(const s of directions)box(x+s*.439,.381,.081,.071,.445,.182,0x918679,'stone');
+      for(let k=-2;k<=2;k++)box(x+k*.134,.386,.103,.024,.329,.038,0x675342,'rust');
+    }
+  }
+
+  function lanePorch(c,x,step){
+    const {box,b,blue}=c;
+    for(const s of directions){
+      const u=x+s*(step/2-.133);
+      box(u,1.418,.06,.113,2.699,.166,0xbcb8aa,'aggregate');
+      box(u,.264,.17,.242,.528,.343,0x938776,'stone');
+      box(x+s*.889,1.685,-.257,.069,1.865,.223,blue,'metal');
+      box(x+s*1.155,.079,1.163,.116,.16,.524,0x7d786f,'stone');
+      box(x+s*1.142,1.117,.372,.088,.09,.121,iron,'rust');
+    }
+    box(x,2.887,.723,2.689,.04,1.53,0x716359,'metal',0,.039);
+    box(x-.943,2.191,.094,.223,.118,.077,0xe5e0cb,'metal');
+    // Surface conduit enters at the hood and turns down into the switch box.
+    b.rod(x-1.071,2.577,.14,x-1.071,2.274,.14,.017,iron,'metal',6);
+    b.rod(x-1.071,2.274,.14,x-.953,2.274,.14,.017,iron,'metal',6);
+  }
+
+  // Lenina 9: staggered wings, with a central projecting gallery flanked
+  // by two distinct window axes on the long north-west and south-east ends.
+  // The ten-level map shell includes a service zone above nine living floors.
+  function laneTower(c) {
+    const {L,ix,n,H,pitch,base,box,b,band,tint,runs}=c,pattern=runs[ix];
+    const step=L/pattern.length,attic=base+n*pitch,capHeight=H+.18-attic;
+    const end=ix===3||ix===7,ret=ix===1||ix===5;
+    for(let i=0;i<pattern.length;i++){
+      const left=i*step,x=left+step/2,ch=pattern[i];
+      const core=ch==='S',slot=ch==='s',log=/[Gg]/.test(ch);
+      const start=log&&(i===0||!/[Gg]/.test(pattern[i-1]));
+      const stop=log&&(i===pattern.length-1||!/[Gg]/.test(pattern[i+1]));
+      for(let j=0;j<n;j++){
+        const y=base+j*pitch;
+        if(core){
+          landingPair(c,left,step,j,false);
+          if(!j)lanePorch(c,x,step);
+          continue;
+        }
+        const recessed=log && j>0, z=recessed?-.738:0;
+        const kind=ch==='_'?'blank':recessed&&ch==='G'?'loggia':slot&&j?'stair':'window';
+        bay(c,left,step,j,kind,ret?0xd4cdbc:tint,kind==='loggia'?2.31:slot?1.158:end?1.392:1.689,z);
+        if(!recessed){
+          if(!j&&ch!=='_'&&i===1&&!ret)windowWell(c,x,step);
+          continue;
+        }
+        const face=end?.462:.382,mid=(z+face)/2,depth=face-z;
+        const lip=c.shade(end?0xc7c5b7:0xd9d3c4,.945+c.R()*.115);
+        box(x,y,mid,step+.003,.171,depth+.154,grey,'concrete');
+        // A recess separates the horizontal rail from the thick sill.
+        box(x,y+.526,face,step-.049,.792,.084,lip,'aggregate');
+        box(x,y+.933,face+.015,step-.025,.052,.171,0xaaa799,'stone');
+        box(x,y+1.092,face+.009,step-.011,.051,.089,0x70685b,'metal');
+        for(const s of directions){
+          const u=x+s*(step/2-.157);
+          box(u,y+.572,face+.039,.051,1.019,.062,0x9a8f7a,'metal');
+          if(j<4)box(u,y+.936,face+.098,.102,.049,.067,0x654e3a,'rust');
+        }
+        if(start||stop){
+          const u=start?left+.057:left+step-.057;
+          box(u,y+pitch/2,mid,.13,pitch-.006,depth+.231,tint,'aggregate');
+          box(u,y+pitch/2,face+.132,.157,pitch-.019,.081,0xdedacc,'stone');
+        }
+        if(j===n-1){
+          box(x,attic-.041,mid,step+.085,.171,depth+.309,0xaca899,'stone');
+          box(x,attic+.039,face+.156,step+.081,.094,.058,0x735b4c,'metal');
+        }
+      }
+      box(x,attic+capHeight/2,.017,step-.022,capHeight-.052,.094,ret?band:tint,'aggregate');
+      if(core||slot||log){
+        box(x,attic+.923,.076,.674,.327,.039,dark,'dark');
+        for(let k=-1;k<=1;k++)box(x,attic+.923+k*.098,.115,.716,.036,.087,0x7c7163,'metal',0,-.17);
+      }
+    }
+    box(L/2,attic+.155,.09,L-.018,.24,.218,band,'stone');
+    box(L/2,H-.318,.057,L-.006,.167,.162,0x988874,'concrete');
+    if(ix===1){
+      // A single raised head between the two tar roofs, not two penthouses.
+      roofRoom(c,2.144,-5.382,3.985,3.749,1.782);
+      box(2.144,H+2.041,-5.382,4.145,.101,3.9,0x9a8a74,'metal');
+      vent(c,2.144,-5.382,2.407,1.367);
+    }
+    if(end){
+      vent(c,L*.24,-2.61,.553,1.433);
+      box(L/2,H+.211,-1.341,L-.347,.127,.146,0x6a6458,'metal');
+      for(const s of directions){
+        const x=L*(.5+s*.434);
+        b.rod(x,H+.183,-1.331,x,H+.751,-1.331,.031,iron,'rust');
+      }
+    }
+  }
+
   function avenueRoof(c) {
     const {L,box,H,avenue}=c;
     const step=avenue==='stepped',z=step?-6.34:-4.88;
     // The aligned pale stacks occur in pairs either side of the centre
     // seam. The two terminal clusters are staggered, not extra stair huts.
-    const stations=L>80?[.141,.267,.382,.5,.619,.737,.856]:[.246,.5,.754];
+    const stations=c.stacks||(L>80?[.141,.267,.382,.5,.619,.737,.856]:[.246,.5,.754]);
     for(const t of stations){
       const x=L*t;
       for(const side of directions){
@@ -1574,7 +1736,18 @@
     const x=left+span/2,y=base+j*pitch;
     // At Lesi Ukrainky 8 the projecting front is part of the footprint.
     // Do not push another full balcony out in front of this ledge.
-    const reach=avenue==='stepped'?.078:.885;
+    const part=c.mapped, fraction=part?(x-part.lo)/(part.hi-part.lo):0;
+    const reach=part?part.d0+(part.d1-part.d0)*fraction-.086:avenue==='stepped'?.078:.885;
+    if(part&&!j){
+      // A low skirt occupies the same footprint as the retained collision
+      // polygon. It is not a second four-storey opaque building.
+      box(x,(base-.089)/2,reach-.075,span+.007,base-.089,.247,c.plinth,'aggregate');
+      box(x,base-.155,reach+.043,span,.092,.102,0x948778,'stone');
+      if(i%4===2){
+        box(x,.291,reach+.063,.616,.258,.055,0x35312c,'dark');
+        for(let q=-2;q<=2;q++)box(x+q*.087,.294,reach+.101,.024,.263,.041,iron,'rust');
+      }
+    }
     const depth=reach-z,mid=(z+reach)/2;
     const start=i===0||!/[Gg]/.test(pattern[i-1]);
     const end=i===pattern.length-1||!/[Gg]/.test(pattern[i+1]);
@@ -1607,6 +1780,7 @@
     const {L,ix,n,pitch,base,box,band,H,tint}=c,pattern=c.runs[ix];
     const attic=base+n*pitch,high=H+.18-attic;
     if(!pattern){
+      if(c.lane)return leninaFlank(c);
       const cut=Math.max(1,Math.round(L/3.2));
       for(let i=0;i<cut;i++)for(let j=0;j<n;j++)
         bay(c,i*L/cut,L/cut,j,'blank',L>7?c.end:tint);
@@ -1616,19 +1790,42 @@
       }
       return;
     }
-    if(ix===c.balcony)avenueRoof(c);
-    const step=L/pattern.length;
+    if(ix===(c.seamBefore??c.balcony)){
+      if(!c.keepNodes)avenueRoof(c);
+      else{
+        // Collinear to visual tolerance, not identical: orient the paired
+        // stacks to the end-to-end chord, not the short six-metre segment.
+        const [x,z]=c.f.p,[u,v]=c.faces[c.seamAfter].q;
+        const delta=Math.atan2(z-v,u-x)-c.f.angle;
+        const co=Math.cos(delta),si=Math.sin(delta);
+        avenueRoof({...c,L:Math.hypot(u-x,v-z),box(X,y,Z,w,h,d,color,mat,ry=0,rx=0,rz=0){
+          box(X*co+Z*si,y,Z*co-X*si,w,h,d,color,mat,ry+delta,rx,rz);
+        }});
+      }
+    }
+    const part=ix===c.balcony&&c.mapped;
+    const strip=part&&pattern.match(/[Gg]+/);
+    const axis=k=>{
+      if(!strip)return L*k/pattern.length;
+      if(k===0)return 0;
+      if(k===pattern.length)return L;
+      return part.lo+(k-strip.index)*(part.hi-part.lo)/strip[0].length;
+    };
     for(let i=0;i<pattern.length;i++){
-      const left=i*step,x=left+step/2,token=pattern[i];
+      const step=strip?axis(i+1)-axis(i):L/pattern.length;
+      const left=strip?axis(i):i*step,x=left+step/2,token=pattern[i];
       const core=token==='S',inset=/[gG]/.test(token);
-      const z=inset?(c.avenue==='stepped'?-1.307:-.495):0;
+      const z=inset?(part?-.098:c.avenue==='stepped'?-1.307:-.495):0;
       for(let j=0;j<n;j++){
         const y=base+j*pitch,rail=token==='R'&&j>0;
-        const kind=core?'stair':rail||token==='G'?'loggia':'window';
+        const kind=core?'stair':token==='_'?'blank':rail||token==='G'?'loggia':'window';
         const width=core?1.194:kind==='loggia'?2.287:token==='W'?1.975:1.381;
         bay(c,left,step,j,kind,core?0xbab4a5:tint,width,z);
         if(core){
-          if(!j)avenuePorch(c,x,step);
+          if(!j){
+            avenuePorch(c,x,step);
+            if(c.lane)lanePorch(c,x,step);
+          }
           else{
             box(x,y+1.207,.034,width+.195,.097,.157,0x8e8375,'stone');
             box(x,y+.136,.087,width+.247,.068,.229,0x948873,'metal',0,.112);
@@ -1637,7 +1834,7 @@
         }
         if(inset)avenueGallery(c,left,step,pattern,i,j,z);
         else if(rail)gallery(c,x,y,0,step-.155,1.071,'rail',j===n-1);
-        else if(j===0&&i%3===0)windowWell(c,x,step);
+        else if(j===0&&token!=='_'&&i%3===0)windowWell(c,x,step);
       }
       box(x,attic+high*.5,.014,step-.027,high-.017,.059,band,'aggregate');
       if(core||(!inset&&i%3===2)){
@@ -1648,7 +1845,7 @@
   }
 
   function surveyedRun(c) {
-    if(c.avenue)return avenueFacade(c);
+    if(c.avenue||c.lane)return avenueFacade(c);
     facadeRun(c,c.runs[c.ix]);
   }
 
@@ -1699,7 +1896,7 @@
   window.buildSurveyResidence=function(w,a,contour,random,shade) {
     const p=profile(a);
     if(!p||a.holes?.length)return false;
-    const faces=contour(a.points,false);
+    const faces=contour(a.points,false,p.keepNodes);
     if(faces.length<3)return false;
     const n=p.floors||a.levels, R=random(a.id), pick=list=>list[Math.floor(R()*list.length)];
     const longest=faces.reduce((l,f)=>f.L>l.L?f:l), fam=p.family;

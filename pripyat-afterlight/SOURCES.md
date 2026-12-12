@@ -14,7 +14,7 @@
 
 - [Гостиница «Полісся»](https://commons.wikimedia.org/wiki/File:Pripyat_Hotel_Polissya_2009.jpg) (Matti Paavonen, 2009, CC BY-SA 3.0): расположение окон, верхняя галерея и надпись.
 - [ДК](https://commons.wikimedia.org/wiki/File:Pripyat_-_Palace_of_culture.jpg) (Tiia Monto, 2013, CC BY-SA 3.0): частый ритм рёбер фойе, открытый первый ярус и буквы на крыше.
-- [Связующая колоннада](https://commons.wikimedia.org/wiki/File:Chernobyl_30_Years_after_%E2%80%93_Public_Domain_CC0_-_44797440412.jpg) (Wendelin Jacober, 2016, CC0): открытая галерея между ДК и гостиницей.
+- [Связующая колоннада](https://commons.wikimedia.org/wiki/File:Chernobyl_30_Years_after_%E2%80%93_Public_Domain_CC0_-_44797440412.jpg) (Wendelin Jacober, 2016, CC0): галерея между ДК и рестораном перед гостиницей. [Опоры, план, верхний ракурс 2007 года, снимки 2009 и 2016 годов и ограничения реконструкции](tools/COLONNADE.md).
 - [Ресторан](https://commons.wikimedia.org/wiki/File:Pripyat_-_Restaurant.jpg) и [автодром](https://commons.wikimedia.org/wiki/File:Pripyat_-_Bumper_cars.jpg) (Justin Stahlman, 2006, CC BY 2.0): угловая вывеска ТЦ и форма машинок.
 - [Белый дом](https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_prospekt_Lenina,_32,_13_WMID4704567.jpg) (mechanik, 2013, CC BY-SA 3.0): фасадный ритм жилой застройки.
 - [Проспект Ленина, 22](https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_prospekt_Lenina,_22_WMID6452665.jpg) и [дом 28](https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_prospekt_Lenina,_28_WMID6452647.jpg) (jeepeg, 2017, CC BY-SA 3.0): выцветшие панели, герметизация швов, цвет цоколей и слои штукатурки. [Дом 1](https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_prospekt_Lenina,_1_WMID3189094.jpg) (kalati, 2013, CC BY-SA 3.0): ограждения, обломанные кромки, сохранившиеся рамы и глубина проёмов. Эти снимки использованы только как визуальные ориентиры.
@@ -102,3 +102,7 @@
 ## Детский сад № 2 «Ивушка»
 
 [Фасад и навес по снимкам 1976 и 1980 года или позднее, отдельное свидетельство разрушения, опубликованное в 2021 году](tools/IVUSHKA.md). Показан заброшенный сад без привязки к одному году. На наружные площадки второго этажа можно подняться с земли.
+
+## Детский сад № 3 «Солнышко»
+
+[Фасады и улица по архивным кадрам, двор и игрушечное пианино по серии 14 января 2019 года](tools/SUNSHINE.md). От «Ивушки» до окна по модели 273 м пешком. Внутренний проход закрыт, на площадки четырёх наружных лестниц можно подняться.

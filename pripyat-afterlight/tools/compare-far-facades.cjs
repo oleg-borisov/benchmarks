@@ -34,7 +34,7 @@ for(let i=0;i<homes.length;i++){
  const a=homes[i],prof=residentialProfile(a), old=orig.entries[i],rev=patched.entries[i];
  assert.equal(old.id,a.id);assert.equal(rev.id,a.id);
  if(!prof?.runs){assert.deepEqual(old,rev,a.id);continue;}
- const faces=C(a.points,false);
+ const faces=C(a.points,false,prof.keepNodes);
  assert.equal(faces.length,a.points.length);
  assert(faces.every((f,k)=>f.p===a.points[k]),a.id);
  runs+=Object.keys(prof.runs).length;

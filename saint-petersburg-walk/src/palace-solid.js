@@ -132,7 +132,12 @@ export function palaceGate(f,x,w,details,capital) {
     }
   }
   eagle(f,x,p)
-  details.add('Ковка',66,()=>filigree(f,p,span))
+  if(main)details.add('Ковка',66,()=>filigree(f,p,span))
+  else if(x<0){
+    // Identical flanking leaves: retain one copy of their 19k-triangle
+    // filigree and position the other with the measured axis separation.
+    details.add('Ковка боковых ворот',66,()=>filigree(f,p,span),19.95)
+  }
 }
 
 function filigree(f,p,span) {
@@ -272,8 +277,8 @@ export function palaceDetails(work) {
     mesh.material=plaster
   }
   return {
-    add(name,range,emit){
-      if(!regions.has(name))regions.set(name,{range,tasks:[]})
+    add(name,range,emit,copyOffset){
+      if(!regions.has(name))regions.set(name,{range,tasks:[],copyOffset})
       regions.get(name).tasks.push(emit)
     },
     // All three storeys in a bay reuse a single solid template. The
@@ -288,7 +293,7 @@ export function palaceDetails(work) {
     },
     flush(){
       for(const mesh of work.origin.children)if(mesh.name.startsWith('Зимний дворец / '))dress(mesh)
-      for(const [name,{range,tasks}] of regions){
+      for(const [name,{range,tasks,copyOffset}] of regions){
         const begin=work.origin.children.length
         for(const draw of tasks)draw()
         work.flush('Зимний дворец · '+name)
@@ -297,6 +302,11 @@ export function palaceDetails(work) {
           collect(name,mesh)
           if(mesh.material.name==='Palace Square: glass')mesh.material=glass
           else dress(mesh)
+          if(copyOffset){
+            const copy=mesh.clone()
+            copy.position.x=copyOffset
+            work.origin.add(copy)
+          }
         }
       }
       for(const [key,{tiles,draw}] of templates){

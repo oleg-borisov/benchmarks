@@ -1,4 +1,5 @@
 import { mountColumnStereo } from './column-stereo.js'
+import { portico } from './palace-portico.js'
 import { staffSolids } from './staff-solid.js'
 import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling, palaceDetails, palaceVault, palaceBalcony } from './realism2.js'
 // Palace Square — exterior reconstruction from OSM footprints and licensed elevation photographs.
@@ -274,9 +275,10 @@ function palacePortal(f,x,w,details) {
   lineArch(f,x,spring,.40,r+.29,h+.29,.095,shade,24,.17)
   palaceGate(f,x,w,details,palaceCapital)
 }
-function winterPalace(T,work,building) {
+function winterPalace(T,work,building,obstacles) {
   const {frame,flush}=work, root=frame(), rings=building.rings.map(r=>r.map(local))
-  baseRoof(T,root,rings,22.08,roof)
+  const wallRings=[rings[0].filter((_,i)=>!(i>=25&&i<=30||i>=42&&i<=47)),...rings.slice(1)]
+  baseRoof(T,root,wallRings,22.08,roof)
   const details=palaceDetails(work)
   // Y registration: sill/plinth, intermediate cornice, upper cornice.
   function bay(f,x0,x1,u0,u1,top=134,river=false,exposed=true) {
@@ -340,9 +342,41 @@ function winterPalace(T,work,building) {
     [37.83,49.77,641,677,145],[49.79,66.67,698,739,138],
     [66.71,73.44,764,805,138],[73.39,89.25,809,850,138],[89.23,109.79,852,918,144]
   ]
+  // The return edges of each canopy are not solid room walls: the
+  // survey includes the balcony over the porch in the building outline.
+  // Project the nine window axes to the wall *behind* its four supports.
+  function run(f,lo,hi,n){
+    const step=(hi-lo)/n
+    for(let i=0;i<n;i++)bay(f,lo+i*step,lo+(i+1)*step,309.5,325.5)
+  }
+  for(const [left,right,start,end] of [[48,41,45,44],[31,24,28,27]]){
+    const ring=rings[0],[f,w]=face(frame,ring[left],ring[right])
+    const [a,z]=ring[start],[b,v]=ring[end]
+    const mid=(a+b)/2,depth=(z+v-ring[left][1]-ring[right][1])/2
+    const centre=mid-(ring[left][0]+ring[right][0])/2
+    run(f,-w/2,centre-2.015,4)
+    run(f,centre+2.015,w/2,4)
+    palaceWindows(f,centre-2.015,centre+2.015,451.5,472.5,134,true,false,details)
+    for(const x of [-w/2+.39,centre-6.57,centre-2.215,centre+2.215,centre+6.57,w/2-.39]){
+      const lo=9.2,hi=20.52
+      f.box(x,lo+.36,.34,1.14,.72,1.085,cream)
+      f.cyl(x,lo+.71,.34,.49,hi-lo-1.19,cream,.434,16,'masonry',true)
+      palaceCapital(f,x,hi,.34,.425)
+      f.box(x,hi,.34,1.28,.179,1.17,cream)
+    }
+    for(const [y,h,d,c] of [[8.9,.26,.88,shade],[9.13,.20,1.31,cream],[21.21,.38,1.06,shade],[21.65,.32,1.27,cream],[21.91,.17,1.56,cream]])
+      f.box(0,y,.31,w,h,d,c)
+    balustrade(f,w,true)
+    const port=frame(mid,(z+v)/2)
+    details.add('Крыльцо '+left,315,()=>portico(port,b-a,depth,palaceCapital))
+    const half=(b-a)/2+8.7
+    obstacles.push([[-half,-depth+.25],[half,-depth+.25],[half,-.39],[-half,-.39]]
+      .map(([u,d])=>world([mid+u,(z+v)/2+d])))
+  }
   for(const [index,ring] of rings.entries())for(let j=0;j<ring.length;j++){
     const a=ring[(j+1)%ring.length],b=ring[j], [f,w]=face(frame,a,b)
     if(w<.025)continue
+    if(!index&&((j>=24&&j<=30)||(j>=41&&j<=47)))continue
     const outer=!index,south=outer&&a[1]>-112&&b[1]>-112&&b[0]-a[0]>2.5
     // The rear springing opens onto the Grand Courtyard. Trim only the
     // south edge of this inner ring, leaving the other five courts intact.
@@ -356,8 +390,7 @@ function winterPalace(T,work,building) {
       if(a[0]>-38.9&&b[0]<38.01)continue
       const rect=ranges.find(([lo,hi])=>Math.abs(a[0]-lo)<.2&&Math.abs(b[0]-hi)<.2)
       if(!rect){row(f,w,true);continue}
-      const [,,u0,u1,top]=rect
-      bay(f,-w/2,w/2,u0,u1,top)
+      run(f,-w/2,w/2,a[0]>89?5:4)
       palacePier(f,-w/2+.38,.35,.45);palacePier(f,w/2-.38,.35,.45)
       cornice(f,w,true)
     } else {
@@ -406,8 +439,8 @@ function winterPalace(T,work,building) {
       // The stepped risalits are metres apart in depth. Project each
       // pedestal down onto the actual balustrade rather than a mean line.
       const depths=[]
-      for(let k=0;k<rings[0].length;k++){
-        const [u,v]=rings[0][k],[a,b]=rings[0][(k+1)%rings[0].length]
+      for(let k=0;k<wallRings[0].length;k++){
+        const [u,v]=wallRings[0][k],[a,b]=wallRings[0][(k+1)%wallRings[0].length]
         if(x>=Math.min(u,a)&&x<Math.max(u,a))depths.push(v+(x-u)*(b-v)/(a-u))
       }
       const z=river?Math.min(...depths):Math.max(...depths)
@@ -456,7 +489,7 @@ export function addPalaceSquare(THREE, scene, project, buildings) {
   const footprint=id=>buildings.find(b=>b.id===id)
   const obstacles=[]
   const palace=footprint('r69424')
-  if(palace) { winterPalace(THREE,work,palace); obstacles.push(palace.rings[0]) }
+  if(palace) { winterPalace(THREE,work,palace,obstacles); obstacles.push(palace.rings[0]) }
   // Other surveyed landmarks are registered separately for frustum culling.
   const blocks=[footprint("r1453436"),footprint("w309796655"),footprint("r1453435")].filter(Boolean)
   generalStaff(THREE,work,blocks)

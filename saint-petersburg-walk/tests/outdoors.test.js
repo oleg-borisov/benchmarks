@@ -107,7 +107,17 @@ test('All fitted granite units have nondegenerate outward chamfers and fit a sin
   const words=new Int16Array(data.buffer,data.byteOffset,data.length/2)
   const {step,rows,shapes}=readSlabs(words)
   close(step,square.metres/10)
-  assert.equal(words[3],21838)
+  assert.equal(words[3],9222)
+  // 1.06-m light bands in a single course. No more 22-cm-wide strips
+  // on either side of a 610-mm central square.
+  for(const [row,placements] of rows)for(const at of placements){
+    if(words[at+2]===0)assert.equal((row|words[at])&1,0)
+  }
+  const span=rows.get(-54).filter(at=>Math.abs(words[at])<3)
+  assert.equal(span.length,1)
+  const start=shapes[words[span[0]+3]]
+  const points=Array.from({length:words[start]},(_,i)=>words[start+i*2+1]>>1)
+  assert.ok(Math.max(...points)-Math.min(...points)>1040)
   assert.throws(()=>readSlabs(words.subarray(0,-1)),/Truncated/)
   let triangles=0
   for(const start of shapes){
@@ -118,7 +128,7 @@ test('All fitted granite units have nondegenerate outward chamfers and fit a sin
       triangles++
     }
   }
-  assert.ok(triangles>90000)
+  assert.equal(triangles,65781)
   // Worst possible radius on any grid point in the square, not a few shots.
   const grid=Array.from({length:360},()=>new Int32Array(360))
   for(const [row,placements] of rows)for(const at of placements){

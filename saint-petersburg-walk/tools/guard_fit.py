@@ -70,5 +70,52 @@ def fit():
               'residuals (px)', result.fun.round(1))
 
 
+def roofline():
+    """Approximate roof silhouette from the 2026 pair; see GUARDS.md.
+
+    Marks on the two 4928 × 3264 originals, uniformly reduced to 1200 px
+    width. Coordinates are centres of the top edges, not image rectangles.
+    The two endpoints of the parapet in each view register scale and tilt.
+    """
+    def rectify(points, a, b):
+        u, v = np.array(points).T
+        r = (u-a[0])/(b[0]-a[0])
+        return r*65.28, (a[1]+r*(b[1]-a[1])-v)*65.28/(b[0]-a[0])
+
+    near = rectify([(328.6, 256), (356.9, 250.5), (402.2, 260.4), (497.9, 262.6),
+                    (530.6, 252.1), (592.6, 253.8), (637.9, 257.1), (682.2, 254.9),
+                    (723.7, 255.4), (766.8, 253.8), (862.6, 252.7), (840.4, 201.2)],
+                   (174, 266), (1041, 268))
+    far = rectify([(343.6, 217.3), (348, 230.5), (407.8, 217.3), (495.7, 217.3),
+                   (516.8, 211.7), (573.2, 211.7), (615.2, 213.4), (654, 210.6),
+                   (691, 210.6), (732.5, 208.4), (820.5, 205.6), (797.8, 158.1)],
+                  (201, 247), (930, 236))
+
+    def reconstruct(p):
+        # Nearly front-on photographs. Effective, not surveyed camera stations.
+        # Equate the two apparent heights corrected for a common setback d.
+        a, b, d1, d2 = p
+        u1, y1 = near
+        u2, y2 = far
+        k1, k2 = (25.55+y1-1.6)/d1, (25.55+y2-1.6)/d2
+        d = (y2-y1)/(k1-k2)
+        return u1+d*(u1-a)/d1, u2+d*(u2-b)/d2, d, 25.55+y1+d*k1
+
+    # Weak regularisation from 27 / 60 mm EXIF equivalents and facade widths.
+    guess = np.array([32, 62, 67, 175])
+
+    def residuals(p):
+        x1, x2, _, _ = reconstruct(p)
+        return np.r_[(x1-x2)/.25, (p-guess)/[3, 22, 8, 16]]
+
+    solution = least_squares(residuals, guess, loss='soft_l1')
+    if not solution.success:
+        raise RuntimeError(solution.message)
+    x1, x2, d, h = reconstruct(solution.x)
+    print('11 caps + roof silhouette: station, setback, top, discrepancy (m)')
+    print(np.column_stack(((x1+x2)/2, d, h, np.abs(x1-x2))).round(2))
+
+
 if __name__ == '__main__':
     fit()
+    roofline()

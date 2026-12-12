@@ -40,9 +40,8 @@ function gateFrame(x,w) {
   return {point,R,height}
 }
 
-// A shallow, double-sided embossed solid for each wing. Only its crest,
-// on the actual metal, carries the Mortel photograph. The feathered edge
-// has thickness, the two wings sweep back and the heads stand free of it.
+// A solid with distinct top and bottom shoulder contours. The wing planes
+// bend backward, and the feather quills stand proud of their bronze core.
 function eagle(f,x,point) {
   const body=point(0,245,.13), scale=(point(250,280)[0]-x)/3.71
   const wing=[[5,238,262],[16,230,266],[25,224,269],[34,221,267],
@@ -53,23 +52,29 @@ function eagle(f,x,point) {
     let before
     for(const [w,a,b] of wing){
       const u=w*s
-      const ring=[[a,0],[(a+b)/2,.057],[b,0],[b,-.072],[a,-.072]].map(([v,d])=>
-        [mould(u,v,d),[480.5+u*.955,v*.82+.09*(a+b)]])
+      const ring=[[a,0],[(a+b)/2,.057],[b,0],[b,-.072],[a,-.072]].map(([v,d])=>mould(u,v,d))
       if(before)for(let k=0;k<5;k++) {
         const j=(k+1)%5, face=[before[k],before[j],ring[j],ring[k]]
         if(s<0)face.reverse()
-        if(k<2) f.quad(face.map(a=>a[0]),0xffffff,'winter-gate',face.map(a=>a[1]),1.42)
-        else f.quad(face.map(a=>a[0]),0xc08d36,'metal')
+        f.quad(face,k<2?0xc68a36:0x9a6f36,'metal')
       }
       if(w===5 || w===79){
-        const edge=[ring[0][0],ring[2][0],ring[3][0],ring[4][0]]
+        const edge=[ring[0],ring[2],ring[3],ring[4]]
         if((w===79)===(s>0))edge.reverse()
         f.quad(edge,gilt,'metal')
-        const tip=[ring[0][0],ring[1][0],ring[2][0]]
+        const tip=[ring[0],ring[1],ring[2]]
         if((w===79)===(s>0))tip.reverse()
         f.quad(tip,gilt,'metal')
       }
       before=ring
+    }
+    for(let i=0;i<8;i++){
+      const a=mould((8+i)*s,238+i*2,.031)
+      const b=mould((57-i*4)*s,223+i*5.2,.104)
+      const c=mould((79-i*6.4)*s,212+i*7.64,.045)
+      const k=mould((45-i*2.7)*s,222+i*5.18,.002)
+      for(const [u,v] of [[a,b],[b,c],[c,a]])f.quad(s>0?[u,v,k]:[v,u,k],i%2?0xe4b558:0xd9a142,'metal')
+      f.quad(s>0?[c,b,a]:[a,b,c],0xefd594,'metal')
     }
     f.bar(pos(4*s,241,.15),pos(10*s,220,.16),.079*scale,gilt,'metal',.044*scale)
     f.ball(...pos(10*s,219,.16),.096*scale,.063,.078,gilt,'metal',8)
@@ -122,7 +127,9 @@ export function palaceGate(f,x,w,details,capital) {
     // A Kalache sample only on the broad vertical stile. Nothing across
     // the holes: no opaque background, alpha mask, depth map or fake court.
     const corners=[at(224,795,.049),at(228,795,.049),at(228,595,.049),at(224,595,.049)]
-    const samples=[[663,1265],[673,1266],[661,1033],[653,1033]]
+    // A 2 by 3 pixel patch inside the grey stile, not a strip of
+    // photographed relief or the spaces between ornaments.
+    const samples=[[664.5,1133.5],[666.5,1133.5],[666.5,1130.5],[664.5,1130.5]]
     if(s<0){corners.reverse();samples.reverse()}
     f.quad(corners,0xffffff,'winter-iron',samples,1.22)
     for(const v of [345,575,823]) {
@@ -265,6 +272,15 @@ export function palaceDetails(work) {
     if(!sectors.has(name))sectors.set(name,[])
     sectors.get(name).push(mesh.isInstancedMesh?mesh:mesh.geometry)
   }
+  // A viewpoint north of the *back* of the 24.25 m entrance tunnel
+  // cannot see the front of the south range. Do not cull at the outer
+  // wall: a grazing ray along one wing must still see the other wing.
+  function setRange(mesh,sector,range){
+    if(sector.startsWith('Площадь ')||sector.startsWith('Крыльцо ')){
+      mesh.userData.range=310
+      mesh.userData.minimumParentZ=-125.75
+    }else mesh.userData.range=range
+  }
   const finish=renderFinish(work.origin.parent)
   let plaster
   function dress(mesh){
@@ -284,8 +300,8 @@ export function palaceDetails(work) {
     // All three storeys in a bay reuse a single solid template. The
     // transform carries the actual axis, width and bearing of that bay.
     // Avoid allocating hundreds of copies of the same rings and scrolls.
-    bay(tile,key,frame,x,width,draw,y=0,z=0,depth=1){
-      if(!templates.has(key))templates.set(key,{draw,tiles:new Map()})
+    bay(tile,key,frame,x,width,draw,y=0,z=0,depth=1,distant){
+      if(!templates.has(key))templates.set(key,{draw,distant,tiles:new Map()})
       const {tiles}=templates.get(key)
       if(!tiles.has(tile))tiles.set(tile,[])
       const [a,,b]=frame.p(x,0,z),[u,,v]=frame.p(x+width,0,z),[p,,q]=frame.p(x,0,z+depth)
@@ -298,7 +314,7 @@ export function palaceDetails(work) {
         for(const draw of tasks)draw()
         work.flush('Зимний дворец · '+name)
         for(const mesh of work.origin.children.slice(begin)){
-          mesh.userData.range=range
+          setRange(mesh,name,range)
           collect(name,mesh)
           if(mesh.material.name==='Palace Square: glass')mesh.material=glass
           else dress(mesh)
@@ -309,7 +325,15 @@ export function palaceDetails(work) {
           }
         }
       }
-      for(const [key,{tiles,draw}] of templates){
+      for(const [key,{tiles,draw,distant}] of templates){
+        let far
+        if(distant){
+          distant(work.frame())
+          work.flush('Профили')
+          const simple=work.origin.children.at(-1)
+          work.origin.remove(simple)
+          far=simple.geometry
+        }
         draw(work.frame())
         work.flush('Переплёты')
         const source=work.origin.children.at(-1)
@@ -318,7 +342,8 @@ export function palaceDetails(work) {
           const mesh=new T.InstancedMesh(source.geometry,plaster,matrices.length)
           matrices.forEach((value,i)=>mesh.setMatrixAt(i,value))
           mesh.name='Зимний дворец · '+tile+' / переплёты '+key
-          mesh.userData.range=56
+          setRange(mesh,tile,56)
+          if(far)mesh.userData.lod={at:tile==='Площадь 0'?92:42,far}
           mesh.castShadow=mesh.receiveShadow=true
           collect(tile,mesh)
           work.origin.add(mesh)
@@ -380,10 +405,23 @@ export function palaceBalcony(f,details) {
   const dial=(a,r,d)=>[x+r*Math.sin(a),24.68+r*Math.cos(a),d]
   f.bar(dial(0,0,1.26),dial(0,0,1.436),.963,0xbda577,'metal',.92,36)
   f.bar(dial(0,0,1.431),dial(0,0,1.472),.831,0x353838,'metal',.831,36)
-  for(let i=0;i<12;i++){
+  // The gold Roman indices stand proud of the dark dial. Do not sample
+  // the panorama for lettering: every stroke has its own side walls.
+  const digits=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI']
+  digits.forEach((label,i)=>{
     const a=PI*i/6
-    f.bar(dial(a,.623,1.485),dial(a,.771,1.485),.033,ivory,'metal',.04,4)
-  }
+    const width=c=>c==='I'?.056:.114
+    let u=-Array.from(label).reduce((w,c)=>w+width(c),0)/2
+    for(const c of label){
+      const w=width(c),mid=u+w/2
+      const pt=(r,k)=>[x+r*Math.sin(a)+k*Math.cos(a),24.68+r*Math.cos(a)-k*Math.sin(a),1.481]
+      for(const sign of c==='I'?[0]:[-1,1]){
+        const v=sign*.04
+        f.bar(pt(.563,c==='V'?mid:mid-v),pt(.788,mid+v),.017,0xe4b556,'metal',.019,4)
+      }
+      u+=w
+    }
+  })
   for(const [a,r] of [[-PI/3,.48],[PI/3,.69]])f.bar(dial(a,0,1.517),dial(a,r,1.517),.044,gilt,'metal',.023)
   f.ball(x,24.68,1.54,.085,.085,.076,gilt,'metal',6)
   f.box(x,9.23,.665,w,.19,1.43,0xdfd5c4)

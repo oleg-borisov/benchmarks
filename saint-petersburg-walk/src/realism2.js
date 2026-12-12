@@ -3,9 +3,10 @@
 // Source photographs and CC BY 2.0 attribution: MATERIALS.md and credits.html.
 // The same samples follow the geometry at all times of day and from any angle.
 export const entrancePlates = {'winter-gate': 633.5, 'winter-iron': 1438}
-import {capitalLeaves,shell,apron} from './palace-relief.js'
+import {capitalLeaves,shell,apron,soffitRelief} from './palace-relief.js'
 import {windowCrown} from './palace-solid.js'
 const gilt='winter-gate',ivory=0xeee7d9
+export const southReturn=-117.5
 export { palaceGate, palaceVault, palaceDetails, palaceBalcony } from './palace-solid.js'
 const quad=(f,vertices,uv,light=1,type=gilt)=>f.quad(vertices,0xffffff,type,uv,light)
 
@@ -15,7 +16,7 @@ export function palaceCapital(f,x,y,z,r,details) {
   if(details){
     const u=f.p(x,0,z)[0]
     f.cyl(x,y-.52,z,r*1.04,.47,0xad7e3a,r*1.32,16,'masonry',true)
-    const tile='Площадь '+Math.round(u/63)
+    const tile='Площадь '+Math.max(-1,Math.min(1,Math.round(u/63)))
     details.bay(tile,'капитель',f,x,2*r,unit=>capitalLeaves(unit,0,0,0,.5),y,z,2*r)
     return
   }
@@ -31,15 +32,12 @@ export function palaceCapital(f,x,y,z,r,details) {
   }
 }
 
-// Recessed vault: the visible band in the camera plate runs from the outer
-// moulding to the spring of the relief, not through the eagle in the foreground.
-export function portalCeiling(f,x,r,spring,h,a,b) {
-  const p=(angle,deep)=>[x+r*Math.cos(angle),spring+h*Math.sin(angle),deep?-2.6:.03]
-  const uv=(angle,deep)=>{
-    const u=Math.cos(angle)
-    return [480+u*(deep?198:230),(deep?116:22)+(deep?57:74)*u*u]
-  }
-  quad(f,[p(a,0),p(b,0),p(b,1),p(a,1)],[uv(a,0),uv(b,0),uv(b,1),uv(a,1)],[1.04,1.04,.78,.78])
+// Plaster and actual stepped ribs. No projection of a photographed
+// rosette or vault across the opening.
+export function portalCeiling(f,x,r,spring,h,a,b,details) {
+  const p=(angle,z)=>[x+r*Math.cos(angle),spring+h*Math.sin(angle),z]
+  f.quad([p(a,.03),p(b,.03),p(b,-2.6),p(a,-2.6)],0xd6c9b4,'masonry',undefined,[.92,.92,.57,.57])
+  if(a===0)details.add('Площадь 0',56,()=>soffitRelief(f,x,r,spring,h))
 }
 
 // Axis marks read at 1920 pixels width on Fedorov's two panoramas.
@@ -53,8 +51,8 @@ const north=[169,208,248,286,326,376,424,464,505,545,596,636,676,716,758,
   800,841,883,927,972,1020,1066,1106,1147,1188,1229,1272,1313,1358,1406,
   1446,1486,1526,1575,1625,1665,1704,1743]
 
-// Only wall *between* openings is sampled at Z=0. Glass is behind the
-// masonry; approach it at an angle and the reveals occlude it progressively.
+// The southern elevation has no photo skin, even in the distance. The
+// coordinate marks are used only to position actual wall and glass.
 export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
   const name=river?'winter-river':'winter'
   const bottom=upperOnly?201.65:river?211.8:236
@@ -62,8 +60,9 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
   const ly=v=>22.05-(22.05-(upperOnly?8.84:1.56))*(v-top)/(bottom-top)
   const ao=v=>.98-.23*(v-top)/(bottom-top)
   const [cx,,cz]=f.p((x0+x1)/2,0,0)
-  const zone=cz>-116?'Площадь':cz<-271?'Нева':cx>0?'Восток':'Запад'
-  const tile=zone+' '+Math.round((zone==='Площадь'||zone==='Нева'?cx:cz)/63)
+  const zone=cz>southReturn?'Площадь':cz<-271?'Нева':cx>0?'Восток':'Запад'
+  const square=zone==='Площадь'
+  const tile=zone+' '+(square?Math.max(-1,Math.min(1,Math.round(cx/63))):Math.round((zone==='Нева'?cx:cz)/63))
   const near=draw=>details.add(tile,56,draw)
   const paint=river?0x78a99d:0x84b6a8
   if(!upperOnly)near(()=>{
@@ -75,11 +74,13 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
   const piece=(a,b,t,v,z=0)=>{
     if(v-t<.0001||b-a<.0001)return
     const light=[ao(v),ao(v),ao(t),ao(t)]
-    f.panel(lx(a),lx(b),ly(v),ly(t),z,name,[a,t,b,v],light)
-    // The street detail skin takes over when individual brushwork on the
-    // panorama would become visible pixels. Leave only the deeply inset glass.
+    if(!square)f.panel(lx(a),lx(b),ly(v),ly(t),z,name,[a,t,b,v],light)
+    // Other elevations retain their legacy panorama at long range.
     const corners=d=>[[lx(a),ly(v),d],[lx(b),ly(v),d],[lx(b),ly(t),d],[lx(a),ly(t),d]]
-    if(z===0)near(()=>f.quad(corners(.014),paint,'masonry',undefined,light))
+    if(z===0){
+      if(square)f.quad(corners(0),paint,'masonry',undefined,light)
+      else near(()=>f.quad(corners(.014),paint,'masonry',undefined,light))
+    }
     else near(()=>{
       const panes=[0x4c575c,0x444a4c,0x615e59,0x39464a,0x484c4e,0x596566]
       const tint=panes[Math.round(Math.abs(a*3+v))%panes.length]
@@ -105,8 +106,7 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
       prevAxis=u
     }
     piece(last,a,top,bottom)
-    const nominal=lx(b)-lx(u),profile=nominal<.77?.65:nominal>1.15?1.35:1
-    const square=zone==='Площадь'
+    const nominal=lx(b)-lx(u),profile=square?1:nominal<.77?.65:nominal>1.15?1.35:1
     const key=[top,upperOnly?'портал':river?'река':square?'главный':'фасад',profile].join('-')
     details.bay(tile,key,f,lx(u),nominal/profile,unit=>{
       for(const [i,[t,v,arch]] of ranges.entries()){
@@ -118,7 +118,10 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
           if(i!==1)apron(unit,0,ly(v)-.274,.101,profile*.626,.336,-1)
         }
       }
-    })
+    },0,0,1,square?unit=>{
+      for(const [i,[t,v,arch]] of ranges.entries())
+        distantMoulding(unit,ly(v),ly(t),ly(t+arch),i===2?-.264:-.221)
+    }:null)
     let prev=top
     for(const [i,[t,v,arch]] of ranges.entries()) {
       piece(a,b,prev,t)
@@ -142,8 +145,12 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
             [profile[0][0],profile[0][1],depth]],0xb7aa95,'masonry',undefined,[.93,.93,.58,.58])
           const left=[B[0],t],right=[A[0],t]
           const corner=j===arcSteps/2-1?[B,A,right]:j===arcSteps/2?[B,A,left]:[B,A,right,left]
-          quad(f,corner.map(([q,v])=>[lx(q),ly(v),0]),corner,ao(t),name)
-          near(()=>f.quad(corner.map(([q,v])=>[lx(q),ly(v),.014]),paint,'masonry',undefined,ao(t)))
+          const plaster=()=>f.quad(corner.map(([q,v])=>[lx(q),ly(v),square?0:.014]),paint,'masonry',undefined,ao(t))
+          if(square)plaster()
+          else {
+            quad(f,corner.map(([q,v])=>[lx(q),ly(v),0]),corner,ao(t),name)
+            near(plaster)
+          }
         }
       }
       // The rectangular pane overlaps the spandrels on the *inside*.
@@ -159,10 +166,24 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
 
 function windowTrim(f,x,r,y0,y1,yc,depth,ground,square) {
   const cream=0xe6dccc,stone=0xc4b5a2
+  // Three visible sides of a frame rail. Its back is mortised into the
+  // wall or pane, and its ends meet another rail, head or sill.
+  function rail(x0,y0,z0,w,h,d,c){
+    if(!square){f.box(x0,y0,z0,w,h,d,c);return}
+    const l=x0-w/2,r=x0+w/2,b=y0-h/2,t=y0+h/2,a=z0-d/2,z=z0+d/2
+    f.quad([[l,b,z],[r,b,z],[r,t,z],[l,t,z]],c)
+    if(w<h){
+      f.quad([[l,b,a],[l,b,z],[l,t,z],[l,t,a]],c)
+      f.quad([[r,b,z],[r,b,a],[r,t,a],[r,t,z]],c)
+    }else{
+      f.quad([[l,b,a],[r,b,a],[r,b,z],[l,b,z]],c)
+      f.quad([[l,t,z],[r,t,z],[r,t,a],[l,t,a]],c)
+    }
+  }
   // The outer moulding rises from the wall, not from the glass.
   for(const s of [-1,1]){
-    f.box(x+s*(r+.077),(yc+y0)/2,.057,.154,yc-y0,.154,cream)
-    f.box(x+s*(r+.169),(yc+y0)/2,.028,.042,yc-y0,.105,stone)
+    rail(x+s*(r+.077),(yc+y0)/2,.057,.154,yc-y0,.154,cream)
+    rail(x+s*(r+.169),(yc+y0)/2,.028,.042,yc-y0,.105,stone)
   }
   if(y1===yc)f.box(x,y1+.075,.065,r*2+.37,.15,.166,cream)
   else {
@@ -193,9 +214,9 @@ function windowTrim(f,x,r,y0,y1,yc,depth,ground,square) {
   // The pane is .009 in front of its photographic far fallback.
   // Glazing bars are mortised between the inner jambs of the frame.
   const white=0xc8c0b2,z=depth+.034
-  f.box(x,(y0+y1)/2,z,.061,y1-y0,.079,white)
+  rail(x,(y0+y1)/2,z,.061,y1-y0,.079,white)
   const transom=y1===yc?y1-(y1-y0)*.28:yc
-  f.box(x,transom,z,r*2,.062,.083,white)
+  rail(x,transom,z,r*2,.062,.083,white)
   if(y1!==yc) {
     for(const k of [1,3,5,7]){
       const angle=k*Math.PI/arcSteps
@@ -203,8 +224,8 @@ function windowTrim(f,x,r,y0,y1,yc,depth,ground,square) {
     }
   }
   if(ground){
-    for(const s of [-1,1])f.box(x+s*r*.56,(yc+y0)/2,z,.032,yc-y0,.053,white)
-    for(const a of [.33,.66])f.box(x,y0+(yc-y0)*a,z,r*2,.035,.057,white)
+    for(const s of [-1,1])rail(x+s*r*.56,(yc+y0)/2,z,.032,yc-y0,.053,white)
+    for(const a of [.33,.66])rail(x,y0+(yc-y0)*a,z,r*2,.035,.057,white)
   }
 }
 
@@ -223,4 +244,23 @@ function basementGrille(f,x,r){
     const h=.456*Math.sqrt(1-s*s)
     f.box(x+s*half,.82+h*.5,z+.015,.033,h,.035,0x766e5d)
   }
+}
+
+// From across the square the aperture and glass are unchanged. Only the
+// number of moulding profiles drops: turned edge, arch, sill, projecting
+// keystone and cross-bars replace individual volutes, never a photo.
+function distantMoulding(f,y0,y1,yc,z){
+  const stone=0xe6dccc
+  for(const s of [-1,1])f.box(s*1.092,(yc+y0)*.5,.071,.184,yc-y0,.16,stone)
+  const n=yc===y1?1:8
+  const p=(j,r,d)=>[r*Math.cos(j*Math.PI/n),yc+(y1-yc+(r-1))*Math.sin(j*Math.PI/n),d]
+  if(n===1)f.box(0,y1+.085,.078,2.38,.171,.172,stone)
+  else for(let j=0;j<n;j++){
+    f.quad([p(j,1,.15),p(j,1.19,.15),p(j+1,1.19,.15),p(j+1,1,.15)],stone)
+    f.quad([p(j,1,.15),p(j+1,1,.15),p(j+1,1,.01),p(j,1,.01)],0xbaa993)
+  }
+  f.box(0,y0-.081,.127,2.47,.163,.285,stone)
+  f.box(0,y1+.211,.155,.437,.287,.29,0xc09348)
+  f.box(0,(y0+y1)/2,z,.074,y1-y0,.077,0xc8c0b2)
+  f.box(0,y1===yc?y1-(y1-y0)*.28:yc,z,2,.073,.079,0xc8c0b2)
 }

@@ -79,3 +79,44 @@ test('The four casts use the existing colour plates on the correct column faces'
     assert.ok(c.dot(new T.Vector3(...axis))>2.65)
   }
 })
+
+test('Visible sides retain their original mesh; only faces hidden behind stone are skipped',()=>{
+  const pillar=new T.Group(), camera=new T.PerspectiveCamera()
+  pillar.rotation.y=.64
+  pillar.position.set(6,0,-13)
+  const panel=mountColumnStereo(T,pillar,(...p)=>p,'north',null)
+  pillar.updateMatrixWorld(true)
+  const g=panel.geometry
+  const p=new T.Vector3(), pos=g.attributes.position
+  // Check every omitted index against the actual pedestal core, not only
+  // triangle centres. The convex shadow of that block contains the entire
+  // triangle whenever it contains all three vertices.
+  const draws=[]
+  for(const [x,y,z] of [[0,1.7,13],[13,1.7,0],[-13,1.7,0],[0,1.7,-13],[10,1.7,-10],[3,12,2]]) {
+    camera.position.copy(pillar.localToWorld(new T.Vector3(x,y,z)))
+    camera.updateMatrixWorld(true)
+    panel.onBeforeRender(null,null,camera,g)
+    const {start,count}=g.drawRange
+    draws.push(Math.min(count,g.index.count)/3)
+    const checked=new Set()
+    for(let i=0;i<g.index.count;i++){
+      if(i>=start&&i<start+count)continue
+      const id=g.index.getX(i)
+      if(checked.has(id))continue
+      checked.add(id)
+      p.fromBufferAttribute(pos,id)
+      if(p.z>2.62){
+        const t=(p.z-2.62)/(p.z-z)
+        assert.ok(t>=0&&t<1)
+        p.lerp(new T.Vector3(x,y,z),t)
+      }
+      assert.ok(Math.abs(p.x)<2.64&&Math.abs(p.z)<2.64&&p.y>1.54&&p.y<7.86)
+    }
+    panel.onAfterRender()
+    assert.deepEqual(g.drawRange,{start:0,count:Infinity})
+  }
+  assert.deepEqual(draws,[44832,16436,16436,0,16436,44832])
+  const far=panel.userData.lod.far
+  panel.onBeforeRender(null,null,camera,far)
+  assert.deepEqual(far.drawRange,{start:0,count:Infinity})
+})

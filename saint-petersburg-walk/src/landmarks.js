@@ -1,10 +1,12 @@
-import { railings, standards } from './column-enclosure.js'
 import { addSquareLanterns } from './squareLanterns.js'
+import { attic, mountChariot, platformHeight } from './staff-chariot.js'
+import { alexanderColumn } from './alexander-column.js'
+import { skyVisibility } from './staff-skylight.js'
 import { mountColumnStereo } from './column-stereo.js'
-import { pediment,cartouche } from './palace-relief.js'
+import { pediment,cartouche,clockSummit } from './palace-relief.js'
 import { portico } from './palace-portico.js'
 import { staffSolids } from './staff-solid.js'
-import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling, palaceDetails, palaceVault, palaceBalcony } from './realism2.js'
+import { southReturn, entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling, palaceDetails, palaceVault, palaceBalcony } from './realism2.js'
 // Palace Square — exterior reconstruction from OSM footprints and licensed elevation photographs.
 // See LANDMARKS.md for survey anchors, photographic credits and intentional approximations.
 // Distances in metres. The square's local U,V axes are rotated 36.04° from east/south.
@@ -266,13 +268,14 @@ function palacePortal(f,x,w,details) {
   for(const side of [-1,1]) {
     f.box(x+side*(r+.18),3.18,-1.23,.42,6.36,2.98,shade)
     f.box(x+side*(r+.13),3.23,.27,.25,6.46,.42,cream)
-    f.box(x+side*(r+.10),6.30,.23,.53,.27,.62,gold,'metal')
+    f.box(x+side*(r+.10),6.27,.192,.493,.214,.514,shade)
+    f.box(x+side*(r+.10),6.396,.212,.53,.087,.58,cream)
   }
   for(let i=0;i<18;i++) {
     const a=PI*i/18,b=PI*(i+1)/18
     const px=x+r*Math.cos(a),qx=x+r*Math.cos(b),py=spring+h*Math.sin(a),qy=spring+h*Math.sin(b)
     f.quad([[px,py,.03],[px,8.78,.03],[qx,8.78,.03],[qx,qy,.03]],mint)
-    portalCeiling(f,x,r,spring,h,a,b)
+    portalCeiling(f,x,r,spring,h,a,b,details)
   }
   lineArch(f,x,spring,.36,r,h,.36,cream,24,.34)
   lineArch(f,x,spring,.40,r+.29,h+.29,.095,shade,24,.17)
@@ -289,7 +292,9 @@ function winterPalace(T,work,building,obstacles) {
     // Avoid pedestrians, vehicles and pavement below the basement windows.
     if(exposed)palaceWindows(f,x0,x1,u0,u1,top,false,river,details,palacePier)
     else f.panel(x0,x1,1.56,22.05,.001,name,[u0,top,u1,236],[.75,.75,.98,.98])
-    if(river)f.box((x0+x1)/2,.83,-.065,x1-x0,1.62,.31,0x93806a)
+    if(!river&&f.p((x0+x1)/2,0,0)[2]>southReturn){
+      f.box((x0+x1)/2,.833,-.067,x1-x0,1.603,.238,0x829e8c)
+    }else if(river)f.box((x0+x1)/2,.83,-.065,x1-x0,1.62,.31,0x93806a)
     else if(u1-u0>20) {
       // Continue each sill down the same axis before the basement; avoid
       // the lowest part of the photograph containing visitors and vehicles.
@@ -329,7 +334,10 @@ function winterPalace(T,work,building,obstacles) {
       }
       if(front) {
         const c=Math.max(1,Math.round(w/(river?5:11.5)))
-        for(let j=0;j<c;j++)palacePier(f,(j+.04)*w/c-w/2,.27,river?.39:.43)
+        for(let j=0;j<c;j++){
+          const x=(j+.04)*w/c-w/2
+          palacePier(f,x,.27,river?.39:.43,f.p(x,0,.27)[2]>southReturn?details:undefined)
+        }
       }
     }
     cornice(f,w,front)
@@ -371,9 +379,9 @@ function winterPalace(T,work,building,obstacles) {
       f.box(0,y,.31,w,h,d,c)
     balustrade(f,w,true)
     const port=frame(mid,(z+v)/2)
-    details.add('Крыльцо '+left,315,()=>portico(port,b-a,depth))
+    details.add('Крыльцо '+left,310,()=>portico(port,b-a,depth))
     pediment(f,centre,4.41,2.411)
-    details.add('Крыльцо '+left,315,()=>cartouche(f,centre,23.224,.58,1.016))
+    details.add('Крыльцо '+left,310,()=>cartouche(f,centre,23.224,.58,1.016))
     const half=(b-a)/2+8.7
     obstacles.push([[-half,-depth+.25],[half,-depth+.25],[half,-.39],[-half,-.39]]
       .map(([u,d])=>world([mid+u,(z+v)/2+d])))
@@ -432,14 +440,18 @@ function winterPalace(T,work,building,obstacles) {
   }
   const clock=front.child(-1.1,.74)
   clock.box(0,22.72,0,14.4,1.59,1.10,mint)
-  clock.panel(-7.3,7.3,22.02,23.65,.565,'winter',[429,120,495,132.4])
-  clock.quad([[-7.36,23.55,.55],[7.36,23.55,.55],[0,26.77,.55]],0xffffff,'winter',[[429,120],[495,120],[461.5,104]])
+  clock.box(0,22.734,.55,14.4,1.506,.085,0x81b3a5)
+  for(const x of [-6.83,-2.36,2.36,6.83])clock.box(x,22.804,.61,.387,1.349,.197,cream)
+  for(const y of [22.103,23.396,23.619])clock.box(0,y,.617,14.736,.116,.236,cream)
+  clock.quad([[-7.36,23.55,.55],[7.36,23.55,.55],[0,26.77,.55]],0x77aa9a)
+  clock.quad([[7.36,23.55,-.34],[-7.36,23.55,-.34],[0,26.77,-.34]],mint)
   for(const sign of [-1,1]){
+    const edge=[[0,26.77,.55],[sign*7.36,23.55,.55],[sign*7.36,23.55,-.34],[0,26.77,-.34]]
+    clock.quad(sign>0?edge:edge.reverse(),shade)
     clock.bar([0,26.72,.60],[sign*7.58,23.48,.60],.195,cream,'masonry',.195,7)
     clock.bar([0,26.92,.62],[sign*7.58,23.68,.62],.125,roof,'metal',.125,6)
   }
-  clock.cyl(0,26.74,0,.54,.42,gold,.75,12,'metal')
-  clock.ball(0,27.30,0,.59,.65,.56,gold)
+  clockSummit(clock)
   flag(clock,0,26.97,-.98,9.81,4.20)
   // Chimneys, vases and statues set the irregular silhouette above the balustrade.
   function sculptureRow(cx,river,len,n) {
@@ -503,7 +515,7 @@ export function addPalaceSquare(THREE, scene, project, buildings) {
   const blocks=[footprint("r1453436"),footprint("w309796655"),footprint("r1453435")].filter(Boolean)
   generalStaff(THREE,work,blocks)
   obstacles.push(...blocks.map(b=>b.rings[0]))
-  alexanderColumn(THREE,work)
+  alexanderColumn(work)
   squareLights(work,obstacles)
   addSquareLanterns(scene,obstacles)
   obstacles.push([[-12.49,-12.29],[-12.2,11.87],[12.63,11.61],[12.34,-12.55]].map(world))
@@ -590,17 +602,17 @@ function archEnd(f,r,top,primary,solids) {
   for(let i=-Math.floor(width/.58);i<=Math.floor(width/.58);i++)
     f.box(i*.58,22.378,.338,.228,.273,.438,cream)
   if(primary) {
-    f.box(0,25.15,-.06,2*width-.84,3.271,.316,ochre)
-    // Twelve separately modelled festoons and a dentilled attic course.
-    for(let i=0;i<12;i++){
-      const x=(i-5.5)*1.579
-      const pt=t=>[x+t*.784,25.692-.813*(1-t*t),.223]
-      for(let j=-4;j<4;j++)f.bar(pt(j/4),pt((j+1)/4),.117,bronze,'metal',.117,6)
-      f.ball(x,25.417,.181,.227,.232,.13,bronze)
-      f.ball(x-.788,25.652,.192,.208,.229,.116,bronze)
-    }
-    for(const y of [24.497,25.978])f.box(0,y,.128,19.715,.146,.338,cream)
-    f.box(0,26.72,.22,26.84,.48,1.13,cream)
+    // A real recess: four returns and a stepped back, no wall through the cast.
+    const lo=attic.sill,hi=lo+attic.height,li=attic.half,outer=width-.42
+    const base=23.515,cap=26.785
+    for(const [a,b] of [[base,lo],[hi,cap]])f.box(0,(a+b)*.5,-.076,2*outer,b-a,.35,ochre)
+    for(const side of [-1,1])f.box(side*(outer+li)*.5,(hi+lo)*.5,-.076,outer-li,hi-lo,.35,ochre)
+    f.box(0,(lo+hi)*.5,-.19,2*li,hi-lo,.092,0xc39c6f)
+    for(const [y,h,d,c] of [
+      [24.232,.119,.322,shade],[24.389,.232,.419,cream],[24.514,.092,.55,roof],
+      [26.127,.075,.38,shade],[26.213,.119,.456,cream],[26.361,.171,.605,shade],
+      [26.502,.146,.724,cream],[26.736,.379,1.13,ochre],
+    ])f.box(0,y,d*.5-.16,2*outer+d,h,d,c)
     f.box(0,27.03,.25,26.87,.18,1.25,roof)
   }
 }
@@ -669,45 +681,26 @@ function staffVault(work,front,back,r1,r2,primary,solids) {
   const c=back.p(-r2-2.08,23.55,0),d=back.p(r2+2.08,23.55,0)
   span(a,b,c,d,roof)
 }
-function coronation(f) {
-  const patina=0x424736
-  // Six horses, a chariot, Victory and the pedestrian figures. Not a quadriga.
-  f.box(0,25.16,-4.75,25.9,3.20,9.54,ochre)
+function coronation(T,work,f) {
+  // The narrow raised ridge of the pedestal meets the hooves. Do not cover
+  // the attic's recessed frieze with a second full-depth slab.
+  f.box(0,25.16,-4.918,25.39,3.20,9.37,ochre)
   f.box(0,26.96,-4.54,26.95,.36,9.75,cream)
-  f.box(0,27.34,-4.52,17.95,.62,9.35,ochre)
-  f.box(0,27.85,-4.42,16.35,.46,9.16,stone)
-  for(let i=0;i<6;i++) {
-    const x=(i-2.5)*2.11
-    const h=f.child(x,-2.62-Math.abs(x)*.20,Math.sign(x)*-.052*Math.abs(x))
-    const y=30
-    h.ball(0,y,0,.65,.79,1.47,patina)
-    h.ball(0,y+.04,-1.07,.66,.85,.67,patina)
-    h.bar([0,y+.08,.79],[0,y+1.93,1.23],.63,patina,'metal',.34,8)
-    h.bar([0,y+1.89,1.24],[0,y+1.50,2.05],.36,patina,'metal',.26,9)
-    h.ball(0,y+1.9,1.25,.36,.43,.45,patina)
-    for(const s of [-1,1]) {
-      h.bar([s*.19,y+2.11,1.20],[s*.26,y+2.49,1.12],.11,patina,'metal',.03)
-      for(const leg of [-1,1]){
-        const bend=leg===1 && (i%2===0?s===1:s===-1)
-        const knee=[s*.36,y-(bend?.75:1.04),leg*(bend?1.57:1.00)]
-        h.bar([s*.32,y-.25,leg*.93],knee,.24,patina,'metal',.129)
-        h.bar(knee,[s*.38,y-(bend?1.34:1.93),leg*(bend?1.24:1.25)],.133,patina,'metal',.115)
-      }
-    }
-    h.bar([0,y+.38,-1.54],[.1,y-1.42,-1.87],.17,patina,'metal',.075)
-    f.bar([x,30.50,-1.9-Math.abs(x)*.2],[Math.sign(x)*.59,32.28,-7.3],.043,patina)
-  }
+  f.box(0,27.331,-4.52,17.146,.382,9.35,ochre)
+  f.box(0,27.547,-4.54,17.223,.049,9.42,shade)
   for(const s of [-1,1]){
-    human(f,6.97*s,28.09,-2.02,4.05,patina,s===1?1:2)
-    f.bar([7.38*s,28.13,-2],[7.92*s,33.02,-1.94],.071,patina)
-    f.ball(1.46*s,29.28,-6.59,.18,1.16,1.26,patina)
+    const a=4*s-4,b=4*s+4
+    const pt=(x,z,h=0)=>[x,platformHeight+.212*(1-Math.abs(x)/8)+h,z]
+    const bottom=(x,z)=>[x,27.557,z]
+    f.quad([bottom(a,.025),bottom(b,.025),pt(b,.025),pt(a,.025)],ochre)
+    f.quad([pt(a,.025),pt(b,.025),pt(b,-9.41),pt(a,-9.41)],roof)
+    f.quad([pt(a,-9.41),pt(b,-9.41),bottom(b,-9.41),bottom(a,-9.41)],ochre)
+    const x=8*s
+    const flank=[bottom(x,.025),bottom(x,-9.41),pt(x,-9.41),pt(x,.025)]
+    f.quad(s>0?flank:flank.reverse(),ochre)
+    f.quad([pt(a,.059,-.057),pt(b,.059,-.057),pt(b,.059),pt(a,.059)],roof)
   }
-  f.cyl(0,29.21,-6.7,1.51,2.40,patina,1.76,13,'metal')
-  human(f,0,31.29,-6.69,4.26,patina,1)
-  f.bar([1.13,35.22,-6.66],[1.35,37.28,-6.62],.082,patina)
-  lineArch(f,1.31,36.89,-6.56,.46,.54,.11,patina,12,.06)
-  f.ball(1.34,37.68,-6.55,.17,.28,.16,patina)
-  for(const s of [-1,1])f.bar([1.34,37.69,-6.54],[1.34+.63*s,37.95,-6.58],.115,patina,'metal',.038)
+  mountChariot(T,work.origin,f,skyVisibility)
 }
 function generalStaff(T,work,buildings) {
   const {frame,flush}=work
@@ -719,7 +712,7 @@ function generalStaff(T,work,buildings) {
   const entry=frame(1.09,130.23,PI+.0114)
   staffVault(work,entry,frame(1.46,140.27,-.011),8.52,8.52,true,solids)
   staffVault(work,frame(1.72,161.69,PI-.003),frame(-.84,180.88,.653),8.51,8.21,false,solids)
-  coronation(entry)
+  coronation(T,work,entry)
   const top=frame(-43.69,142.84)
   top.cyl(0,22.75,0,8.65,1.82,roof,8.61,36)
   dome(top,0,24.51,0,8.57,6.87,0x677275)
@@ -732,77 +725,6 @@ function generalStaff(T,work,buildings) {
   }
 }
 
-function alexanderColumn(T,work) {
-  const centre=new T.Group()
-  centre.name='Александровская колонна / литьё'
-  centre.rotation.y=.011
-  work.origin.add(centre)
-  const {frame,flush}=work, f=frame(0,0,-.011)
-  const red=0xf5ae99, gray=0x99938c, patina=0x514b44
-  // The grey steps, red monolith and cast-bronze mouldings have distinct roughness.
-  for(const [lo,hi,w,col,type] of [
-    [0,.24,10.38,gray,'masonry'],[.24,.5,10.11,0x645d56,'masonry'],
-    [.50,.78,9.12,gray,'masonry'],[.78,1.00,9.03,0x736962,'masonry'],
-    [1,1.5,8.11,0xd18d75,'porphyry'],[1.50,3.45,6.30,red,'porphyry'],
-    [3.45,4.57,6.18,0xcd8c70,'porphyry'],[4.57,4.69,6.24,patina,'metal'],
-    [4.69,4.80,6.36,bronze,'metal'],[4.80,7.88,5.31,0x484338,'metal'],
-    [7.88,8.05,6.30,0x302d28,'metal'],[8.05,8.28,6.17,patina,'metal'],
-    [8.28,8.98,5.78,patina,'metal'],[8.98,9.63,5.11,patina,'metal'],
-    [9.63,9.82,5.28,bronze,'metal']]) f.box(0,(lo+hi)/2,0,w,hi-lo,w,col,type)
-  // 25.6 m uninterrupted tapered granite, 3.50/3.15 m at base/capital.
-  f.cyl(0,9.79,0,2.38,.29,bronze,2.23,64,'metal')
-  f.cyl(0,10.07,0,2.19,.25,patina,1.86,64,'metal')
-  f.cyl(0,10.31,0,1.75,25.60,red,1.575,72,'porphyry')
-  for(const [base,r,t,h] of [[35.72,1.66,1.69,.13],[35.85,1.72,1.87,.18],[36.02,1.86,2.20,.43],[36.45,2.24,2.44,.15]])
-    f.cyl(0,base,0,r,h,patina,t,48,'metal')
-  for(let i=0;i<44;i++){
-    const a=TAU*i/44,x=Math.cos(a),z=Math.sin(a)
-    f.ball(2.07*x,36.24,2.07*z,.165,.29,.165,0x625746,'metal',5)
-    f.bar([x*2.15,9.92,z*2.15],[x*2.04,10.21,z*2.04],.107,bronze,'metal',.085)
-  }
-  f.box(0,36.92,0,4.94,.68,4.94,patina,'metal')
-  f.cyl(0,37.25,0,1.56,1.82,patina,1.53,36,'metal')
-  f.cyl(0,38.97,0,1.78,.26,patina,1.72,36,'metal')
-  dome(f,0,39.23,0,1.52,1.73,patina)
-  const angel=f.child(.41,-.09,PI)
-  human(angel,0,40.90,0,4.26,0x574e46,1)
-  for(const s of [-1,1])for(let i=0;i<8;i++){
-    const a=i/7
-    angel.bar([.29*s,43.53,-.18],[s*(1.32-.66*a),43.34+a*1.95,-.64],.18,patina,'metal',.081,7)
-    angel.bar([s*(1.32-.66*a),43.34+a*1.95,-.64],[s*(1.51-.67*a),42.25+a*2.84,-.91],.122,patina,'metal',.021,6)
-  }
-  f.box(-.38,44.22,-.13,.207,6.56,.21,patina,'metal')
-  f.box(-.38,46.105,-.13,2.43,.284,.22,patina,'metal')
-  for(let side=0;side<4;side++) {
-    const g=f.child(0,0,side*PI/2)
-    // Bronze relief and laurel festoon, bronze mounts on separate planes.
-    for(const y of [4.80,7.88])g.box(0,y,2.74,5.38,.13,.16,0x70624c,'metal')
-    for(const x of [-2.62,2.62])g.box(x,6.345,2.75,.13,3.10,.16,bronze,'metal')
-    pedestalRelief(g,side)
-    for(let j=0;j<18;j++){
-      const pt=t=>[t*2.50,8.51+.74*t*t,2.985-.09*t*t]
-      g.bar(pt(j/9-1),pt((j+1)/9-1),.124,bronze,'metal',.145,6)
-    }
-  }
-  railings(centre,frame)
-  standards(centre,frame)
-  flush('Александровская колонна')
-}
-
-// Local +Z points south. Each bronze face uses its own stereo solution.
-function pedestalRelief(f,side) {
-  const [name,top]=[['south',280],['west',287],['north',262],['east',261]][side]
-  f.columnRelief(name)
-  // Individually modelled frame, leaf band and counter-curved festoon.
-  const key='alexander-'+name
-  f.panel(-2.66,2.66,7.87,8.17,2.877,key,[146,top-38,807,top-3])
-  f.panel(-2.55,2.55,8.29,9.23,2.941,key,[187,top-174,765,top-91])
-  for(const s of [-1,1]){
-    f.ball(2.42*s,9.14,2.49,.34,.51,.28,bronze,'metal',9)
-    f.ball(2.48*s,9.60,2.54,.137,.157,.18,0x685942,'metal',9)
-    for(let j=0;j<7;j++)f.bar([s*2.35,9.20,2.48],[s*(1.79+.071*j),9.68-.078*j,2.75],.096,bronze,'metal',.05)
-  }
-}
 function squareLights(work,obstacles) {
   // Leave n11126126055–60 on the two side streets unchanged.
   const pts=[[158.18,-71.38],[136.48,-54.88],[115.11,-38.63],

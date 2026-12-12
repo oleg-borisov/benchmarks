@@ -1,4 +1,4 @@
-"""Clip the 610 mm Palace Square granite units and build their bevels.
+"""Clip the 1220 / 610 mm Palace Square granite units and build their bevels.
 
 Run after build_paving.py (Shapely >= 2.1 / GEOS >= 3.10). The derived
 mesh shares the source OSM footprint. See PAVING.md and GEODATA.md.
@@ -47,14 +47,19 @@ def build(square):
     pitch = square['metres']/10
     shapes, instances = {}, []
     for material, name in enumerate(['gray', 'rose', 'base']):
+        # Broad grey cross-courses span the full width of a granite band. A
+        # 610-mm grid left two spurious slivers along each edge of every grey
+        # ribbon. Keep the 610-mm placement basis, but cut every second row.
+        stride = 2 if name == 'gray' else 1
+        span = pitch * stride
         for rings in square[name]:
             path = rotate(S.Polygon(rings[0], rings[1:]), square['azimuth'], origin=(0, 0))
             left, top, right, bottom = path.bounds
             S.prepare(path)
-            for i in range(math.floor(left/pitch+.5), math.ceil(right/pitch+.5)):
-                for j in range(math.floor(top/pitch+.5), math.ceil(bottom/pitch+.5)):
-                    x, z = i*pitch, j*pitch
-                    box = S.box(x-pitch/2,z-pitch/2,x+pitch/2,z+pitch/2)
+            for i in range(math.floor(left/span+.5), math.ceil(right/span+.5)):
+                for j in range(math.floor(top/span+.5), math.ceil(bottom/span+.5)):
+                    x, z = i*span, j*span
+                    box = S.box(x-span/2,z-span/2,x+span/2,z+span/2)
                     if not path.intersects(box):
                         continue
                     for part in S.get_parts(path.intersection(box)):
@@ -63,7 +68,7 @@ def build(square):
                         mesh = stone(part, x, z)
                         if mesh:
                             identifier = shapes.setdefault(mesh, len(shapes))
-                            instances.append([i, j, material, identifier])
+                            instances.append([i*stride, j*stride, material, identifier])
     return {'pitch': pitch, 'shapes': list(shapes), 'slabs': instances}
 
 

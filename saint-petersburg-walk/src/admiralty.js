@@ -1,5 +1,6 @@
 // Historic waterfront, metres, y up. See ADMIRALTY.md for measured vs. inferred details.
 // Outline anchors and bearings from © OpenStreetMap contributors (ODbL).
+import { visibleAdmiralty } from './squarePortico.js'
 import { mountCast } from './cast-relief.js'
 const PI = Math.PI
 const TAU = 2 * PI
@@ -146,6 +147,19 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
       box(color,...args)
       b.trim.push([start+6,b.index.length])
     }
+    // Sub-pixel details share the same 32 m cells as the window returns.
+    // Avoid a global extra mesh or a draw call per baluster.
+    function near(draw) {
+      const starts=batches.map(b=>[b.index.length,b.trim.length])
+      draw()
+      batches.forEach((b,j)=>{
+        const [start,count]=starts[j]
+        if(b.index.length>start){
+          b.trim.length=count
+          b.trim.push([start,b.index.length])
+        }
+      })
+    }
     function strip(color, x0, y0, x1, y1, z, width) {
       const f = width*.5 / (hypot(x1-x0,y1-y0) || 1)
       const u = (y1-y0)*f, v = (x0-x1)*f
@@ -238,11 +252,11 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
       }
       for(let k=0;k<n;k++) face(color,[v(a,r0,k),v(a,r0,k+1),v(b,r1,k+1),v(b,r1,k)],[.8,.8,1,1])
     }
-    function pediment(color, x, bottom, z, w, h, depth, rim, relief) {
+    function pediment(color, x, bottom, z, w, h, depth, rim, relief, roof=lead) {
       const l=x-w/2, r=x+w/2, peak=bottom+h, back=z-depth
       face(color, [[l,bottom,z],[r,bottom,z],[x,peak,z]], [.64,.64,.92])
-      face(lead, [[l,bottom,z],[x,peak,z],[x,peak,back],[l,bottom,back]])
-      face(lead, [[x,peak,z],[r,bottom,z],[r,bottom,back],[x,peak,back]])
+      face(roof, [[l,bottom,z],[x,peak,z],[x,peak,back],[l,bottom,back]])
+      face(roof, [[x,peak,z],[r,bottom,z],[r,bottom,back],[x,peak,back]])
       face(color, [[r,bottom,back],[l,bottom,back],[x,peak,back]])
       strip(rim,l,bottom,x,peak,z+.09,.38)
       strip(rim,x,peak,r,bottom,z+.09,.38)
@@ -256,7 +270,7 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
         }
       }
     }
-    return { origin: [dx, dz], move, block, face, box, rect, joinery, strip, lathe, drape, drum, orb, arch, dial, pediment, reliefMap, cast, limb }
+    return { origin: [dx, dz], move, block, face, box, rect, joinery, near, strip, lathe, drape, drum, orb, arch, dial, pediment, reliefMap, cast, limb }
   }
   function finish() {
     batches.forEach((b, i) => {
@@ -758,13 +772,18 @@ function admiralsTower(f) {
 function admiralsYard(f) {
   // Rise and offsets pick up the projections in the mapped outer court.
   for (const s of [-1,1]) {
-    wing(f,s*108.94,7.77,187.54,17.69,49)
+    if(s>0){
+      wing(f,72.635,7.77,114.93,17.69,30)
+      visibleAdmiralty(f)
+    }else wing(f,s*108.94,7.77,187.54,17.69,49)
     admiraltyPortico(f,s*102.1,7.78,18.03,2.49,6,false)
-    admiraltyPortico(f,s*149.1,7.78,37.88,7.32,12,true)
-    admiraltyPortico(f,s*194.03,7.78,17.88,2.33,6,false)
-    const lateral = f.move(s*201.49,-73.23,s*PI/2)
-    wing(lateral,0,0,127.13,16.35,32)
-    admiraltyPortico(lateral,0,.01,37.94,5.95,12,true)
+    if(s<0){
+      admiraltyPortico(f,s*149.1,7.78,37.88,7.32,12,true)
+      admiraltyPortico(f,s*194.03,7.78,17.88,2.33,6,false)
+      const lateral = f.move(s*201.49,-73.23,s*PI/2)
+      wing(lateral,0,0,127.13,16.35,32)
+      admiraltyPortico(lateral,0,.01,37.94,5.95,12,true)
+    }
     const offset=s>0?1.52:-1.64
     pavilion(f,s*177.34,-145.39+offset,22.71)
     const end=f.move(s*177.34,-144.44+offset,PI)

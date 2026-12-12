@@ -134,11 +134,112 @@ export function cartouche(f,x,y,z,scale){
 export function apron(f,x,y,z,w,h,sign){
   const pt=(s,u,v,d)=>[x+s*u*w,y+sign*v*h,z+d*h]
   for(const s of [-1,1]){
-    reed(f,[[.068,.217,.092],[.346,-.141,.163],[.586,-.246,.048],
-      [.848,-.037,.018],[.639,.041,.093]].map(p=>pt(s,...p)),.291*h,.124*h,gilt)
+    reed(f,[[.068,.217,.092],[.438,-.153,.103],[.79,.02,.066]].map(p=>pt(s,...p)),.351*h,.192*h,gilt)
     const p=pt(s,.408,.257,.088),q=pt(s,.206,-.172,.152),r=pt(s,.011,.429,.083)
     const top=pt(s,.184,.174,.323)
     for(const [a,b] of [[p,q],[q,r],[r,p]])f.quad(s*sign>0?[b,a,top]:[a,b,top],light)
     f.quad(s*sign>0?[p,q,r]:[r,q,p],base)
   }
+}
+
+// Two ribs with a pendant leaf boss, set out from Mortel's low view of
+// the central opening. Same sweep repeated at the two smaller entrances.
+export function soffitRelief(f,x,r,y,h){
+  for(const z of [-.582,-1.902]){
+    const p=(i,t,d)=>[x+(r-t)*Math.cos(i*pi/18),y+(h-t)*Math.sin(i*pi/18),z+d]
+    for(let i=0;i<18;i++){
+      for(const [a,b,c,d] of [[-.152,0,-.074,.095],[-.074,.095,.074,.095],[.074,.095,.152,0]]){
+        f.quad([p(i,b,a),p(i,d,c),p(i+1,d,c),p(i+1,b,a)],cream)
+      }
+    }
+    const point=(a,b,k)=>[x+b*Math.cos(a),y+h-k,z+b*Math.sin(a)]
+    for(let j=0;j<10;j++){
+      const a=j*pi/5,peak=point(a,.248,.197)
+      const l=point(a-.37,.182,.098),u=point(a,.374,.076)
+      const m=point(a+.37,.182,.098),root=point(a,.027,.093)
+      for(const [v,w] of [[l,u],[u,m],[m,root],[root,l]])f.quad([v,w,peak],cream)
+      f.quad([root,m,u,l],shade)
+    }
+    f.ball(x,y+h-.164,z,.098,.125,.098,cream,'masonry',8)
+  }
+}
+
+// Two *different* reclining figures sit along the rakes, not the standing
+// figures on the attics. Positions read against the 375 px pediment in
+// Fedorov's 5500 px panorama. The folds are a silhouette study, not a scan.
+function reclining(f,sign){
+  const stone=0x9c9b8c,fold=0x818478,z=.17
+  const to=(x,y,d)=>[x*sign,y,z+d]
+  const bar=(a,b,r,t)=>f.bar(to(...a),to(...b),r,stone,'masonry',t,5)
+  const n=10
+  // Elliptical sections from the draped feet through the bent knee.
+  const skirt=[[6.53,24.27,.099,.156],[6.26,24.44,.163,.239],
+    [5.8,24.707,.239,.295],[5.16,25.193,.376,.361],[4.67,25.375,.345,.406],
+    [4.23,25.52,.392,.464],[3.68,25.737,.33,.396],[3.23,25.783,.106,.23]]
+  const section=([x,y,h,r],i)=>{
+    const a=2*pi*i/n,k=i%2?.897:1.04
+    return to(x,y+Math.cos(a)*h*k,Math.sin(a)*r*k)
+  }
+  for(let j=1;j<skirt.length;j++)for(let i=0;i<n;i++){
+    const a=skirt[j-1],b=skirt[j]
+    const q=[section(a,i),section(b,i),section(b,i+1),section(a,i+1)]
+    f.quad(sign>0?q:q.reverse(),i%3?stone:fold)
+  }
+  const rings=[[25.392,4.212,.159,.178],[25.752,4.089,.523,.374],
+    [26.049,4.038,.37,.295],[26.445,3.951,.559,.376],[26.59,3.905,.353,.236],
+    [26.654,3.889,.142,.159]]
+  const bust=([y,x,r,d],i)=>{
+    const a=2*pi*i/n,k=i%2?1.06:.912
+    return to(x+Math.cos(a)*r*k,y,Math.sin(a)*d*k)
+  }
+  for(let j=1;j<rings.length;j++)for(let i=0;i<n;i++){
+    const a=rings[j-1],b=rings[j]
+    const q=[bust(a,i),bust(b,i),bust(b,i+1),bust(a,i+1)]
+    f.quad(sign>0?q:q.reverse(),i%4?stone:fold)
+  }
+  bar([3.908,26.498,0],[3.907,26.919,.015],.151,.123)
+  f.ball(...to(3.888,26.987,.05),.238,.312,.24,stone,'masonry',8)
+  f.ball(...to(3.926,27.081,-.035),.246,.239,.242,fold,'masonry',7)
+  // A turn towards the central axis, brow and bridge catch the skylight.
+  bar([3.807,27.073,.226],[3.77,26.939,.305],.046,.043)
+  for(const j of [-1,1])bar([3.81,27.049,.276],[3.81+.129*j,27.084,.225+j*.035],.03,.026)
+  bar([3.757,26.868,.243],[3.889,26.854,.266],.021,.016)
+  const near=sign<0?[3.529,25.797,.302]:[3.48,26.037,.214]
+  bar([3.524,26.359,.013],near,.145,.128)
+  bar(near,sign<0?[3.2,25.718,.208]:[4.163,26.013,.405],.127,.075)
+  bar([4.324,26.418,.077],[4.463,25.937,.243],.167,.133)
+  bar([4.463,25.937,.243],sign<0?[4.819,25.65,.219]:[5.172,25.939,.354],.138,.076)
+  for(let i=0;i<3;i++)reed(f,[
+    to(3.758+i*.172,26.446,.258),to(3.88+i*.107,26.155,.346),
+    to(4.175+i*.117,25.829,.316),to(4.599+i*.106,25.678,.302)
+  ],.123,.059,i===1?fold:stone)
+}
+
+export function clockSummit(f){
+  for(const s of [-1,1])reclining(f,s)
+  // Gilt swag centred on the horizontal panel beneath the dial.
+  for(const s of [-1,1]){
+    const path=(pts,w,d)=>reed(f,pts.map(([x,y])=>[x*s,y,.663]),w,d,gilt,'metal')
+    path([[0,23.124],[.462,22.857],[.917,23.071],[1.329,22.93]],.338,.193)
+    path([[0,22.881],[.271,22.569],[.679,22.744],[1.192,22.457]],.196,.143)
+    path([[.796,22.97],[.594,22.632],[.702,22.183]],.189,.127)
+  }
+  // Patinated open ribs, smaller orb, cross and two stepped seats. The
+  // object is not a polished gold ball as it might appear from far away.
+  const old=0x9f936d
+  const turns=[[26.63,.982],[26.905,.945],[27.316,.614],[27.414,.739],
+    [27.663,.817],[27.746,.74],[27.886,.798],[28.114,.877],
+    [28.443,.741],[28.672,.32],[28.743,.145]]
+  for(let i=1;i<turns.length;i++){
+    const [y,r]=turns[i-1],[t,b]=turns[i]
+    f.cyl(0,y,-.021,r,t-y,i<4?cap:old,b,14,i<4?'masonry':'metal',true)
+  }
+  for(let i=-2;i<=2;i++){
+    const a=i*.538
+    const p=(r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r-.021]
+    reed(f,[p(.767,27.754),p(.982,28.163),p(.793,28.489),p(.328,28.704)],.14,.059,0xbbab7e,'metal')
+  }
+  f.ball(0,28.878,-.021,.192,.204,.188,old,'metal',8)
+  f.box(0,29.195,-.021,.068,.376,.079,old,'metal')
+  f.box(0,29.249,-.021,.277,.079,.077,old,'metal')
 }

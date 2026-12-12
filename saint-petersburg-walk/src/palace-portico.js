@@ -72,6 +72,18 @@ function pier(f,x,z,s,back){
   f.box(x,7.185,z,1.317,2.897,1.29,mint)
 }
 
+// The mitres terminate inside the horizontal rails, no hidden end caps.
+function strap(f,a,b){
+  const ang=Math.atan2(b[1]-a[1],b[0]-a[0])
+  const dx=-.017*Math.sin(ang),dy=.017*Math.cos(ang)
+  const ring=([x,y,z])=>[[x-dx,y-dy,z+.017],[x+dx,y+dy,z+.017],
+    [x+dx,y+dy,z-.017],[x-dx,y-dy,z-.017]]
+  const l=ring(a),r=ring(b)
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    f.quad([l[i],r[i],r[j],l[j]],bronze,'metal')
+  }
+}
 function handrail(f,r){
   f.box(0,10.185,.251,r*2,.082,.078,bronze,'metal')
   f.box(0,9.362,.251,r*2,.053,.069,bronze,'metal')
@@ -80,8 +92,8 @@ function handrail(f,r){
     const x=(i+.5)*r*2/n-r
     f.box(x,9.659,.251,.032,.978,.042,bronze,'metal')
     if(i%2===0)for(const s of [-1,1]){
-      f.bar([x,9.377,.243],[x+s*.219,9.796,.243],.015,bronze,'metal',.015,4)
-      f.bar([x+s*.219,9.796,.243],[x,10.183,.243],.015,bronze,'metal',.015,4)
+      strap(f,[x,9.377,.243],[x+s*.219,9.796,.243])
+      strap(f,[x+s*.219,9.796,.243],[x,10.183,.243])
     }
   }
 }
@@ -127,8 +139,8 @@ export function portico(f,width,depth){
     }
     for(let i=0;i<30;i++){
       const a=i*length/30,b=(i+1)*length/30
-      centre.bar(p(a,.07),p(b,.504),.02,bronze,'metal',.02,4)
-      centre.bar(p(a,.504),p(b,.07),.02,bronze,'metal',.02,4)
+      strap(centre,p(a,.07),p(b,.504))
+      strap(centre,p(a,.504),p(b,.07))
     }
   }
 }

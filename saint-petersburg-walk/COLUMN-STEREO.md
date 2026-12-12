@@ -26,7 +26,7 @@
 | Запад | [W2 · Column of Alexander I base 03 by shakko](https://commons.wikimedia.org/wiki/File:Column_of_Alexander_I_base_03_by_shakko.jpg) | Shakko | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Запад | [W10 · Александровская колонна Дворцовая площадь Санкт-Петербург 2026 05](https://commons.wikimedia.org/wiki/File:Александровская_колонна_Дворцовая_площадь_Санкт-Петербург_2026_05.jpg) | Никонико962 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-Ограда и фонари построены по современным снимкам, не стереометодом. [Подробности и источники](https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/COLUMN-DETAIL.md).
+Ограда, фонари, декор пьедестала и ангел построены по размерам и фотографиям, не стереометодом. [Подробности и источники](https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/COLUMN-DETAIL.md).
 
 ## Метод
 

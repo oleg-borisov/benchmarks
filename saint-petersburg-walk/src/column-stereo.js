@@ -1,6 +1,7 @@
 // The relief is a closed bronze shell at either distance. The four registered
 // source plates provide colour, not geometry; see COLUMN-STEREO.md.
 import { castGeometry } from './cast-relief.js'
+import { guardHiddenFaces } from './column-occlusion.js'
 import { columnProfiles } from './column-stereo-data.js'
 
 export function columnGeometry(T, name, corners, step = 1) {
@@ -26,6 +27,7 @@ export function mountColumnStereo(T, parent, p, name, map) {
   mesh.name = 'Александровская колонна / стереорельеф / ' + name
   mesh.castShadow = mesh.receiveShadow = true
   mesh.userData.lod = { at: 17, far: columnGeometry(T, name, corners, 8) }
+  guardHiddenFaces(T, mesh, corners)
   parent.add(mesh)
   return mesh
 }

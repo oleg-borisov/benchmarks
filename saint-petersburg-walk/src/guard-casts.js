@@ -35,7 +35,9 @@ function disk(b,x,y,r,s,z,d,col,n=12){
   const p=(i,t)=>[x+r*Math.cos(i*tau/n),y+s*Math.sin(i*tau/n),t]
   each(n,i=>{
     b.quad(p(i,z),p(i+1,z),p(i+1,d),p(i,d),col)
-    b.quad(p(i,d),p(i+1,d),[x,y,d],[x,y,d],col)
+    const k=b.xyz.length/3
+    for(const a of [p(i,d),p(i+1,d),[x,y,d]])b.vertex(...a,0,0,col)
+    b.indices.push(k,k+1,k+2)
   })
 }
 
@@ -44,8 +46,8 @@ function vein(b,x,y,u,v,r,z,h,col){
   const scale=r/Math.hypot(u-x,v-y),dx=(v-y)*scale,dy=(x-u)*scale
   const p=[(x+u)/2+dx,(y+v)/2+dy,z],q=[(x+u)/2-dx,(y+v)/2-dy,z]
   const a=[x,y,z],c=[u,v,z],tip=[(x+u)/2,(y+v)/2,h]
-  b.quad(a,p,c,tip,col)
-  b.quad(c,q,a,tip,col)
+  b.quad(p,a,tip,c,col)
+  b.quad(q,c,tip,a,col)
 }
 
 function volute(b,x,y,side,near){
@@ -109,10 +111,28 @@ function ionic(b,near){
   }
 }
 
+function repeatLeaves(b,side,y,r){
+  // Separate pairs of folded leaves grow up both sides of each loop.
+  each(7,i=>{
+    const a=(i+.28)*Math.PI/7,t=(i+1.12)*Math.PI/7
+    const u=.395*Math.sin(a),v=y-r*Math.cos(a)
+    for(const s of [-1,1]){
+      const x=(.395+s*.105)*Math.sin(t),h=y-(r+.084*s)*Math.cos(t)
+      vein(b,side*u,v,side*x,h,.064,.083,.176+i*.003,s===1?plaster:mid)
+    }
+  })
+}
+
 function garland(b,near){
   box(b,-.052,.052,2.247,8.059,.008,.107,mid)
   box(b,-.545,.545,5.953,6.994,.001,.108,hollow)
-  for(const x of [-.243,.243])box(b,x-.217,x+.217,6.028,6.929,.096,.159,plaster)
+  for(const x of [-.243,.243]){
+    box(b,x-.217,x+.217,6.028,6.929,.096,.159,plaster)
+    if(near){
+      box(b,x-.173,x+.173,6.089,6.866,.148,.165,mid)
+      box(b,x-.145,x+.145,6.121,6.837,.163,.175,plaster)
+    }
+  }
   box(b,-.609,.609,9.264,9.573,0,.132,plaster)
   box(b,-.715,.715,9.544,9.628,0,.216,mid)
   // Three linked laurel loops hung below paired rectangular tablets.
@@ -120,25 +140,31 @@ function garland(b,near){
     const p=(i,w,z)=>[(.399+w)*Math.cos(tau*i/16),y+(r+w)*Math.sin(tau*i/16),z]
     each(16,i=>{
       b.quad(p(i,-.051,.095),p(i,.061,.095),p(i+1,.061,.095),p(i+1,-.051,.095),mid)
-      if(!near)return
-      const a=p(i,.012,.096),h=p(i+1,.122,.102)
-      vein(b,a[0],a[1],h[0],h[1],.099,.077,.204,plaster)
     })
+    if(near)for(const side of [-1,1])repeatLeaves(b,side,y,r)
   }
   // Winged head and wreath, derived from the close-up on the normal view.
-  turn(b,0,.139,[[7.102,.045,.095],[7.203,.163,.143],[7.485,.254,.198],
-    [7.749,.238,.157],[7.833,.093,.076]],near?16:8,mid)
+  turn(b,0,.138,[[7.044,.076,.077],[7.187,.098,.118],[7.267,.166,.149],
+    [7.427,.248,.192],[7.581,.23,.186],[7.759,.219,.146],[7.817,.103,.08]],near?16:8,mid)
   for(const s of [-1,1]){
     for(let i=0;i<(near?6:2);i++)
       vein(b,s*(.121+i*.028),7.803-i*.029,s*(.626-i*.058),7.264+i*.025,.099,.085,.239,plaster)
     if(near){
-      vein(b,0,7.535,s*.227,7.574,.035,.293,.385,high)
-      vein(b,s*.052,7.484,s*.155,7.496,.019,.32,.334,dark)
-      vein(b,0,7.235,s*.088,7.243,.026,.29,.315,plaster)
-      for(let i=0;i<4;i++)disk(b,s*(.036+i*.069),7.781-i*.022,.058,.081,.21,.293,plaster,7)
+      vein(b,0,7.548,s*.187,7.579,.032,.311,.369,high)
+      vein(b,s*.042,7.479,s*.159,7.498,.021,.325,.335,dark)
+      vein(b,s*.04,7.508,s*.151,7.511,.027,.325,.352,plaster)
+      vein(b,0,7.3,s*.089,7.298,.025,.296,.336,plaster)
+      for(let i=0;i<6;i++){
+        const a=i*.367
+        disk(b,s*(.036+.216*Math.sin(a)),7.507+.25*Math.cos(a),.062,.081,
+          .145,.294-.025*i,i%2?plaster:mid,7)
+      }
     }
   }
-  if(near)vein(b,0,7.536,0,7.33,.059,.322,.41,plaster)
+  if(near){
+    vein(b,0,7.536,0,7.352,.051,.323,.394,plaster)
+    vein(b,-.072,7.277,.072,7.277,.009,.314,.32,dark)
+  }
   const p=(i,w,z)=>[w*Math.cos(tau*i/18),8.482+w*Math.sin(tau*i/18),z]
   each(18,i=>{
     b.quad(p(i,.246,.063),p(i,.388,.063),p(i+1,.388,.063),p(i+1,.246,.063),mid)

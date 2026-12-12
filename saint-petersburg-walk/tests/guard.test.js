@@ -6,6 +6,7 @@ import { addFrontages } from '../src/frontages.js'
 import { addBlocks } from '../src/facades.js'
 import { Walkable } from '../src/geography.js'
 import { makeVisibility } from '../src/performance.js'
+import { renderFinish } from '../src/citySurface.js'
 
 const data=JSON.parse(readFileSync(new URL('../data/buildings.json',import.meta.url)))
 const original=data.find(b=>b.id==='w41289421')
@@ -87,5 +88,36 @@ test('Repeated casts occupy two draws and adapt at distance, with no dangling or
       assert.ok(g.attributes.position.array.every(Number.isFinite))
       assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
     }
+  }
+})
+
+test('Guards: raised address survives without a decal; profiles reuse plain plaster at both distances',()=>{
+  close(L-.981-.179,2.736,.063) // blue enamel
+  close(L-.981+.0142,2.771,.07) // raised stem of 4
+  const copy=new T.Scene(),wall=renderFinish(copy)
+  wall.map=new T.Texture()
+  wall.normalMap=new T.Texture()
+  addFrontages(T,copy,null,[structuredClone(original)])
+  const profiles=copy.children.filter(m=>m.isInstancedMesh||m.name.endsWith(' / профиль'))
+  assert.ok(profiles.length>2)
+  for(const m of profiles){
+    assert.equal(m.material.map,wall.map)
+    assert.equal(m.material.normalMap,wall.normalMap)
+    for(const g of [m.geometry,m.userData.lod?.far].filter(Boolean)){
+      const arr=g.attributes.uv.array
+      assert.ok(arr.every(Number.isFinite))
+      assert.ok(arr.some(v=>Math.abs(v)>4))
+    }
+  }
+})
+
+test('Guards July 2026: eleven cut parapet slots, distinct skyline and a plain wall at the former tablet',()=>{
+  close(53.38,2.52,.003)
+  for(let i=0;i<11;i++)close(L/2+(i-5)*5.145,24.616,-.39)
+  for(const [s,d,h] of [[9.58,8.03,29.24],[13.36,.36,26.88],[15.33,9.32,29.35],
+    [23.53,9.54,29.26],[26.26,7.62,29.46],[31.46,7.86,29.42],[35.31,8.1,29.23],
+    [38.99,8.17,29.45],[42.48,8.08,29.39],[46.24,8.1,29.54],[54.41,8.23,29.69]]){
+    const hits=new T.Raycaster(place(s,35,-d),new T.Vector3(0,-1,0)).intersectObjects(scene.children)
+    assert.ok(Math.abs(hits[0].point.y-h)<.004)
   }
 })

@@ -1,4 +1,5 @@
 import { C } from './cityMasonry.js'
+import { renderFinish } from './citySurface.js'
 import { addGuardCasts } from './guard-casts.js'
 
 // GUARDS.md / tools/guard_fit.py: the upper facade is BEHIND the portico.
@@ -157,6 +158,62 @@ function pilaster(f,x,w,d){
   })
 }
 
+// July 2026, paired views: eleven short slots between the corner piers, then
+// a discontinuous row of brick upstands of very unequal lengths. Avoid using
+// a repeated cornice texture, or putting the stacks on the parapet itself.
+function parapet(f){
+  const pitch=5.145,start=f.L/2-5.5*pitch
+  for(const [a,b] of [[0,start],[f.L-start,f.L]]){
+    f.panel(f.body,a,b,22.35,f.H,0,f.wall)
+    const x=(a+b)/2
+    f.block(f.finish,x-.91,x+.91,24.25,f.H,0,.108,lime)
+  }
+  repeat(11,i=>{
+    const a=start+i*pitch,x=a+pitch*.5
+    cut(f,a,a+pitch,22.35,f.H,x-.654,x+.654,24.456,24.782,0,-.39,dry)
+    f.panel(f.finish,x-.654,x+.654,24.456,24.782,-.39,iron)
+    f.block(f.finish,x-.688,x+.688,24.411,24.46,-.328,.057,copper)
+  })
+}
+
+// Station, distance behind front edge, height above pavement, width.
+// tools/guard_fit.py: back-project cap centres on two lens baselines. Only
+// a roofline silhouette, not a reconstruction of plant beyond the parapet.
+const caps=[
+  [9.58,8.03,29.24,1.10],[13.36,.36,26.88,.68],[15.33,9.32,29.35,3.22],
+  [23.53,9.54,29.26,2.13],[26.26,7.62,29.46,.84],[31.46,7.86,29.42,2.52],
+  [35.31,8.1,29.23,.78],[38.99,8.17,29.45,1.39],[42.48,8.08,29.39,.97],
+  [46.24,8.1,29.54,1.79],[54.41,8.23,29.69,1.91],
+]
+function skyline(f){
+  const zinc=C('#53584e')
+  for(const [x,d,h,w] of caps){
+    const stack=(s,y,v,col)=>{
+      const l=x-w*.5-s,r=x+w*.5+s,half=d<1?.234:.474,z=-d-half-s
+      f.block(f.finish,l,r,y,v,z,-d+half+s,col)
+      f.panel(f.finish,l,r,y,v,z,col)
+    }
+    stack(0,25.541,h-.191,w>1.5?warm:lime)
+    stack(.079,h-.205,h-.093,lime)
+    stack(.12,h-.108,h,zinc)
+  }
+  // Slim roof silhouette visible above the last shaft group from the square.
+  const x=52.45,d=-8.83
+  for(const sign of [-1,1]){
+    f.beam(f.finish,x+sign*.362,25.53,x+sign*.067,33.59,.055,d-.05,d+.078,iron)
+    for(let i=0;i<5;i++){
+      const v=.8*i
+      f.beam(f.finish,x+sign*(.249-.026*v),27.924+v,x-sign*(.221-.026*v),28.724+v,.041,d,d+.041,zinc)
+    }
+  }
+  const pt=(i,r,z)=>[x+r*Math.cos(i*Math.PI/12),33.57+r*Math.sin(i*Math.PI/12),d+z]
+  repeat(24,i=>{
+    f.quad(f.finish,pt(i,.074,.068),pt(i,.741,.234),pt(i+1,.741,.234),pt(i+1,.074,.068),warm)
+    f.quad(f.finish,pt(i,.741,.234),pt(i,.736,.169),pt(i+1,.736,.169),pt(i+1,.741,.234),zinc)
+  })
+  f.block(f.finish,x-.08,x+.08,33.49,33.65,d+.02,d+.109,iron)
+}
+
 function horizontal(f,main){
   const L=f.L
   f.block(f.finish,0,L,barrier,belt,back-.08,.099,white)
@@ -167,8 +224,13 @@ function horizontal(f,main){
   for(const [y,h,t,col] of [[21.561,.153,.252,white],[21.767,.087,.205,warm],
     [22.017,.222,.266,white],[22.239,.167,.381,lime],[22.406,.115,.423,white]])
     f.band(y,h,t,col)
-  f.panel(f.body,0,L,22.35,f.H,0,f.wall)
-  if(!main)f.band(22.603,.143,.095,warm)
+  if(main){
+    parapet(f)
+    skyline(f)
+  }else{
+    f.panel(f.body,0,L,22.35,f.H,0,f.wall)
+    f.band(22.603,.143,.095,warm)
+  }
   for(const [y,h,t,col] of [[23.308,.086,.173,warm],[23.404,.232,.321,white],
     [23.643,.229,.518,lime],[23.882,.257,.733,white],[24.139,.057,.816,dry],
     [25.304,.128,.139,white],[25.436,.109,.224,lime]])
@@ -230,6 +292,32 @@ function door(f,x,w,h,d,right){
   f.stats.doors++
 }
 
+// Dark enamel street plate and separate house number on the right return.
+// Lettering is narrow raised strokes: no decal, no raster font dependency.
+const strokes={
+  Д:['00014140','11243431'],В:['000434433202','32413000'],О:['0040440400'],
+  Р:['0004444202'],Ц:['04014144','4140'],А:['002440','1232'],Я:['4044040242','0022'],
+  П:['00044440'],Л:['00144440'],Щ:['04014144','2421','4140'],Ь:['0400404202'],
+  4:['30340141'],
+}
+function enamel(f,x){
+  const blue=C('#25344f'),border=C('#8e989c')
+  f.block(f.finish,x-.316,x+.316,2.669,3.271,.004,.046,border)
+  f.block(f.finish,x-.302,x+.302,2.676,2.818,.039,.063,blue)
+  f.block(f.finish,x-.302,x+.302,2.864,3.267,.04,.063,blue)
+  f.rosette(x,3.261,.047,.068,white,8)
+  const text=(line,y,a,h,w)=>{
+    for(const [i,c] of [...line].entries())for(const path of strokes[c]){
+      const left=x+(i-(line.length-1)/2)*a
+      const p=j=>[left+(Number(path[j])-2)*a*.18,y+Number(path[j+1])*h/4]
+      for(let j=2;j<path.length;j+=2)f.beam(f.detail,...p(j-2),...p(j),w,.062,.07,white)
+    }
+  }
+  text('ДВОРЦОВАЯ',3.046,.061,.079,.009)
+  text('ПЛОЩАДЬ',2.944,.042,.052,.006)
+  text('4',2.696,.079,.101,.015)
+}
+
 function portal(f,x,a,c,right){
   const l=x-2.013,r=x+2.013,top=8.939,d=right?-1.057:-.76
   cut(f,a,c,-.093,barrier,l,r,-.047,top,0,d,lime)
@@ -261,8 +349,10 @@ function portal(f,x,a,c,right){
       }
       light(f,x+s*3.745)
     }
-    f.block(f.finish,x-5.96,x-3.739,2.136,3.418,0,.119,bronze)
-    f.block(f.detail,x-5.865,x-3.83,2.21,3.34,.116,.148,wood)
+    // The tablet in the 2015 photo has gone. A lighter patch of old
+    // plaster remains in the same position in both July 2026 photographs.
+    f.panel(f.body,x-5.96,x-3.739,2.136,3.418,.003,C('#deca9e'))
+    enamel(f,f.L-.981)
   }else{
     for(const s of [-1,1]){
       const u=x+s*1.079
@@ -358,16 +448,40 @@ function wing(f,mode){
   }
 }
 
+// Secondary finish: use only the shared plain plaster swatch. Every vertex
+// gets a metric coordinate, so a curved shaft or a 3 cm lip is not stretched
+// across an entire image. Keep the existing day/night material hook intact.
+function stoneFinish(scene,start){
+  const swatch=renderFinish(scene)
+  if(!swatch.map)return
+  const patina=swatch.clone()
+  patina.normalScale.set(.185,.185)
+  patina.color.setRGB(3.49,3.75,4.52)
+  for(const m of scene.children.slice(start)){
+    if(!m.isInstancedMesh&&!m.name.endsWith(' / профиль')&&!m.name.endsWith(' / орнамент'))continue
+    for(const g of [m.geometry,m.userData.lod?.far].filter(Boolean)){
+      const {position,uv}=g.attributes
+      for(let i=0;i<position.count;i++){
+        const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
+        uv.setXY(i,1.805*x+.923*z,1.773*y+.735*z-.457*x)
+      }
+    }
+    m.material=patina
+  }
+}
+
 export function registerGuard(register,byId,scene,stats){
   const b=byId.get('w41289421')
   if(!b)return
+  const start=scene.children.length
   const draw=(face,[mode,flip=false])=>{
     const f={...face,stats,flip}
     if(mode==='main')main(f)
     else wing(f,mode)
   }
-  register(b.id,25.55,4,'#debf7e',title,[
+  register(b.id,25.55,4,'#d7c08f',title,[
     [12,11,draw,['main']],[14,13,draw,['flank',true]],[10,9,draw,['flank']],
-    [11,10,draw,['return']],[13,12,draw,['return',true]],[9,6,draw,['street']]],'#767870')
+    [11,10,draw,['return']],[13,12,draw,['return',true]],[9,6,draw,['street']]],'#737151')
   addGuardCasts(scene,stats,b.rings[0])
+  stoneFinish(scene,start)
 }

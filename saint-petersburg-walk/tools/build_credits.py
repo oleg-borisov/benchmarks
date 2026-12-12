@@ -45,6 +45,7 @@ facades = facades.replace(" Другие материалы описаны в [M
 kazan = read("KAZAN.md").replace("public/kazan/credits.html", "./kazan/credits.html")
 arch = read("ARCH-RELIEF.md").split("## Как восстановлен объём")[0]
 arch = arch.replace('public/assets/arch/inner-relief.glb', './assets/arch/inner-relief.glb')
+chariot = "# Колесница Славы над аркой Главного штаба\n\n" + read("STAFF-CHARIOT.md").split("## Снимки")[1].split("## Сборка")[0]
 casts = read("CASTS.md").split("## Проверка")[0]
 city = read("CITY-MODELS.md").split("## Проверка")[0]
 column = read("COLUMN-STEREO.md").split("## Метод")[0]
@@ -60,7 +61,7 @@ square = """## Дворцовая площадь
 """
 content = subprocess.run(
     ["pandoc", "-f", "gfm", "-t", "html5", "--wrap=none"],
-    input="\n\n".join([intro, materials, facades, kazan, arch, casts, city, column, video, square]),
+    input="\n\n".join([intro, materials, facades, kazan, arch, chariot, casts, city, column, video, square]),
     check=True, text=True, capture_output=True,
 ).stdout
 # Static deployment includes the geodata and in-app credits, but not source files.

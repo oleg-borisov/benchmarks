@@ -37,12 +37,16 @@ export function makeVisibility(scene) {
   const tiles=[]
   scene.updateMatrixWorld(true)
   scene.traverse(mesh=>{
-    const {range=Infinity,lod}=mesh.userData
+    const {range=Infinity,lod,minimumParentZ}=mesh.userData
     if(!lod&&!Number.isFinite(range))return
     const source=mesh.isInstancedMesh?mesh:mesh.geometry
     if(!source.boundingBox)source.computeBoundingBox()
     const box=source.boundingBox.clone().applyMatrix4(mesh.matrixWorld)
-    tiles.push({mesh,box,range,lod,full:mesh.geometry})
+    // Optional conservative back-plane of an architectural range.
+    // Compute it once in world metres, even for rotated square sectors.
+    const plane=Number.isFinite(minimumParentZ)?
+      new T.Plane(new T.Vector3(0,0,1),-minimumParentZ).applyMatrix4(mesh.parent.matrixWorld):null
+    tiles.push({mesh,box,range,lod,plane,full:mesh.geometry})
   })
   const last=new T.Vector3(Infinity,0,Infinity)
   let profile
@@ -50,9 +54,9 @@ export function makeVisibility(scene) {
     if(profile===quality&&last.distanceToSquared(position)<.49)return
     profile=quality;last.copy(position)
     const detail=({low:.75,balanced:1,high:1.55,ultra:Infinity})[quality]
-    for(const {mesh,box,range,lod,full} of tiles){
+    for(const {mesh,box,range,lod,plane,full} of tiles){
       const distance=box.distanceToPoint(position)
-      mesh.visible=distance<range
+      mesh.visible=distance<range&&(!plane||plane.distanceToPoint(position)>=0)
       if(lod)mesh.geometry=distance>lod.at*detail?lod.far:full
     }
   }

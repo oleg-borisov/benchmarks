@@ -58,13 +58,13 @@ export function slabField(group,words,bearing,granite,tints){
         const fade=Math.min(1,Math.max(0,(.89-fraction)*1.59))
         const base=shapes[words[at+3]],n=words[base]
         if(count+n>cap)throw Error('Granite mesh capacity exceeded')
-        const tint=tints[words[at+2]]
+        const tint=tints[words[at+2]],pitch=words[at+2]===0?2*step:step
         for(let vertex=0;vertex<n;vertex++){
           const index=base+1+2*vertex,dx=words[index]
           const u=column*step+(dx>>1)*.001,v=row*step+words[index+1]*.001
           const top=dx&1,shade=top?1:1-.26*fade
           pos.setXYZ(count,u,top?.0043:-.0002,v)
-          uv.setXY(count,u/(3*step)+1/6,.25-v/(2*step))
+          uv.setXY(count,u/(3*pitch)+1/6,.25-v/(2*pitch))
           rgb.setXYZ(count,tint.r*shade,tint.g*shade,tint.b*shade)
           if(vertex%3===2){
             p.fromBufferAttribute(pos,count-2)

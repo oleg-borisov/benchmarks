@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { addPlazaApron } from './plazaApron.js'
+import { addSquareOutlets } from './squareDrainage.js'
+import { settEdges } from './settEdges.js'
 import { settField } from './setts.js'
 import { slabField } from './slabs.js'
 import { carriagewayY, curbs } from './curbs.js'
@@ -41,12 +44,15 @@ export function addGround(scene, data, roads, collider) {
   const bearing=-square.azimuth*Math.PI/180
   const vary=random(8791)
   const surfaces={
-    square:[paving('diabase',white,.86,.49,'paving'),square.metres,bearing],
+    square:[paving('diabase',new T.Color(.58,.65,.76),.95,.53,'paving'),square.metres,bearing],
     asphalt:[paving('asphalt',new T.Color(.94,.97,1),.59,.66),3],
     foot:[sidewalk,2.3],
     lawn:[paving('grass',new T.Color(.79,1.18,.79),.83,.9),2.51],
     sidewalk:[granite,1.802],
   }
+  addPlazaApron(scene,square,granite,surfaces.asphalt[0])
+  const outletCuts=addSquareOutlets(scene,square.azimuth,granite)
+  const edges=settEdges(scene,surfaces.square[0])
   const setts=settField(scene,surfaces.square[0],square.metres)
   const inlays={
     gray:new T.Color(1.30,1.80,2.20),
@@ -67,8 +73,8 @@ export function addGround(scene, data, roads, collider) {
       // Center the granite slabs over the inlay rather than splitting a
       // narrow strip down its entire length with a false grout line.
       if(grout)for(let i=first;i<batch.uv.length;i+=2){
-        batch.uv[i]+=1/6
-        batch.uv[i+1]=batch.uv[i+1]*3/2+.25
+        batch.uv[i]=batch.uv[i]/grout+1/6
+        batch.uv[i+1]=batch.uv[i+1]*3/(2*grout)+.25
       }
     }
     // Real inlays, not a color mask over a cobble normal map. Share the
@@ -78,14 +84,14 @@ export function addGround(scene, data, roads, collider) {
       // the repetition of chipped edges / light stones from bay to bay.
       for(const rings of square.diabase){
         const rotation=bearing+Math.floor(vary()*4)*Math.PI/2
-        setts.add(rings,rotation)
+        setts.add(outletCuts(edges.add(rings)),rotation)
         floor(rings,new T.Color().setScalar(.92+.16*vary()),scale,rotation)
       }
     }else{
       for(const rings of data[kind])floor(rings,white,scale,angle,false,kind==='asphalt'?carriagewayY:0)
       if(kind==='asphalt')for(const rings of square.asphalt)floor(rings)
       if(kind==='sidewalk'){
-        for(const [key,tint] of Object.entries(inlays))for(const rings of square[key])floor(rings,tint,square.metres*.30,bearing,true)
+        for(const [key,tint] of Object.entries(inlays))for(const rings of square[key])floor(rings,tint,square.metres*.30,bearing,key==='gray'?2:1)
       }
     }
     for(const batch of batches.values())batch.mesh(scene,mat,false,true)
@@ -135,8 +141,10 @@ export function addGround(scene, data, roads, collider) {
   }
   const paint=new T.MeshStandardMaterial({color:'#ddd5bf',roughness:.89,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
   lanes.mesh(scene,paint,false,true)
+  const edgeRows=edges.finish()
   const edging=curbs(scene,data.asphalt,roads,granite)
   return (position,quality)=>{
+    edgeRows(position,quality)
     setts.update(position,quality)
     slabs(position,quality)
     edging(position,quality)

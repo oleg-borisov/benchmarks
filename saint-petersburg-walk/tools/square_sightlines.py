@@ -75,7 +75,7 @@ def run():
     handler = functools.partial(Quiet, directory=str(dist))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
-        flags = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] if args.software else []
+        flags = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-dev-shm-usage"] if args.software else []
         browser = pw.chromium.launch(executable_path=args.chromium, args=flags)
         page = browser.new_page(viewport={"width": 800, "height": 480})
         errors = []

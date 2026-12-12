@@ -1,5 +1,16 @@
 import * as T from 'three'
 
+// The reflecting surfaces in this scene are below the camera. Compute the
+// lowest of all four perspective rays, including the small walking roll.
+// When the whole view is above the horizon, the mirror cannot affect a pixel.
+export function seesReflectingGround(camera) {
+  if(camera.position.y<=.8)return true
+  const {x,y,z,w}=camera.quaternion
+  const forwardY=2*(x*w-y*z), upY=1-2*(x*x+z*z), rightY=2*(x*y+z*w)
+  const half=Math.tan(camera.fov*Math.PI/360)/camera.zoom
+  return forwardY-half*(Math.abs(upY)+camera.aspect*Math.abs(rightY))<.01
+}
+
 // One reflected frustum, reprojected in world space onto wet stone, water and
 // road surfaces. The river is below grade, so a separate matrix corrects its
 // parallax; the two surfaces reuse the same urban skyline at eye level.
@@ -63,7 +74,7 @@ export function makeReflections(renderer,scene,camera,level,env,opts) {
   function draw(){
     const enabled=opts.reflections && opts.quality!=='low'
     rain.reflectStrength.value=enabled?1:0
-    if(!enabled)return
+    if(!enabled||!seesReflectingGround(camera))return
     // Wet surfaces use world-space reprojection. A wider overscan lets several
     // adjacent views reuse one reflection without swimming as the camera turns.
     const ultra=opts.quality==='ultra',high=opts.quality==='high'

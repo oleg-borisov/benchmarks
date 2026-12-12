@@ -50,7 +50,14 @@ export class Foundry {
     const rows=[y-h/2,y+h/2].map(yy=>[
       [x-w/2,yy,z+d/2],[x+w/2,yy,z+d/2],[x+w/2,yy,z-d/2],[x-w/2,yy,z-d/2]
     ])
-    this.loft(rows,colour)
+    // Keep a hard seam on every edge of a flat bar. Sharing the corners
+    // of adjacent faces would make the cross and railings look cylindrical.
+    const corners=rows.flat()
+    for(const face of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[0,3,2,1],[4,5,6,7]]) {
+      const o=this.xyz.length/3
+      for(const i of face)this.vertex(corners[i],colour)
+      this.indices.push(o,o+1,o+2,o,o+2,o+3)
+    }
   }
   // Parallel transport keeps a flat, tapered feather from twisting unexpectedly.
   tube(points, radius, colour, n=6) {

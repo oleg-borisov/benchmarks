@@ -57,16 +57,20 @@
     w84141474:{family:'pinwheel',evidence:'series',refs:[256986,256987],wall:0xe1dbcd,band:0xa87666,approach:true},
     w84141825:{family:'pinwheel',evidence:'series',refs:[298084],wall:0xe2dece,band:0xab806e,approach:true},
     w84141522:{family:'slab',evidence:'series',refs:[298664],wall:0xe3dccf,end:0xb38774,n:4,main:-2.53,air:true,canopy:true},
-    // Six EMRAS plan matches without a reliable facade survey. The visible
-    // joints are taken from the OSM map; material and bay rhythms are analogues.
-    w84141915:{family:'fold84',evidence:'study',study:193,analog:'w84141853',wall:0xccc8b9,band:0x867c6f,
-      runs:{1:'WwGgw',3:'wSw',5:'wgGwW',7:'GgWwGgWwGgWwGg'}},
-    w245757484:{family:'fold84',evidence:'study',study:194,analog:'w84141677',wall:0xd2cabb,band:0x967965,
-      runs:{0:'GgWwwGg'.repeat(2),2:'GgWwwGg',4:'wWwSw',6:'ww',8:'WW',10:'wwSw',12:'Ggg',14:'wWSwWw'}},
-    w84141487:{family:'low125',evidence:'study',study:210,analog:'w84141370',wall:0xd4cbbc,band:0x887968,
-      runs:{0:'_R__',1:'WwwSw',3:'ww',5:'wwSwW',7:'wWwW',9:'WwSww',11:'ww',13:'wSwwW',14:'__R_',15:'wRwwRww'.repeat(4)}},
-    w84141554:{family:'low125',evidence:'study',study:205,analog:'w84141370',wall:0xd4cec0,band:0x947968,
-      runs:{0:'_R__',1:'WwwSw',3:'ww',5:'wwSwWw',7:'wWwW',9:'wWwSww',11:'ww',13:'wSwwW',14:'__R_',15:'wRwwRww'.repeat(4)}},
+    // Camera/footprint matches, not a series assignment or a survey of the
+    // hidden elevations. 'seen' is a list of front-facing edges at least
+    // partly legible in the cited views. See tools/RESIDENTIAL-PHOTOS.md.
+    w84141915:{family:'fold84',evidence:'photo',study:193,archive:['M501','M522','M523'],seen:[0,1,3,5],
+      wall:0xd9d3c8,band:0x976f60,runs:{0:'GggG',1:'WwSwW',3:'wwww',5:'WwSwW',7:'GgWwGgWwGgWwGg'}},
+    w245757484:{family:'fold84',evidence:'photo',study:194,archive:['M501','M522','M523'],seen:[4,8,10,12,14,15],
+      wall:0xd9cdbf,band:0x936b5f,runs:{0:'GgWwwGg'.repeat(2),2:'GgWwwGg',4:'WwSwW',6:'ww',8:'Ww',10:'wSwW',12:'WwwW',14:'WwSwWw'}},
+    w84141487:{family:'low125',evidence:'photo',study:210,archive:['BS06','SS01'],seen:[1,3,5,7,9,11,13,14],
+      wall:0xdedacc,band:0x928576,blue:0x686b68,
+      runs:{0:'_R__',1:'WwSwW',3:'Ww',5:'SwWWwS',7:'wWWw',9:'SwWWwS',11:'wW',13:'WwSwW',14:'_ww_',15:'wRwwRww'.repeat(4)}},
+    w84141554:{family:'low125',evidence:'photo',study:205,archive:['BS06'],seen:[1,3,5,7,9,11,13],
+      wall:0xd9d6cb,band:0x918075,blue:0x666a63,
+      runs:{0:'_R__',1:'WwSwW',3:'Ww',5:'SwWWwS',7:'wWWw',9:'SwWWwS',11:'wW',13:'WwSwW',14:'__R_',15:'wRwwRww'.repeat(4)}},
+    // Two EMRAS matches without reliable photographic elevations.
     w84141858:{family:'hall',evidence:'study',study:21,refs:[334939],analog:'w84141556',dorm:17,main:-.96,skin:'exposed',wall:0xc2ac94,band:0x875b46},
     w84141294:{family:'offsetDorm',evidence:'study',study:20,refs:[335026],analog:'ЭЖИП-П5-374-4',
       wall:0xdad7bf,band:0xb89c63,runs:{0:'wwwwSwGwwww',1:'___',2:'wwwwwSGwwww',3:'__s__',4:'wwwwGgwwwwww',5:'___',6:'wwwwGgwwwww',7:'__s__'}},
@@ -78,17 +82,18 @@
       runs:{1:'wLw',3:'WGgW',5:'wLw',7:'Ww',9:'ww',11:'GgWw',13:'wwW',15:'GgWwwG',17:'wW'}},
     w84141623:{family:'broken96',evidence:'outline',refs:[298464],analog:'96',wall:0xd2c6af,band:0xaa7055,
       runs:{1:'wLw',3:'WGgW',5:'wLw',7:'Ww',9:'GgWwwGg'.repeat(2),11:'wW'}},
-    w84141398:{family:'courtBend',evidence:'outline',analog:'w84141629',wall:0xd8d2c4,band:0xa5856b,
-      runs:{2:'GgwWWgG'.repeat(2),4:'wW',6:'wLw',8:'WwwW',10:'wLw',12:'WwwW',14:'wLw',16:'WwwW',18:'wLw',20:'wwW',
-        21:'wwGg',24:'WwGg',27:'wLww',30:'GgWw',32:'GgwWWgG'.repeat(4),34:'Ww',36:'wLw',38:'WwwW',40:'wLw',42:'wW',
-        43:'Ww',45:'wLw',47:'WwwW',49:'wLw',51:'Ww',53:'GgwWWgG'.repeat(2)}},
+    w84141398:{family:'courtBend',evidence:'photo',archive:['SS01','SS09','SS10','SS11','SN05','SN11'],
+      seen:[24,27,30,32,34,36,38,40,42,45,47,49,51,52,53],wall:0xe6e5dd,band:0xb88276,blue:0x505054,
+      runs:{2:'GgwwwgG'.repeat(2),4:'WW',6:'wSw',8:'WWWW',10:'wSw',12:'WWWW',14:'wSw',16:'WWWW',18:'wSw',20:'WWw',
+        21:'wwGg',24:'WwGg',27:'wSww',30:'GgWw',32:'GgwwwgG'.repeat(4),34:'WW',36:'wSw',38:'WWWW',40:'wSw',42:'WW',
+        43:'Ww',45:'wSw',47:'WWWW',49:'wSw',51:'WW',53:'GgwwwgG'.repeat(2)}},
     w84141352:{family:'pinwheel',evidence:'outline',analog:'w84141825',wall:0xd5cdbf,band:0xaf826e,approach:true},
     w84141873:{family:'slab',evidence:'outline',analog:'w84141522',wall:0xd8d2c5,end:0xac7a68,n:4,main:-2.54,air:true},
     w84141302:{family:'slab',evidence:'outline',refs:[454660,454659],analog:'w84141522',wall:0xddd5c5,end:0xad7866,n:4,main:.60,air:true},
     w84141591:{family:'court60',evidence:'outline',refs:[298666],analog:'w84141956',wall:0xd7d3c7,band:0xab806f,
       runs:{1:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',3:'wwSwwwwS'.repeat(4)},masts:true},
-    w529047134:{family:'court60',evidence:'outline',refs:[298658],analog:'w84141257',wall:0xd5ceb9,band:0x927b68,
-      runs:{0:'WgGwwwwGg'.repeat(4),2:'WwSwwwSww'.repeat(4)},masts:true},
+    w529047134:{family:'court60',evidence:'photo',refs:[298658],archive:['K1601','K1604','K1612'],seen:[0,3],
+      wall:0xd8d3c7,band:0xd2cabb,runs:{0:'WwwwGggGwwwwRwwRwwwwGggGwwwW',2:'WwSwwwSww'.repeat(4),3:'GggG'},masts:true},
     w84141878:{family:'court60',evidence:'outline',refs:[298997],analog:'w84141956',wall:0xd6d2c5,band:0xb28770,
       runs:{0:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',2:'wWwSwwSw'.repeat(4)},masts:true}
   };
@@ -232,8 +237,31 @@
     box(x,head-.14,-.329,width,.258,.081,0x35312d,'dark');
     b.plane(x,head-.14,-.286,width,.258,0xffffff,'vitre');
     box(x,head-.30,-.24,width,.071,.165,shade,'wood');
-    box(x,head+.11,reach/2-.065,width+.91,.205,reach+.34,concrete,'stone');
-    box(x,head+.224,reach/2-.065,width+1,.062,reach+.37,cap,'metal');
+    if(c.archive && c.family==='courtBend' && c.ix!==27){
+      // SS09: a single tiled pier carries the projecting court roof. Its
+      // outline crosses the panel joints, unlike a hood hung from stays.
+      const post=x-.429;
+      box(x,head+.13,.865,4.228,.266,1.966,0xbfb9aa,'aggregate');
+      box(x,head+.281,.866,4.264,.043,2.01,0x645f52,'metal');
+      box(post,(head+.101)/2,1.517,.449,head-.099,.412,0xcccbbe,'aggregate');
+      box(post,.173,1.517,.525,.346,.498,0x837b6e,'stone');
+      box(post,head-.112,1.517,.541,.204,.512,0x928d82,'concrete');
+      for(const s of directions) {
+        const v=x+1.153*s;
+        box(v,1.379,.134,.263,2.42,.335,0x625e55,'aggregate');
+        box(v+.77*s,.238,.417,1.062,.479,.883,0x90897b,'concrete');
+      }
+    }else if(c.archive && c.family==='courtBend'){
+      // SN11: steel frame, sheet hood, no detached pier.
+      box(x,head+.159,.652,2.897,.064,1.517,0x493e37,'rust',0,.073);
+      for(const s of directions){
+        box(x+s*1.262,head+.085,.652,.067,.088,1.433,iron,'metal',0,.073);
+        b.rod(x+s*1.262,head-.205,.077,x+s*1.262,head+.056,1.173,.024,iron,'rust');
+      }
+    }else{
+      box(x,head+.11,reach/2-.065,width+.91,.205,reach+.34,concrete,'stone');
+      box(x,head+.224,reach/2-.065,width+1,.062,reach+.37,cap,'metal');
+    }
     box(x,head-.066,.35,.416,.124,.218,0x837f6a,'metal');
     box(x,head-.14,.35,.336,.058,.162,0xd1cfa6,'glass');
     for(let i=0;i<3;i++){
@@ -1231,6 +1259,51 @@
     b.rod(x-w/2,.546,.087,x+w/2,.546,.087,.022,iron,'rust');
   }
 
+  // Distinct rooftop equipment visible against the snow and tar in the
+  // aerial photographs. Unit dimensions and all hidden faces are inferred.
+  function archiveCrown(c) {
+    const {box,H,L,ix,family,band}=c;
+    if(family==='court60' && ix===0){
+      // K1601: brick ventilation stacks staggered across the flat roof.
+      for(let i=0;i<8;i++){
+        const x=L*(i+.58)/8;
+        for(const [u,z] of [[x-1.719,-4.06],[x+1.522,-8.461]]){
+          const h=.729+(i%3)*.035;
+          box(u,H+.11+h*.5,z,2.316,h,.839,0xa86953,'exposed');
+          box(u,H+.13+h,z,2.377,.094,.915,dark,'dark');
+          box(u,H+.257+h,z,2.489,.117,.966,0xbfb6a6,'stone');
+          for(const s of directions)box(u+s*.876,H+.189+h,z,.124,.165,.894,0x986253,'exposed');
+        }
+      }
+    }
+    if(family==='fold84' && L>5){
+      box(L/2,H+.039,.044,L+.011,.161,.155,band,'rose');
+      if(c.seen.includes(ix) && ix!==15 && !(ix===0 && c.study===193)){
+        for(let x=3.111;x<L-.99;x+=7.806)vent(c,x,-5.147,.567,.887);
+      }
+    }
+    if(family!=='courtBend')return;
+    if(ix>=21 && ix<=31)box(L/2,H-.628,.051,L-.013,1.412,.106,band,'rose');
+    if(L<2.1)return;
+    const posts=Math.ceil(L/2.917);
+    for(let i=0;i<=posts;i++)box(.092+(L-.184)*i/posts,H+.498,-.107,.033,.582,.033,iron,'rust');
+    for(const dy of [.427,.771])box(L/2,H+dy,-.107,L-.148,.032,.035,iron,'rust');
+  }
+
+  function archiveLanding(c,left,span,j){
+    const {ix,box,pitch,base,tint,band,family}=c;
+    const x=left+span/2,y=base+j*pitch;
+    const white=family==='courtBend' && ix!==27, folded=family==='fold84';
+    // Single horizontal sash at a half landing, not a split glass stair.
+    bay(c,left,span,j,'stair',folded?0xb7ab9a:tint,white?2.206:folded?1.541:1.215);
+    if(folded)for(const s of directions)box(x+s*(span*.5-.087),y+pitch*.5,.014,.135,pitch-.019,.139,band,'rose');
+    if(white && j>0)box(x,y+.143,.027,2.33,.092,.183,0xd1cdc0,'stone');
+    if(!j && family==='low125'){
+      box(x,2.773,.121,2.268,.117,.347,0x89857b,'concrete');
+      for(const s of directions)c.b.rod(x+s*.952,2.063,.107,x+s*.952,2.556,1.123,.023,iron,'rust');
+    }
+  }
+
   function facadeRun(c,pattern) {
     const {L,n,base,pitch,H,tint,band,box,b,family,ix}=c;
     const attic=base+n*pitch, height=H+.18-attic,brick=family==='brick85';
@@ -1238,13 +1311,20 @@
     if(!pattern)pattern='_'.repeat(Math.max(1,Math.round(L/3.6)));
     const span=L/pattern.length;
     const roofPaint=low||family==='fold84'||family==='double121'||brick ? band : tint;
+    const k18=low && c.archive, sports10=family==='courtBend' && c.archive;
+    if(c.archive)archiveCrown(c);
     for(let i=0;i<pattern.length;i++){
       const ch=pattern[i],left=i*span,x=left+span/2,isCore=ch==='S'||ch==='L';
       const inset=ch==='g'||ch==='G',open=ch==='R',blank=ch==='_';
-      const finish=modules && (i%6===0 || i===pattern.length-1) ? band : tint;
+      const north=sports10 && ix>=21 && ix<=31;
+      const finish=north?0xcfc0ac:modules && (i%6===0 || i===pattern.length-1) ? band : tint;
       for(let j=0;j<n;j++){
         const y=base+j*pitch;
-        if(isCore){landingPair(c,left,span,j,ch==='L');continue;}
+        if(isCore){
+          if(c.archive && !low)archiveLanding(c,left,span,j);
+          else landingPair(c,left,span,j,ch==='L');
+          continue;
+        }
         const rail=open && j>0;
         const kind=blank?'blank':ch==='s' && j>0?'stair':rail||ch==='G'?'loggia':'window';
         const width=ch==='W'?2.016:rail||ch==='G'?2.307:ch==='s'?1.26:modules?1.571:1.396;
@@ -1254,11 +1334,21 @@
         if(inset){
           // One floor plate per bay; a true return only at the two ends of
           // a group. One internal partition every two openings.
-          const reach=low?.863:brick?.497:.361;
+          const reach=low?.863:brick?.497:sports10?.608:.361;
           const depth=reach-z,mid=(z+reach)/2;
           const material=low?'ribs':brick?'rose':'aggregate';
           box(x,y,mid,span-.007,.146,depth+.092,0x9b9487,'concrete');
-          box(x,y+.559,reach,span-.029,.964,.102,c.shade(brick?band:0xcac1af,.944+.093*c.R()),material);
+          box(x,y+.559,reach,span-.029,.964,.102,c.shade(brick?band:sports10?0xd2d2c8:0xcac1af,.944+.093*c.R()),material);
+          if(north){
+            // SN05: repeated diagonal ribs on the return's opaque fronts.
+            for(let k=0;k<2;k++){
+              const u=x+span*(k*.5-.25),d=span*.228;
+              for(const s of directions){
+                b.rod(u,y+.112,reach+.069,u+d*s,y+.565,reach+.069,.024,0x847964,'concrete',5);
+                b.rod(u,y+.999,reach+.069,u+d*s,y+.565,reach+.069,.024,0x847964,'concrete',5);
+              }
+            }
+          }
           box(x,y+1.069,reach,span-.018,.064,.159,0x776b5a,'metal');
           const start=i===0||!/[Gg]/.test(pattern[i-1]);
           const end=i===pattern.length-1||!/[Gg]/.test(pattern[i+1]);
@@ -1268,6 +1358,17 @@
           if(j<3 && !low)for(const s of directions){
             box(x+s*span*.42,y+.573,reach+.052,.035,.966,.06,0x8d8275,'stone');
             if((ix*31+i*11+j*7+s)%13===0)box(x+s*span*.412,y+.113,reach+.075,.204,.085,.043,iron,'rust');
+          }
+        }
+        if(k18 && (rail || inset) && j===n-1){
+          // Projecting dark rain hoods over the top windows; the two
+          // isolated stacks have rods instead of full-height partitions.
+          const out=rail?1.307:1.156;
+          box(x,attic+.058,out*.49,span+.031,.066,out+.224,0x513f38,'rust',0,.051);
+          box(x,attic-.041,out+.058,span,.213,.057,0x5e493e,'rust');
+          for(const s of directions){
+            const u=x+s*(span*.5-.189);
+            b.rod(u,attic-.615,.012,u,attic-.019,out-.124,.027,iron,'rust');
           }
         }
         if(brick && !blank)box(x,y+2.356,.029,Math.min(width+.209,span-.061),.106,.108,0xaa9881,'stone');
@@ -1283,8 +1384,12 @@
         box(x,attic+height*.337-.102,.077,.482,.031,.107,grey,'metal');
       }
       if(isCore && n>5 && family!=='fold84'){
-        roofRoom(c,x,-3.293,Math.min(span+.744,4.379),3.783,1.817);
-      }else if(isCore || i%6===3){
+        roofRoom(c,x,-3.293,Math.min(span+.744,4.379),3.783,sports10?1.339:1.817);
+        if(sports10){
+          box(x-.888,H+2.202,-2.671,1.084,1.383,.917,0xb7a088,'exposed');
+          box(x-.888,H+2.936,-2.671,1.247,.111,1.06,cap,'metal');
+        }
+      }else if(!k18 && (isCore || i%6===3)){
         vent(c,x,-3.693,.519,isCore?1.668:1.036);
       }
       if(c.masts && isCore && i<6){

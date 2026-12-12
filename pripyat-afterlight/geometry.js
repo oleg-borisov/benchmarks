@@ -20,6 +20,37 @@ window.Zone = (() => {
    for (const [x,z] of points){x1=Math.min(x1,x);z1=Math.min(z1,z);x2=Math.max(x2,x);z2=Math.max(z2,z)}
    return {x1,z1,x2,z2,x:(x1+x2)/2,z:(z1+z2)/2};
  }
+ // Independent map tiles extend one edge without opening an unrelated
+ // rectangular strip. The physical collision grid is still authoritative.
+ function cityArea(data=window.PRIPYAT_MAP){
+   const radius=Number.isFinite(data?.extent)?data.extent:1200;
+   const box=[[-radius,-radius,radius,radius],...(data?.walkAreas||[])];
+   if(box.some(q=>!Array.isArray(q)||q.length!==4||!q.every(Number.isFinite)||q[0]>=q[2]||q[1]>=q[3]))
+      throw new Error('Invalid playable tile bounds');
+   const xs=[...new Set(box.flatMap(q=>[q[0],q[2]]))].sort((a,b)=>a-b);
+   const zs=[...new Set(box.flatMap(q=>[q[1],q[3]]))].sort((a,b)=>a-b);
+   const inside=(x,z)=>box.some(q=>x>=q[0]&&x<=q[2]&&z>=q[1]&&z<=q[3]);
+   const segments=[];
+   for(let i=0;i<xs.length;i++)for(let j=0;j<zs.length;j++){
+    const [x,z]=[xs[i],zs[j]];
+    if(i+1<xs.length){
+      const u=(x+xs[i+1])*.5;
+      if(inside(u,z-.001)!==inside(u,z+.001))segments.push([[x,z],[xs[i+1],z]]);
+    }
+    if(j+1<zs.length){
+      const u=(z+zs[j+1])*.5;
+      if(inside(x-.001,u)!==inside(x+.001,u))segments.push([[x,z],[x,zs[j+1]]]);
+    }
+   }
+   const minX=xs[0],maxX=xs.at(-1),minZ=zs[0],maxZ=zs.at(-1);
+   // Interior joins are open. Only exterior edges keep the one-metre
+   // original walking setback. Clip function is shared with atlas jumps.
+   const contains=(x,z)=>{
+    const a=1.00001;
+    return inside(x,z)&&inside(x-a,z-a)&&inside(x-a,z+a)&&inside(x+a,z-a)&&inside(x+a,z+a);
+   };
+   return {box,segments,minX,maxX,minZ,maxZ,contains};
+ }
  function rect(x,z,w,d,yaw=0) {
    const c=Math.cos(yaw),s=Math.sin(yaw);
    return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([u,v])=>[x+c*u+s*v,z-s*u+c*v]);
@@ -192,5 +223,5 @@ window.Zone = (() => {
     for(const n of this.labels)n.visible=dist(x,z,n.position.x,n.position.z)<range;
   }
  }
- return {World,Field,rand,sample,dist,clamp,rect,bounds,pointIn,T};
+ return {World,Field,rand,sample,dist,clamp,rect,bounds,pointIn,cityArea,T};
 })();

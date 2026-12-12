@@ -22,14 +22,14 @@ const assignments=[
   [84141330,8,9,"series",0,[[298087,-13.59,-649.45]]],
   [84141352,12,9,"outline",0,[]],
   [84141370,16,5,"series",0,[[335205,-869.73,-621.15]]],
-  [84141398,54,9,"outline",0,[]],
+  [84141398,54,9,"photo",0,[]],
   [84141407,18,9,"photo",0,[[298411,-354.11,-518.37]]],
   [84141453,32,9,"photo",202,[[298080,-556.41,-312.79],[298081,-590.68,-337.37]]],
   [84141469,13,9,"series",0,[[298662,-338.83,264.49]]],
   [84141474,20,9,"series",0,[[256986,5.79,656.34],[256987,35.59,635.85]]],
-  [84141487,16,5,"study",210,[]],
+  [84141487,16,5,"photo",210,[]],
   [84141522,4,5,"series",0,[[298664,-400.3,328.93]]],
-  [84141554,16,5,"study",205,[]],
+  [84141554,16,5,"photo",205,[]],
   [84141561,20,9,"outline",0,[[298462,-738.21,-687.06]]],
   [84141591,4,5,"outline",0,[[298666,-48.98,192.23]]],
   [84141623,12,9,"outline",0,[[298464,-806.76,-735.1]]],
@@ -47,10 +47,10 @@ const assignments=[
   [84141878,4,5,"outline",0,[[298997,248.69,502.5]]],
   [84141887,4,16,"series",191,[[235665,-658.86,-544.81]]],
   [84141894,10,9,"photo",0,[[298410,-399.93,-461.39]]],
-  [84141915,8,9,"study",193,[]],
+  [84141915,8,9,"photo",193,[]],
   [84141940,8,9,"series",0,[[335174,-1076.87,-203.3]]],
-  [245757484,16,9,"study",194,[]],
-  [529047134,4,5,"outline",0,[[298658,-267.31,274.19]]]
+  [245757484,16,9,"photo",194,[]],
+  [529047134,4,5,"photo",0,[[298658,-267.31,274.19]]]
 ];
 function signedDistance(x,z,points){
   let inside=false,best=Infinity;
@@ -85,7 +85,7 @@ const rows=assignments.map(([key,count,levels,evidence,study,pins])=>{
   }
   if(evidence==='study'||evidence==='outline')assert(p.analog,id+': unlabelled proxy');
   if(evidence==='study')assert(study>0,id+': missing district map');
-  if(evidence==='series'||evidence==='photo')assert(pins.length,id+': missing address');
+  if(evidence==='series'||evidence==='photo')assert(pins.length || (evidence==='photo' && p.archive?.length && p.seen?.length),id+': missing address or camera match');
   assert.deepEqual(p.refs||[],pins.map(v=>v[0]),id);
   for(const [card,x,z] of pins){
     assert(!cards.has(card),card+' duplicated');cards.add(card);

@@ -61,6 +61,21 @@ d=np.maximum.reduce([abs(c*u-s*v)-rx-kernel,abs(s*u+c*v)-rz-kernel,
                      abs(v)-rz*abs(c)-rx*abs(s)-spacing])
 t=np.clip(1-d/36,0,1);t=t*t*(3-2*t)
 h=(1-t)*h+t*float(bilinear(cx,cz))
+# w84141584 Olimpiia: both ends of the open cafe share a level floor.
+# Keep the nearby amusement park core and the shore untouched.
+theta=.6621448092701101
+c,s=np.cos(theta),np.sin(theta)
+cx,cz=-180.5+c*23.4-s*13,-293.97-s*23.4-c*13
+u,v=x-cx,z-cz
+rx,rz=24.6,14.7
+kernel=spacing*(abs(c)+abs(s))
+d=np.maximum.reduce([abs(c*u-s*v)-rx-kernel,abs(s*u+c*v)-rz-kernel,
+                     abs(u)-rx*abs(c)-rz*abs(s)-spacing,
+                     abs(v)-rz*abs(c)-rx*abs(s)-spacing])
+t=np.clip(1-d/26,0,1);t=t*t*(3-2*t)
+park=np.hypot((x+115)/64,(z+215)/69)
+t*=np.clip((park-1.05)/.09,0,1)
+h=(1-t)*h+t*float(bilinear(cx,cz))
 enc=np.round((h-datum)*100).astype('<i2').tobytes()
 d={'radius':radius,'step':spacing,'size':len(axis),'datum':round(datum,3),'samples':base64.b64encode(enc).decode()}
 p=Path(__file__).resolve().parents[1]/'elevation-grid.js'

@@ -25,35 +25,43 @@ try:
   tab.wait_for_function('!!window.cityAudit',timeout=85000)
   results=tab.evaluate("""()=>{
     const f=cityAudit.renderer.city.field;
-    const G=3.5,R=1198,N=Math.floor(2*R/G)+1;
-    const walkable=new Uint8Array(N*N),visited=new Uint8Array(N*N), queue=new Int32Array(N*N);
-    const xy=(x,z)=>[x*G-R,z*G-R];
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++)walkable[i*N+j]=+f.free(...xy(i,j),.42);
-    const init=()=>{const X=Math.round((cityAudit.player.x+R)/G),Z=Math.round((cityAudit.player.z+R)/G);
+    const G=3.5,A=Zone.cityArea(),x0=A.minX+2,z0=A.minZ+2;
+    const W=Math.floor((A.maxX-2-x0)/G)+1,L=Math.floor((A.maxZ-2-z0)/G)+1;
+    const walkable=new Uint8Array(W*L),visited=new Uint8Array(W*L),queue=new Int32Array(W*L);
+    const xy=(x,z)=>[x0+x*G,z0+z*G];
+    const valid=(x,z)=>x>=0&&z>=0&&x<W&&z<L;
+    const cell=(x,z)=>[Math.round((x-x0)/G),Math.round((z-z0)/G)];
+    const free=(x,z,r)=>A.contains(x,z)&&f.free(x,z,r);
+    for(let i=0;i<W;i++)for(let j=0;j<L;j++)walkable[i*L+j]=+free(...xy(i,j),.42);
+    const init=()=>{const [X,Z]=cell(cityAudit.player.x,cityAudit.player.z);
       for(let d=0;d<6;d++)for(let i=-d;i<=d;i++)for(let j=-d;j<=d;j++){
-       const k=(X+i)*N+Z+j;if(walkable[k])return k;
+       if(!valid(X+i,Z+j))continue;
+       const k=(X+i)*L+Z+j;if(walkable[k])return k;
       }return -1;};
     const start=init();if(start<0)throw Error('No start cell near square');
     queue[0]=start;visited[start]=1;let head=0,end=1;
     while(head<end){
-     const key=queue[head++],x=Math.floor(key/N),z=key%N;
+     const key=queue[head++],x=Math.floor(key/L),z=key%L;
      for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
-      const X=x+dx,Z=z+dz;if(X<0||Z<0||X>=N||Z>=N)continue;
-      const k=X*N+Z;if(!walkable[k]||visited[k])continue;
-      if(!f.free(...xy(x+dx*.5,z+dz*.5),.40))continue;
+      const X=x+dx,Z=z+dz;if(!valid(X,Z))continue;
+      const k=X*L+Z;if(!walkable[k]||visited[k])continue;
+      if(!free(...xy(x+dx*.5,z+dz*.5),.40))continue;
       visited[k]=1;queue[end++]=k;
      }
     }
     function distance(x,z,max=7){
-     const X=Math.round((x+R)/G),Z=Math.round((z+R)/G);
+     const [X,Z]=cell(x,z);
      for(let r=0;r<=max;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
       if(Math.abs(i)!==r&&Math.abs(j)!==r)continue;
-      const k=(X+i)*N+Z+j;if(X+i<0||X+i>=N||Z+j<0||Z+j>=N)continue;
-      if(visited[k])return +Math.hypot((X+i)*G-R-x,(Z+j)*G-R-z).toFixed(1);
+      if(!valid(X+i,Z+j))continue;
+      const k=(X+i)*L+Z+j;if(visited[k]){
+       const [p,q]=xy(X+i,Z+j);
+       return +Math.hypot(p-x,q-z).toFixed(1);
+      }
      }return null;
     }
     const checks=Object.fromEntries(Zone.stops.filter(s=>!s.shore).map(s=>[s.id,distance(s.view[0],s.view[1])]));
-    const closeups=Object.fromEntries(cityAudit.details.filter(s=>!s.shore).map(s=>[s.id,{nearby:distance(s.view[0],s.view[1]),exact: f.free(s.view[0],s.view[1],.5)}]));
+    const closeups=Object.fromEntries(cityAudit.details.filter(s=>!s.shore).map(s=>[s.id,{nearby:distance(s.view[0],s.view[1]),exact: free(s.view[0],s.view[1],.5)}]));
     const all=PRIPYAT_MAP.buildings,exteriors=all.map(b=>[b.id,b.points.some(([x,z])=>distance(x,z,2)!==null)]);
     const toCheck=exteriors.filter(x=>!x[1]).map(x=>x[0]);
     const cellArea=G*G;

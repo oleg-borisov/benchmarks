@@ -5,6 +5,18 @@
  // Inspect the 3D meshes from street level. These are live camera positions,
  // never the fixed photographic mode. The same links also work offline.
  const details=[
+  {id:'olympia',name:'Кафе «Олимпия»',view:[-200.46571,-322.94882,-189.94616,2.4,-317.27795],text:'Набережная, 6. На снимках 2013 года у низкого крыла остались три буквы вывески. Пройдите вдоль открытого фасада к кирпичному тамбуру. Служебные помещения не воссозданы.'},
+  {id:'goldfish-path',name:'Тропа к детсаду № 13',view:[-1174.04,-253.66,-1212.76,1.77,-266.83],text:'От проспекта Строителей идите по колеям. На первой развилке держитесь правее, а за поворотом налево увидите сад. До конца тропы 240 м.'},
+  {id:'goldfish',name:'«Золотая рыбка»',view:[-1323.654,-356.227,-1317.885,1.61,-351.076],text:'Белые стены и голубой навес детсада № 13 по фотографиям разных лет. Можно пройти под навес. Его положение и рисунок на стене приблизительны.'},
+  {id:'goldfish-toy',name:'Сломанный велосипед',view:[-1320.346,-351.811,-1318.936,.499,-350.871],text:'Под гнутой рамой ещё видна пружина. На фотографиях велосипед менял место. Здесь он на дощатом настиле, как на снимке Андре Йоссе.'},
+  {id:'school1',name:'Школа № 1',view:[407.002,7.734,416.474,6.901,24.464],text:'Дружбы Народов, 15А. Во дворе виден обвал 2005 года. В стене слева уцелела батарея, справа лестничная клетка со стеклоблоками. Ещё два обвала произошли только в 2013 году. Осмотр снаружи.'},
+  {id:'birch',name:'Магазин «Берёзка»',view:[580.685172624417, 148.50214901896896, 569.6892920859353, 3.54, 133.55840078823914],text:'Дружбы Народов, 18. Фасад с ромбовидными панелями показан по архивному снимку до позднего обрушения. Можно подняться на крыльцо; зал закрыт.'},
+  {id:'books',name:'Магазин «Книги»',view:[538.8123731852605, 533.4874130725003, 512.4540666405899, 3.39, 529.3475005013009],text:'Дружбы Народов, 1А. На архивных снимках это самостоятельный одноэтажный магазин, а не пятиэтажка. Рядом другой контур библиотеки.'},
+  {id:'yablonka',name:'Детский сад № 15',view:[-115.201,-850.125,-96.651,3.311,-845.02],text:'«Яблонька», позднее лаборатория «Радэк». Узкая площадка держится на двух трубах. Под ней можно пройти. Сторона здания выбрана приблизительно.'},
+  {id:'yablonka-canopy',name:'Обрушенный козырёк',view:[-81.207,-850.1,-87.873,1.92,-850.631],text:'Стойки остались на месте, волнистый лист сорвался и лёг на раму. Реконструкция по виду от 1 ноября 2017 года. Проход внутрь закрыт.'},
+  {id:'solnechny',name:'Профилакторий «Солнечный»',view:[1075,-127,1069,6.42,-159],text:'Наружный вид восстановлен по фотографиям. Можно обойти корпуса и подойти к навесу. Планировка помещений не воссоздана.'},
+  {id:'solnechny-canopy',name:'Навес «Солнечного»',view:[1075,-146,1080,3.54,-158],text:'Стойки, козырёк, проёмы и ступени смоделированы отдельно, а не перенесены с общего шаблона.'},
+  {id:'lastivka',name:'Гостиница «Ласточка»',view:[988,-154,988,4.17,-175],text:'Фасад и боковые балконы сверены с архивным снимком. Позднее состояние обратной стороны известно хуже.'},
   {id:'bus-station',name:'Автовокзал',view:[593.7897,543.0525,610.8015,2.52,547.8192],text:'Улица Энтузиастов, 2. Под низким навесом видна надпись на стекле. Наклонный фасад из двадцати секций восстановлен по архивным снимкам. Задняя часть здания показана условно.'},
   {id:'kindergarten',name:'ДС № 4 · панно',view:[20.292, 527.637, 13.186, 3.349, 520.959],text:'Воссозданный объёмный мотив петушка на стене. Узоры и утраты плитки опираются на фото 2015 года, но раскладка условная.'},
   {id:'kindergarten-door',name:'Вход в детсад № 4',view:[20.0, 513.315, 16.837, 3.254, 503.433],text:'Можно подняться по наружной лестнице к дверям. Вестибюль не реконструировался.'},
@@ -54,6 +66,7 @@
  let renderer,player,mode='loading',previous='intro',current=stops[0],last=0,dirt=true,ready=false,still=false;
  let noticeTimeout,stickId,drag,lockHint=false;
  const mapState={x:-72,z:-150,width:1240};
+ const walkArea=Zone.cityArea(data),mapMax=Math.max(walkArea.maxX-walkArea.minX,walkArea.maxZ-walkArea.minZ)+130;
  const show=(id,on)=>$(id).hidden=!on;
  const pauseFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  function stage(label,n){$('stage').textContent=label;$('bar').style.width=n+'%'}
@@ -144,7 +157,10 @@
  }
  function resetMap(){
    mapState.x=-70;mapState.z=-160;mapState.width=1280;
-   if(!player.shore&&(Math.abs(player.x)>535||Math.abs(player.z)>570))mapState.width=2470;
+   if(!player.shore&&(Math.abs(player.x)>535||Math.abs(player.z)>570)){
+     mapState.width=mapMax-60;
+     if(walkArea.box.length>1){mapState.x=(walkArea.minX+walkArea.maxX)*.5;mapState.z=(walkArea.minZ+walkArea.maxZ)*.5}
+   }
    drawMap();
  }
  function landmark(s){
@@ -164,7 +180,8 @@
    }
    function dot(x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
    ctx.fillStyle='#212824';ctx.fillRect(0,0,w,w);
-   ctx.strokeStyle='#495147';ctx.lineWidth=2;ctx.strokeRect(X(-1200),Z(-1200),k*2400,k*2400);
+   ctx.strokeStyle='#495147';ctx.lineWidth=2;ctx.beginPath();
+   for(const [[a,b],[c,d]] of walkArea.segments){ctx.moveTo(X(a),Z(b));ctx.lineTo(X(c),Z(d))}ctx.stroke();
    for(const parcel of data.areas){
      path(parcel.points);ctx.fillStyle={water:'#344b53',wood:'#2a362a',park:'#364336',pedestrian:'#46453c',stadium:'#394530'}[parcel.type]||'#303831';ctx.fill();
    }
@@ -204,7 +221,7 @@
    map.dataset.location=player.shore?'bank':player.x.toFixed(2)+','+player.z.toFixed(2);
  }
  function changeZoom(factor){
-   mapState.width=clamp(mapState.width*factor,210,2530);drawMap();
+   mapState.width=clamp(mapState.width*factor,210,mapMax);drawMap();
  }
  function jump(px,pz){
    const x=(px-.5)*mapState.width+mapState.x,z=(pz-.5)*mapState.width+mapState.z;
@@ -213,7 +230,7 @@
    if(toPhoto<mapState.width*.027&&(!hit||toPhoto<dist(x,z,...landmark(hit))))return openSphere('square');
    if(hit)return selectStop(hit);
    if(!ready)return toast('Трёхмерная прогулка требует WebGL 2.');
-   if(Math.abs(x)>1199||Math.abs(z)>1199)return toast('Это за краем модели. Выберите точку ближе к центру.');
+   if(!walkArea.contains(x,z))return toast('Это за краем модели. Выберите точку ближе к центру.');
    relocate({name:'На улицах Припяти',view:[x,z,x-40*Math.sin(player.yaw),2,z-40*Math.cos(player.yaw)]});
  }
  function selectStop(stop){
@@ -264,7 +281,7 @@
     if(Math.hypot(dx,dz)>4)grab.moved=true;
     if(!grab.moved)return;
     const k=mapState.width/map.getBoundingClientRect().width;
-    mapState.x=clamp(grab.a-dx*k,-1140,1140);mapState.z=clamp(grab.b-dz*k,-1140,1140);drawMap();
+    mapState.x=clamp(grab.a-dx*k,walkArea.minX+60,walkArea.maxX-60);mapState.z=clamp(grab.b-dz*k,walkArea.minZ+60,walkArea.maxZ-60);drawMap();
   };
   map.onpointerup=e=>{
    if(grab&&!grab.moved){const r=map.getBoundingClientRect();jump((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}

@@ -16,6 +16,7 @@ Object.assign(Zone, (()=>{
  ];
  class Walker {
   constructor(field,shore){
+    this.cityArea=Zone.cityArea?.()??{contains:(x,z)=>Math.abs(x)<1199&&Math.abs(z)<1199};
     this.field=field;this.shoreField=shore;this.held=new Set();this.jx=this.jy=0;
     this.x=this.z=this.pitch=this.yaw=this.roll=this.phase=0;this.y=1.77;this.motion=.64;this.crouch=false;
     this.stepDist=0;this.shore=false;
@@ -23,7 +24,7 @@ Object.assign(Zone, (()=>{
   clear(){this.held.clear();this.jx=this.jy=0;this.crouch=false}
   free(x,z,r=.32){
     return this.shore ? Math.abs(x)<627&&z>273.2&&z<396&&this.shoreField.free(x,z,r)
-                      : Math.abs(x)<1199&&Math.abs(z)<1199&&this.field.free(x,z,r);
+                      : this.cityArea.contains(x,z)&&this.field.free(x,z,r);
   }
   safe(x,z){
     if(this.free(x,z,.5))return [x,z];

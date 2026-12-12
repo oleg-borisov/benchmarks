@@ -320,6 +320,138 @@
       "unknown": [
         "measured height, precise glass rake, rear facade, complete interior, individual post and sign remnants, condition on any single date"
       ]
+    },
+    {
+      "osm": "w443438072",
+      "label": "Детский сад № 15 «Яблонька»",
+      "evidence": "28-edge outline inside named campus w448514555; former Radek identification; 2017-11-01 photos 01–03: service landing, collapsed entrance cover; 2015-04-10 A2903: transoms, staircase through window and cots. See tools/YABLONKA.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/443438072",
+        "https://www.openstreetmap.org/way/448514555",
+        "https://www.brendamanthe.com/trip-reports/2020/5/6/looking-back-pripyat-schools",
+        "https://www.forgottenchernobyl.net/radek-soil-laboratory-in-pripyat",
+        "https://adamx1976.wordpress.com/2016/02/21/chernobyl-pripyat-2-the-schools-of-pripyat-kindergartens-13-goldfish-4-golden-cockerel-15-elementary-schools-1-3-2-and-5-april-2015/"
+      ],
+      "unknown": [
+        "assignment of photographed corners to exact wings",
+        "dimensions, openings and damage on unseen elevations",
+        "interior layout, playground equipment and condition in 2010"
+      ]
+    },
+    {
+      "osm": "w209878494",
+      "label": "Магазин «Берізка» («Берёзка»), ул. Дружбы Народов, 18",
+      "evidence": "OSM eight-vertex footprint, catalogued as a single-storey grocery completed in 1973. Street archive: eleven front bays and four right returns, central stair and split door, dark tiled base, stone-faced podium, rhombus display panels, louvres and rooftop sign.",
+      "source": [
+        "https://www.openstreetmap.org/way/209878494",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/298492/",
+        "https://uma.lvivcenter.org/uk/photos/6307",
+        "https://habr.com/ru/companies/timeweb/articles/1029190/",
+        "https://habrastorage.org/r/w1560/getpro/habr/upload_files/1d7/938/74d/1d793874d4f7835d2c4de9bfee82787c.png"
+      ],
+      "unknown": [
+        "Geometry represents the historical street frontage, not the partial collapse reported in 2012. Orientation, heights, rear service walls, colours in the monochrome source, pictograms and wear are estimated. No walkable shop interior."
+      ]
+    },
+    {
+      "osm": "w84141255",
+      "label": "Магазин «Книги», ул. Дружбы Народов, 1А",
+      "evidence": "OSM six-vertex plan including library-side notch. Separate one-storey volume confirmed by the address catalogue, archival overhead view and colour street view. Both corrugated eaves, freestanding fins, recessed glazing, stairs and paired bookshop signs. The conflicting raw five-level map tag is not used for the rendered height.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141255",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/298468/",
+        "https://old-lighting.ru/ru/excursions/ekskursiya-v-pripyat-chast-1-1",
+        "https://habr.com/ru/companies/timeweb/articles/1029190/",
+        "https://habrastorage.org/r/w1560/getpro/habr/upload_files/d7f/9b2/b32/d7f9b2b324f0883462c8d04b9bcb8187.png"
+      ],
+      "unknown": [
+        "Historical facade, not a reconstruction of present roof loss. Height, exact entrance setback, concealed piers and service walls are estimated. The neighbouring library w776558476 is not included."
+      ]
+    },
+    {
+      "osm": "w508438413",
+      "label": "Профилакторий «Солнечный»",
+      "evidence": "14-point outline; four storeys and lower return, continuous loggias, square-post entrance, vent stacks and gate in the named photo series published 2020; a separate 2016 close-up of the parapet",
+      "source": [
+        "SOLNECHNY.md",
+        "https://www.openstreetmap.org/way/508438413",
+        "https://www.chernobyl.one/pripyat-sanatorium-solnechny/",
+        "https://www.flickr.com/photos/landie_man/29737977534/"
+      ],
+      "unknown": [
+        "street number conflicts: 3 visible vs OSM 4",
+        "height, hidden elevations, northern wing roofline, gate line, exact damage and 2010 condition"
+      ]
+    },
+    {
+      "osm": "w776574365",
+      "label": "Гостиница «Ласточка»",
+      "evidence": "named hotel on Ohnieva Street next to the clinic, 21.66 × 13.51 m mapped rectangle; I. G. Zholud archive photo supplies normalized window positions, two visible storeys, end balconies, X rails and porch",
+      "source": [
+        "SOLNECHNY.md",
+        "https://www.openstreetmap.org/way/776574365",
+        "https://habr.com/ru/companies/timeweb/articles/1029190/",
+        "https://habrastorage.org/r/w1560/getpro/habr/upload_files/4f4/e8b/4ac/4f4e8b4ac4754f3c858dbccf26dc2ed3.png"
+      ],
+      "unknown": [
+        "OSM lists four storeys vs two modeled from the archival image; address flagged in OSM",
+        "capture year, colors in a monochrome image, exact orientation, rear elevation and 2010 condition"
+      ]
+    },
+    {
+      "osm": "w291269234",
+      "label": "Школа № 1",
+      "evidence": "2С-02-7, 2010 exterior: phased H plan, old 2005 failure only, two stair bays, Rohmell 2011, Adam X court, Artemco photographs and INSIDE-UA aerial views",
+      "source": [
+        "https://www.openstreetmap.org/way/291269234",
+        "https://www.openstreetmap.org/way/296803011",
+        "https://www.openstreetmap.org/way/775135037",
+        "https://www.openstreetmap.org/way/562886564",
+        "https://www.openstreetmap.org/way/775135038",
+        "https://photobuildings.com/object/63524/",
+        "https://inside-ua.com/places/prypiat-serednia-shkola-1",
+        "https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_vulytsia_Druzhby_Narodiv,_15%D0%B0_-_Middle_School_No._1_WMID1768068112860.jpg",
+        "https://adamx1976.wordpress.com/2016/02/21/chernobyl-pripyat-2-the-schools-of-pripyat-kindergartens-13-goldfish-4-golden-cockerel-15-elementary-schools-1-3-2-and-5-april-2015/"
+      ],
+      "unknown": [
+        "exterior only; unphotographed elevations, exact 2010 state of individual panes and rubble, storey and sill heights, roof details and court paths are estimates; no verified interior plan"
+      ]
+    },
+    {
+      "osm": "w84141722",
+      "label": "Детский сад № 13 «Золотая рыбка»",
+      "evidence": "28-edge building inside named grounds w448514557. Oblique roof and doorway plate in the André Joosse series; snow-covered porch, shelter and mural dated 2019-01-14. Interior transoms and pedal toy in A2599 and A2610 (2015-04-09). See tools/GOLDFISH.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141722",
+        "https://www.openstreetmap.org/way/448514557",
+        "https://www.forgottenchernobyl.net/goldfish-kindergarten-no-13-in-pripyat",
+        "https://www.chernobyl.one/pripyat-kindergarten-%E2%84%96-13-goldfish/",
+        "https://adamx1976.wordpress.com/2016/02/21/chernobyl-pripyat-2-the-schools-of-pripyat-kindergartens-13-goldfish-4-golden-cockerel-15-elementary-schools-1-3-2-and-5-april-2015/"
+      ],
+      "unknown": [
+        "assignment of entrance and shelter to a specific wing",
+        "scale and condition of individual windows; room plan",
+        "toy moved between photographs, deck and attachments combined by interpretation"
+      ]
+    },
+    {
+      "osm": "w84141584",
+      "label": "Кафе «Олимпия», Набережная, 6",
+      "evidence": "OSM footprint and entrance node n7254079949; maxxp78 and samnamos west-end photographs marked 2013, Postalovsky service-side photograph marked 2014, undated close views of the second sign, vestibule and open frontage.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141584",
+        "https://www.openstreetmap.org/node/7254079949",
+        "https://static.wikia.nocookie.net/pripyat/images/f/f7/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_%D0%B2%D1%85%D0%BE%D0%B4_10.jpg/revision/latest?path-prefix=ru",
+        "https://static.wikia.nocookie.net/pripyat/images/f/f9/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_16.jpg/revision/latest?path-prefix=ru",
+        "https://static.wikia.nocookie.net/pripyat/images/7/77/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_10.jpg/revision/latest?path-prefix=ru",
+        "https://static.wikia.nocookie.net/pripyat/images/d/d4/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_%D0%B2%D1%85%D0%BE%D0%B4_03.jpg/revision/latest?path-prefix=ru",
+        "https://static.wikia.nocookie.net/pripyat/images/3/3b/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_%D0%B2%D1%85%D0%BE%D0%B4_05.jpg/revision/latest?path-prefix=ru",
+        "https://static.wikia.nocookie.net/pripyat/images/3/3c/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_09.jpg/revision/latest?path-prefix=ru",
+        "https://static.wikia.nocookie.net/pripyat/images/e/e8/%D0%9F%D1%80%D0%B85_%D0%BE%D0%BB%D0%B8%D0%BC%D0%BF%D0%B8%D1%8F_18.jpg/revision/latest?path-prefix=ru"
+      ],
+      "unknown": [
+        "measured heights, complete historic lettering on the long side, exact roof equipment, missing glass, west bay and floor plan behind the publicly visible strip; photos show different dates."
+      ]
     }
   ],
   "otherObjects": [

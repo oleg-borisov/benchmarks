@@ -10,7 +10,9 @@ Object.assign(Zone, (()=>{
    if(new URLSearchParams(location.search).get('terrain')==='survey')w.field.elevation=window.cityElevation;
    w.layer='terrain';
    // An underlay extends beyond the walkable district so the outer tree line meets the fog.
-   for(let x=-1440;x<1440;x+=240)for(let z=-1440;z<1440;z+=240){
+   const cover=Zone.cityArea(map);
+   const from=(v)=>Math.floor((v-240)/240)*240,to=(v)=>Math.ceil((v+240)/240)*240;
+   for(let x=from(cover.minX);x<to(cover.maxX);x+=240)for(let z=from(cover.minZ);z<to(cover.maxZ);z+=240){
     w.parcel(rect(x+120,z+120,240.07,240.07),-.044,'earth',0xefebc2,6.6);
    }
    for(const a of map.areas){
@@ -27,6 +29,7 @@ Object.assign(Zone, (()=>{
    }
    const kerb=w.builder();
    for(const r of map.roads){
+    if(window.goldfishTrails?.(w,r))continue;
     const width=streetWidth[r.type]||3;
     const foot=width<3.1,main=width>=6;
     for(let i=1;i<r.points.length;i++){
@@ -64,10 +67,13 @@ Object.assign(Zone, (()=>{
   if(window.buildSports){skip.add('pool');skip.add('grandstand')}
   
   for(const a of map.buildings){
+    if(window.buildGoldfish?.(w,a))continue;
     if(skip.has(a.landmark))continue;
+    if(a.id==='w291269234'){window.buildSchoolOne(w,a);continue;}
     if(a.id==='r7618286'){window.buildSchoolTwo(w,a);continue;}
     if(a.id==='r2815251'){window.buildSchoolThree(w,a);continue;}
     if(window.buildHospital126?.(w,a))continue;
+    if(window.buildSolnechny?.(w,a))continue;
     if(window.buildHospitalEast?.(w,a))continue;
     if(window.buildYubileyny?.(w,a))continue;
     if(a.id==='r3864267'){window.buildSchoolFive(w,a);continue;}
@@ -81,10 +87,13 @@ Object.assign(Zone, (()=>{
     const p=a.points,detail=Math.hypot(o.x,o.z)<670;
     const tint=sample([0xf4eee2,0xe3e6e2,0xf2eee6,0xe2dfd3,0xe5e4d8,0xe0dcd1,0xe3d3bb]);
     const accent=sample([0x9b6244,0x986552,0x7d6953,0xc0b091,0x9e9a80]);
+    if(a.id==='w84141584'&&window.buildOlympia){window.buildOlympia(w,a);continue;}
     if(a.id==='w84141949'&&window.buildBusStation){window.buildBusStation(w,a);continue;}
     if(a.id==='w531017927'&&window.buildRiverTerminal){window.buildRiverTerminal(w,a);continue;}
     if(a.landmark==='cafe'&&window.buildRiverCafe){window.buildRiverCafe(w,a);continue;}
     if(window.buildKindergartenFour?.(w,a))continue;
+    if(window.buildYablonka?.(w,a))continue;
+    if(window.buildNeighborhoodShop?.(w,a))continue;
     if(window.buildMarket?.(w,a))continue;
     if(window.buildMunicipal?.(w,a))continue;
     if(a.landmark==='cinema'&&window.buildPrometey){window.buildPrometey(w,a);continue;}
@@ -101,6 +110,7 @@ Object.assign(Zone, (()=>{
       w.cell=1e5;w.layer='block';
       (civic?townWorld.publicSites:townWorld.apartments).push({a,h,bounds:o,low:w,high:null});
     }
+    const profile=apartment&&window.residentialProfile?.(a);
     let front=0,best=-1;
     for(let i=0;i<p.length;i++){
       const a=p[i],b=p[(i+1)%p.length],length=dist(...a,...b);
@@ -114,9 +124,12 @@ Object.assign(Zone, (()=>{
       const A=contour[i],B=contour[(i+1)%contour.length],L=dist(...A,...B);if(L<.02)continue;
       const angle=Math.atan2(A[1]-B[1],B[0]-A[0]);
       const wall=w.builder((A[0]+B[0])/2,(A[1]+B[1])/2,angle);
-      const blank=L<(apartment?12.3:4.7)||retail;
+      // Use the near model's own wall axes for stepped residential outlines.
+      const run=profile?.runs&&contour===p ? profile.runs[i]||'_' : null;
+      const blank=run ? /^_+$/.test(run) : L<(apartment?12.3:4.7)||retail;
       const units=Math.max(1,Math.round(L/3.15));
-      wallSurface(w,A,B,.02,h+.12,blank?'endwall':'panel',tint,units*.25,levels*.25,(i%4)*.25);
+      const axes=run&&!blank ? run.length : units;
+      wallSurface(w,A,B,.02,h+.12,blank?'endwall':'panel',run?profile.wall:tint,axes*.25,levels*.25,(i%4)*.25);
       if(L<2||!detail)continue;
       wall.box(0,.35,0,L,.7,.25,0x615e52,'concrete');
       wall.box(0,h,0,L+.10,.33,.31,0x554f48,'concrete');
@@ -152,6 +165,8 @@ Object.assign(Zone, (()=>{
       for(let j=first;j<units-1;j+=6){
         const left=-L/2+(j-.48)*bayWidth, span=Math.min(L/2-left-.3,bayWidth*1.98);
         if(span<2.1)continue;
+        // Preserve the city seed even when replacing a random balcony stack.
+        if(run){for(let k=1;k<levels;k+=2)R();continue;}
         const x=left+span*.5;
         for(let k=1;k<levels;k++){
           const y=.1+k*(h/levels);
@@ -161,6 +176,22 @@ Object.assign(Zone, (()=>{
         }
         for(const side of [-1,1])wall.box(x+side*span*.49,(h+2.9)*.5,.57,.15,h-2.9,1.18,0xc4bcaa,'concrete');
         wall.box(x,h,.55,span,.21,1.19,0xa9a191,'concrete');
+      }
+      if(run){
+        const step=L/run.length, pitch=profile.pitch||(levels===9?2.7:2.694), base=levels===9?.801:.759;
+        for(const m of run.matchAll(/[Gg]+|R+|[SL]/g)){
+          const x=(m.index+m[0].length/2)*step-L/2;
+          if(/[SL]/.test(m[0])){
+            wall.box(x,1.29,.19,1.83,2.48,.46,0x282420,'wood');
+            wall.box(x,2.58,.65,Math.min(step,3),.18,1.45,0x958975,'concrete');
+            continue;
+          }
+          // One continuous rail per contiguous loggia group / floor.
+          const open=m[0][0]==='R', z=open?1.06:profile.family==='court60'?.86:.36;
+          for(let k=open?1:0;k<levels;k++)
+            wall.box(x,base+k*pitch+.55,z*.5,step*m[0].length-.14,open?.71:.98,z+.06,open?0x766353:0xbdb9aa,'tile');
+        }
+        continue;
       }
       if(L>20){
         for(let j=-L*.5+7;j<L*.5-2;j+=17){
@@ -185,6 +216,7 @@ Object.assign(Zone, (()=>{
   ride('buildDodgems',-156.5,-170.8,-1.0604);
   ride('buildSwing',-138.5,-201.8,.634);
   window.buildSquareFurniture(w,map);
+  window.installNeighborhoodShopSteps?.(w);
   w.flush();
  }
  function furniture(w,map){
@@ -219,10 +251,10 @@ Object.assign(Zone, (()=>{
    }
    return false;
  }
- function plant(w,b,x,z,h,type,near,landmark=false){
+ function plant(w,b,x,z,h,type,near,landmark=false,random=R){
     // Retain a single spatial tree record. The renderer selects a 3D prototype
     // using the camera distance rather than planting a new set after each move.
-    const yaw=R()*Math.PI*2, shade=.76+R()*.23;
+    const yaw=random()*Math.PI*2, shade=.76+random()*.23;
     const variant=Math.abs(Math.floor(x*27.37+z*13.9))%3;
     (w.trees ||= []).push({x,z,h,type,yaw,shade,variant});
     if(h>=3.3&&near){
@@ -283,6 +315,23 @@ Object.assign(Zone, (()=>{
     [-17,179.6,3.2],[-18,179.5,1.5],[-18,180.7,1.95],[-21.4,184.4,2.3],[-38,197,5.1],
     [-39,196.7,1.85],[-40.1,198.8,1.29]]){
     if(w.field.free(x,z,.38)&&w.field.ground(x,z)!=='road')plant(w,b,x,z,h,h<2.8?1:0,h>4);
+  }
+  // Continue the forest visually across the old terrain edge while keeping
+  // the original PRNG and streets unchanged. These are not surveyed trees.
+  const buffer=110,handled=new Set();
+  for(const [a,c,d,e] of map.walkAreas||[]){
+    for(let i=Math.floor((a-buffer)/21);i<=Math.ceil((d+buffer)/21);i++){
+      for(let j=Math.floor((c-buffer)/21);j<=Math.ceil((e+buffer)/21);j++){
+        const key=i+':'+j;if(handled.has(key))continue;handled.add(key);
+        let seed=(Math.imul(i,15823)^Math.imul(j,72383)^0xc9468b7b)>>>0;
+        const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+        const x=21*(i+.1+.8*random()),z=21*(j+.1+.8*random());
+        if(Math.max(Math.abs(x),Math.abs(z))<=1340)continue;
+        if(w.field.ground(x,z)!=='soil'||!w.field.free(x,z,2))continue;
+        const h=7+random()*15,type=Math.min(3,Math.floor(random()*4));
+        plant(w,b,x,z,h,type,false,false,random);
+      }
+    }
   }
   w.flush();
  }

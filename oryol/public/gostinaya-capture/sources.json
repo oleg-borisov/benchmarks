@@ -1,0 +1,684 @@
+{
+  "sources": {
+    "0": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Гостиная_улица,_2_(1).jpg",
+      "author": "AndyVolykhov",
+      "date": "23 April 2010, 10:05:29",
+      "license": "CC BY-SA 4.0",
+      "role": "texture",
+      "sha256": "b8da1ca5119201bcd625abd69e713a6ec98f0fdce87817db49b142a7402c72ed"
+    },
+    "1": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Гостиная_улица,_2_(2).jpg",
+      "author": "AndyVolykhov",
+      "date": "23 April 2010, 10:07:39",
+      "license": "CC BY-SA 4.0",
+      "role": "texture",
+      "sha256": "11d60e773ab39c0d6f41bff5dc0f9341eb7f3c770be7cd0125199cbe01134286"
+    },
+    "2": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Гостиная,_2_(1).jpg",
+      "author": "Sviraman",
+      "date": "3 September 2023, 08:29:23",
+      "license": "CC BY-SA 4.0",
+      "role": "texture",
+      "sha256": "81c6d2dc632fce65e561cc0fa33802f6e2d33a96b76f17dfe89fc44562c93597"
+    },
+    "3": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Гостиная,_2_(2).jpg",
+      "author": "Sviraman",
+      "date": "3 September 2023, 08:31:21",
+      "license": "CC BY-SA 4.0",
+      "role": "texture",
+      "sha256": "c45cf82fb3a233fbd5ea3835259a539e60b43be66fe6824df335afaf17585d7a"
+    },
+    "4": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Гостиная,_2_(3).jpg",
+      "author": "Sviraman",
+      "date": "3 September 2023, 08:32:22",
+      "license": "CC BY-SA 4.0",
+      "role": "texture",
+      "sha256": "d8c8df5514f10c30ca499e6859870f659c3f30bda58eb533d691ec90b94551a7"
+    },
+    "5": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Гостиная,_2_(4).jpg",
+      "author": "Sviraman",
+      "date": "3 September 2023, 08:33:48",
+      "license": "CC BY-SA 4.0",
+      "role": "texture",
+      "sha256": "8cf7a62ca45e9c79612131823739b0a672d283dc3354abe0d95f4434948e2e85"
+    },
+    "9": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орёл,_Торговые_ряды,_Гостиная_улица,_2А.jpg",
+      "author": "А.Кудрявцева",
+      "date": "7 May 2009, 12:24:11",
+      "license": "CC BY-SA 3.0",
+      "role": "geometry",
+      "sha256": "373a2a81c8bca8194efa27c83f881bf0a2eacdfd8b39d2962600e2185d8c414c"
+    },
+    "11": {
+      "url": "https://commons.wikimedia.org/wiki/File:Орловский_краеведческий_музей.jpg",
+      "author": "Skklm15",
+      "date": "11 September 2011, 02:03:58",
+      "license": "CC BY-SA 4.0",
+      "role": "validation",
+      "sha256": "4e66145dfb36b2e07e1e7da3f4260fc44ce11c0a4a18f51fa0c53d9f28108997"
+    },
+    "12": {
+      "url": "https://commons.wikimedia.org/wiki/File:Торговые_ряды_(Гостиный_двор),_16.04.2012_-_panoramio.jpg",
+      "author": "Vadim Zhivotovsky",
+      "date": "Taken on 16 April 2012",
+      "license": "CC BY 3.0",
+      "role": "texture",
+      "sha256": "300a042876028d67cba56f2ab7758341226cb58a3de33e0f4424db4c2c47b67c"
+    },
+    "13": {
+      "url": "https://commons.wikimedia.org/wiki/File:Торговые_ряды_(Гостиный_двор).JPG",
+      "author": "А.Кудрявцева",
+      "date": "7 May 2009, 12:24:40",
+      "license": "CC BY-SA 3.0",
+      "role": "geometry",
+      "sha256": "64b890748890576e5bd98feecd2c18439720c4d4d7745eace16d36092cf9d39a"
+    },
+    "19": {
+      "url": "https://commons.wikimedia.org/wiki/File:Торговые_ряды2.jpg",
+      "author": "Krasov vadim",
+      "date": "26 September 2018, 17:48:35",
+      "license": "CC BY-SA 4.0",
+      "role": "validation",
+      "sha256": "fa1bafff52d9615f8faa11ca07de5b144cc3f85ef6027d3ebadb79820adf276c"
+    }
+  },
+  "crops": {
+    "marble": {
+      "source": 0,
+      "pixels": [
+        216,
+        339,
+        364,
+        339,
+        364,
+        747,
+        216,
+        747
+      ],
+      "rect": [
+        8,
+        8,
+        168,
+        432
+      ]
+    },
+    "inner": {
+      "source": 0,
+      "pixels": [
+        8,
+        217,
+        198,
+        287,
+        194,
+        769,
+        8,
+        734
+      ],
+      "rect": [
+        192,
+        8,
+        180,
+        432
+      ]
+    },
+    "tile": {
+      "source": 0,
+      "pixels": [
+        365,
+        787,
+        722,
+        780,
+        738,
+        931,
+        306,
+        938
+      ],
+      "rect": [
+        388,
+        8,
+        384,
+        192
+      ]
+    },
+    "vault": {
+      "source": 0,
+      "pixels": [
+        491,
+        71,
+        580,
+        71,
+        580,
+        145,
+        491,
+        145
+      ],
+      "rect": [
+        388,
+        216,
+        112,
+        96
+      ]
+    },
+    "latch": {
+      "source": 1,
+      "pixels": [
+        416,
+        603,
+        496,
+        610,
+        496,
+        670,
+        416,
+        669
+      ],
+      "rect": [
+        516,
+        216,
+        100,
+        182
+      ]
+    },
+    "paired": {
+      "source": 1,
+      "pixels": [
+        171,
+        109,
+        218,
+        122,
+        218,
+        325,
+        168,
+        310
+      ],
+      "rect": [
+        632,
+        216,
+        80,
+        224
+      ]
+    },
+    "blind": {
+      "source": 1,
+      "pixels": [
+        272,
+        164,
+        309,
+        178,
+        310,
+        345,
+        268,
+        332
+      ],
+      "rect": [
+        728,
+        216,
+        80,
+        224
+      ]
+    },
+    "top0": {
+      "source": 2,
+      "pixels": [
+        405,
+        172,
+        430,
+        178,
+        430,
+        220,
+        405,
+        217
+      ],
+      "rect": [
+        824,
+        8,
+        64,
+        100
+      ]
+    },
+    "top1": {
+      "source": 3,
+      "pixels": [
+        872,
+        174,
+        911,
+        168,
+        911,
+        221,
+        874,
+        226
+      ],
+      "rect": [
+        904,
+        8,
+        64,
+        100
+      ]
+    },
+    "top2": {
+      "source": 3,
+      "pixels": [
+        928,
+        165,
+        966,
+        160,
+        966,
+        211,
+        928,
+        216
+      ],
+      "rect": [
+        824,
+        124,
+        64,
+        100
+      ]
+    },
+    "top3": {
+      "source": 3,
+      "pixels": [
+        1035,
+        147,
+        1078,
+        142,
+        1080,
+        195,
+        1036,
+        201
+      ],
+      "rect": [
+        904,
+        124,
+        64,
+        100
+      ]
+    },
+    "top4": {
+      "source": 5,
+      "pixels": [
+        590,
+        207,
+        621,
+        204,
+        621,
+        251,
+        590,
+        252
+      ],
+      "rect": [
+        824,
+        240,
+        64,
+        100
+      ]
+    },
+    "top5": {
+      "source": 5,
+      "pixels": [
+        641,
+        206,
+        672,
+        203,
+        670,
+        249,
+        642,
+        250
+      ],
+      "rect": [
+        904,
+        240,
+        64,
+        100
+      ]
+    },
+    "arc0": {
+      "source": 4,
+      "pixels": [
+        446,
+        359,
+        466,
+        358,
+        466,
+        421,
+        446,
+        422
+      ],
+      "rect": [
+        8,
+        456,
+        68,
+        146
+      ]
+    },
+    "arc1": {
+      "source": 3,
+      "pixels": [
+        882,
+        307,
+        918,
+        304,
+        918,
+        376,
+        882,
+        380
+      ],
+      "rect": [
+        92,
+        456,
+        68,
+        146
+      ]
+    },
+    "arc2": {
+      "source": 12,
+      "pixels": [
+        774,
+        137,
+        808,
+        125,
+        809,
+        239,
+        774,
+        245
+      ],
+      "rect": [
+        176,
+        456,
+        68,
+        146
+      ]
+    },
+    "balcony": {
+      "source": 3,
+      "pixels": [
+        882,
+        386,
+        922,
+        383,
+        921,
+        397,
+        882,
+        399
+      ],
+      "rect": [
+        260,
+        456,
+        128,
+        44
+      ]
+    },
+    "granite": {
+      "source": 5,
+      "pixels": [
+        673,
+        531,
+        714,
+        531,
+        714,
+        564,
+        673,
+        564
+      ],
+      "rect": [
+        404,
+        456,
+        96,
+        78
+      ]
+    },
+    "patina": {
+      "source": 3,
+      "pixels": [
+        998,
+        511,
+        1040,
+        511,
+        1040,
+        548,
+        998,
+        548
+      ],
+      "rect": [
+        516,
+        456,
+        92,
+        84
+      ]
+    },
+    "shops": {
+      "source": 5,
+      "pixels": [
+        611,
+        474,
+        652,
+        474,
+        652,
+        544,
+        611,
+        544
+      ],
+      "rect": [
+        624,
+        456,
+        108,
+        180
+      ]
+    },
+    "panel": {
+      "source": 4,
+      "pixels": [
+        431,
+        452,
+        472,
+        452,
+        472,
+        473,
+        431,
+        473
+      ],
+      "rect": [
+        748,
+        456,
+        84,
+        136
+      ]
+    },
+    "cornice": {
+      "source": 5,
+      "pixels": [
+        582,
+        160,
+        805,
+        142,
+        809,
+        168,
+        583,
+        186
+      ],
+      "rect": [
+        8,
+        659,
+        368,
+        44
+      ]
+    },
+    "balustrade": {
+      "source": 12,
+      "pixels": [
+        841,
+        240,
+        893,
+        232,
+        893,
+        255,
+        843,
+        263
+      ],
+      "rect": [
+        8,
+        726,
+        144,
+        61
+      ]
+    },
+    "brick": {
+      "source": 12,
+      "pixels": [
+        555,
+        376,
+        577,
+        376,
+        576,
+        446,
+        555,
+        451
+      ],
+      "rect": [
+        168,
+        726,
+        68,
+        124
+      ]
+    },
+    "closure": {
+      "source": 12,
+      "pixels": [
+        457,
+        383,
+        491,
+        378,
+        490,
+        450,
+        457,
+        447
+      ],
+      "rect": [
+        252,
+        726,
+        88,
+        157
+      ]
+    },
+    "ac": {
+      "source": 1,
+      "pixels": [
+        204,
+        457,
+        272,
+        471,
+        270,
+        525,
+        205,
+        516
+      ],
+      "rect": [
+        484,
+        726,
+        85,
+        72
+      ]
+    },
+    "acside": {
+      "source": 1,
+      "pixels": [
+        191,
+        461,
+        202,
+        458,
+        202,
+        518,
+        191,
+        518
+      ],
+      "rect": [
+        585,
+        726,
+        36,
+        72
+      ]
+    },
+    "base": {
+      "source": 1,
+      "pixels": [
+        382,
+        693,
+        443,
+        688,
+        444,
+        786,
+        388,
+        799
+      ],
+      "rect": [
+        637,
+        726,
+        116,
+        188
+      ]
+    },
+    "steps": {
+      "source": 1,
+      "pixels": [
+        454,
+        746,
+        534,
+        740,
+        534,
+        765,
+        454,
+        776
+      ],
+      "rect": [
+        769,
+        726,
+        133,
+        44
+      ]
+    },
+    "shop2": {
+      "source": 5,
+      "pixels": [
+        1066,
+        477,
+        1109,
+        469,
+        1112,
+        547,
+        1068,
+        553
+      ],
+      "rect": [
+        918,
+        726,
+        78,
+        144
+      ]
+    },
+    "backs": {
+      "source": 12,
+      "pixels": [
+        843,
+        113,
+        894,
+        96,
+        894,
+        221,
+        844,
+        235
+      ],
+      "rect": [
+        852,
+        456,
+        74,
+        164
+      ]
+    }
+  },
+  "changes": "Perspective rectification, architectural component cropping, WebP packing. Copyright of each photograph remains its author’s. Atlas licensed under CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/"
+}

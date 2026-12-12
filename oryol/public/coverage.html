@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Орёл · Карта покрытия</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          15px/1.53 system-ui,
+          sans-serif;
+        color: #f5efe5;
+        background: #171c1b;
+        --photo: #84ccaf;
+        --unknown: #9a9d8b;
+        --gold: #ffcc82;
+      }
+      body {
+        max-width: 1180px;
+        margin: auto;
+        padding: 2rem clamp(1.1rem, 3vw, 3rem) 4rem;
+      }
+      a {
+        color: var(--gold);
+        text-underline-offset: 0.2em;
+      }
+      h1,
+      h2 {
+        font:
+          400 clamp(2.2rem, 4vw, 3.8rem)/1.1 Georgia,
+          serif;
+        margin: 1.75rem 0 1rem;
+      }
+      h2 {
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        margin: 0.35rem 0 1rem;
+      }
+      nav,
+      .filters,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem 1.3rem;
+        flex-wrap: wrap;
+      }
+      nav a:first-child {
+        margin-right: auto;
+      }
+      .description {
+        max-width: 52rem;
+        color: #c5cec8;
+      }
+      #summary {
+        font-size: 1.12rem;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(280px, 42%) 1fr;
+        gap: 2.6rem;
+        margin-top: 1.7rem;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #202927;
+        border: 1px solid #404b47;
+        border-radius: 1rem;
+      }
+      path[data-id] {
+        cursor: pointer;
+      }
+      .selection {
+        stroke: #fff !important;
+        stroke-width: 3 !important;
+        fill: #d7ac71 !important;
+      }
+      .legend {
+        font-size: 0.875rem;
+        line-height: 1.05rem;
+        padding: 1rem 0;
+      }
+      .legend b {
+        display: inline-block;
+        width: 0.7rem;
+        height: 0.7rem;
+        margin-right: 0.22rem;
+      }
+      small,
+      footer {
+        color: #bdc4b8;
+        font-size: 0.86rem;
+      }
+      footer {
+        margin-top: 1.4rem;
+      }
+      select,
+      input,
+      button {
+        font: inherit;
+        background: #262f2c;
+        color: inherit;
+        padding: 0.5rem 0.76rem;
+        border: 1px solid #58605c;
+        border-radius: 0.42rem;
+        min-width: 0;
+      }
+      input {
+        flex: 1 1 11rem;
+      }
+      .filters {
+        gap: 0.55rem;
+      }
+      button {
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        border-radius: 0;
+        border: 0;
+        border-top: 1px solid #3b4641;
+      }
+      button:hover,
+      button[aria-current='true'] {
+        background: #35433e;
+      }
+      button span {
+        margin-right: 0.5rem;
+        color: var(--photo);
+      }
+      #details {
+        padding: 1.2rem 0 0.45rem;
+        border-bottom: 1px solid #536059;
+        margin-bottom: 1rem;
+        overflow-wrap: anywhere;
+      }
+      #details p {
+        margin: 0.5rem 0;
+      }
+      #details li {
+        margin: 0.3rem 0;
+      }
+      #details summary {
+        cursor: pointer;
+        color: var(--gold);
+      }
+      #list {
+        border-radius: 0.5rem;
+        overflow: auto;
+        max-height: 24rem;
+      }
+      @media (max-width: 740px) {
+        body {
+          padding-top: 1rem;
+        }
+        main {
+          grid-template-columns: 1fr;
+          gap: 0.5rem;
+        }
+        .map svg {
+          width: min(100%, 290px);
+          margin: auto;
+        }
+        nav a:first-child {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="./">← К прогулке</a><a href="./compare.html">Сравнить с фото</a
+      ><a href="./sources.html">Авторы и лицензии</a><a href="./data/coverage.csv" download>Реестр CSV</a
+      ><a href="./data/coverage.json" download>JSON</a>
+    </nav>
+    <h1>Какие стены мы видим</h1>
+    <p id="summary" role="status">Загружаем реестр…</p>
+    <p class="description">
+      Модель совмещает съёмки разных лет. Зелёный цвет означает, что есть данные хотя бы об одной стороне
+      объекта, а не что известен весь дом. Выберите здание на карте или в списке, чтобы увидеть источники и
+      пробелы.
+    </p>
+    <main>
+      <section class="map">
+        <svg id="map" role="img" aria-label="План центра, север сверху"></svg>
+        <div class="legend">
+          <span><b style="background: var(--photo)"></b>По снимкам</span
+          ><span><b style="background: var(--unknown)"></b>По контуру</span
+          ><span><b style="background: var(--gold)"></b>Маршрут</span>
+        </div>
+        <small
+          >Тонкая рамка обозначает зону прогулки. Для поиска дальних построек переключите охват на всю карту.
+          Улицы, реки и здания:
+          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
+          <a href="./data/map.json">данные ODbL 1.0</a>.</small
+        >
+      </section>
+      <section>
+        <div class="filters">
+          <select id="area" aria-label="Охват">
+            <option value="near">В зоне прогулки</option>
+            <option value="all">Вся карта</option>
+          </select>
+          <select id="filter" aria-label="Данные">
+            <option value="">Все модели</option>
+            <option value="partial">По снимкам</option>
+            <option value="footprint">Только контур</option>
+            <option value="gaps">Ближние пробелы</option>
+            <option value="removed">Снесённые</option>
+          </select>
+          <input
+            type="search"
+            id="search"
+            placeholder="Адрес или ID"
+            aria-label="Адрес или идентификатор OSM"
+          />
+        </div>
+        <article id="details" aria-live="polite"></article>
+        <p id="found"></p>
+        <div id="list"></div>
+        <footer>
+          Приоритеты показывают возможную видимость с маршрута: P1 — прямая линия до стены не длиннее 60 м, P2
+          — до 140 м, P3 — дальше, P4 — закрыто другими контурами в плане. Расчёт с шагом 2,5 м не учитывает
+          рельеф, высоту зданий, деревья и открытые арки.
+          <a href="./sources.html#photographic-coverage">Как читать данные</a>
+        </footer>
+      </section>
+    </main>
+    <script type="module" src="./coverage.js"></script>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+import { refine, localHeight, surveyY } from './riverFrame.js'
 // Plan coordinates are metres east/south. The visual elevation datum is
 // the Alexandrovsky deck (~158 m); the DSM is a surface, not bare ground.
 export const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v))
@@ -169,7 +170,7 @@ function demSampler(d) {
   }
 }
 
-export function createLand(map, dem) {
+export function createLand(map, dem, captured = false) {
   const center = makeCenterline(map),
     dsm = demSampler(dem)
   const rivers = map.areas.filter((o) => o.t.water === 'river')
@@ -194,17 +195,22 @@ export function createLand(map, dem) {
   }
   const buildingIndex = new Index()
   for (const o of map.buildings) {
-    if (o.t.building === 'roof' || SKIP.has(o.id)) continue
+    if (o.t.building === 'roof' || SKIP.has(o.id) || (captured && o.id === 'w1133013144')) continue
     buildingIndex.add(o, bounds(o.p), 4)
   }
   function inHouse(x, z, r = 0.25) {
-    return buildingIndex
-      .get(x, z)
-      .some(
-        (o) =>
-          (inside(x, z, o.p) || nearEdge(x, z, o.p, r)) &&
-          !o.holes?.some((ring) => inside(x, z, ring) && !nearEdge(x, z, ring, r)),
-      )
+    return buildingIndex.get(x, z).some(
+      (o) =>
+        (inside(x, z, o.p) || nearEdge(x, z, o.p, r)) &&
+        // Почтовый переулок is a through-passage in the trading rows,
+        // not an opening into the neighbouring premises.
+        !(
+          captured &&
+          o.id === 'w181023085' &&
+          Math.abs(-0.709 * (x + 61.69) + 0.706 * (z - 98.01)) < 1.65 - r
+        ) &&
+        !o.holes?.some((ring) => inside(x, z, ring) && !nearEdge(x, z, ring, r)),
+    )
   }
   function raw(x, z) {
     let y = dsm(x, z)
@@ -253,7 +259,11 @@ export function createLand(map, dem) {
         (1 - smooth(4, 22, Math.abs(ju))) * (1 - smooth(2, 17, Math.abs(jv) - JUBILEE.length / 2)),
       )
     if (bank < 6) y = mix(waterAt(x, z) + 0.62, y, smooth(0.5, 6, bank))
-    return y
+    if (captured) {
+      y = mix(y, 8.22, 1 - smooth(5, 9.5, Math.hypot(x - 49.61, z + 881.82)))
+      y = mix(y, 9.05, 1 - smooth(5, 9.5, Math.hypot(x - 9.76, z + 842.57)))
+    }
+    return captured ? surveyY(x, z, y) : y
   }
   // Sample once. Walking and terrain tessellation share exactly the same diagonal.
   const step = 4,
@@ -264,6 +274,7 @@ export function createLand(map, dem) {
   const grid = new Float32Array(nx * nz)
   for (let j = 0; j < nz; j++)
     for (let i = 0; i < nx; i++) grid[i + j * nx] = raw(ox + step * i, oz + step * j)
+  const inset = captured ? refine({ nx, nz, ox, oz, grid, raw }) : null
   function ground(x, z) {
     const u = clamp((x - ox) / step, 0, nx - 1.001),
       v = clamp((z - oz) / step, 0, nz - 1.001)
@@ -272,6 +283,8 @@ export function createLand(map, dem) {
       k = i + j * nx,
       a = u - i,
       b = v - j
+    const detail = inset?.get(k)
+    if (detail) return localHeight(detail, a, b)
     const l = grid[k],
       r = grid[k + 1],
       d = grid[k + nx],
@@ -280,6 +293,8 @@ export function createLand(map, dem) {
   }
   return {
     center,
+    captured,
+    inset,
     ground,
     raw,
     shore,

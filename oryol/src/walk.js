@@ -1,3 +1,4 @@
+import { flights, stepLevel } from './embankment.js'
 import {
   ALEX,
   JUBILEE,
@@ -53,7 +54,7 @@ export class Solids {
 }
 // Fixed frontages project beyond their source footprints. Their stoops and
 // parapets are not public passages and must not be possible to walk through.
-export function stoops(map, solids) {
+export function stoops(map, solids, captured = false) {
   function face(id, i, j, depth, margin = 0, fromRight = Infinity) {
     const p = map.buildings.find((o) => o.id === id).p,
       [x, z] = p[i],
@@ -70,9 +71,40 @@ export function stoops(map, solids) {
   face('w1137582717', 5, 4, 1.695)
   face('w1137582717', 5, 4, 3.165, 1.65, 3.52)
   face('r1393157', 15, 14, 0.62)
+  if (captured) {
+    face('w1137582717', 3, 2, 1.3, 0.28, 6.42)
+    face('w116713958', 1, 0, 0.81)
+    const p = map.buildings.find((o) => o.id === 'w116713958').p
+    const [x, z] = p[0],
+      dx = p[5][0] - x,
+      dz = p[5][1] - z,
+      len = Math.hypot(dx, dz)
+    const end = Math.min(34, len)
+    solids.poly(
+      [
+        [0, 0],
+        [end, 0],
+        [end, 1.28],
+        [0, 1.28],
+      ].map(([a, b]) => [x + (a * dx - b * dz) / len, z + (a * dz + b * dx) / len]),
+    )
+  }
 }
 
-export function nav(land, solids, bridge, cathedral, otherSpans = []) {
+export function nav(land, solids, bridge, cathedral, otherSpans = [], map = null) {
+  const stairProfiles = map && land.captured ? flights(map, land) : []
+  const theatre = map && land.captured ? map.buildings.find((o) => o.id === 'w96769886')?.p : null
+  const forecourt = (x, z) => {
+    if (!theatre) return null
+    const [[X, Z], [a, b]] = theatre,
+      dx = X - a,
+      dz = Z - b,
+      len = Math.hypot(dx, dz)
+    const t = ((x - a) * dx + (z - b) * dz) / len,
+      y = (-(x - a) * dz + (z - b) * dx) / len
+    if (t < 0.12 || t > len - 0.12 || y < 0 || y > 4.78) return null
+    return land.ground(a, b) + 1.684 - 0.168 * Math.max(0, Math.ceil((y - 0.55) / 0.47))
+  }
   const { stairs, footprint, obstacles, sidewalkY, sidewalkWidth } = bridge.userData
   const [cx, cz] = CATHEDRAL
   for (const [x0, z0, x1, z1] of cathedral.userData.solids)
@@ -133,7 +165,7 @@ export function nav(land, solids, bridge, cathedral, otherSpans = []) {
       }
     }
     if (land.wet(x, z) || land.shore(x, z) < 0.46 || blocked(x, z, radius)) return null
-    const y = land.ground(x, z)
+    const y = forecourt(x, z) ?? stepLevel(stairProfiles, x, z) ?? land.ground(x, z)
     if (previous && Math.abs(y0 - y) > 0.4) return null
     if (z < 123 && z > -434) {
       const offset = Math.abs(x - land.center(z))

@@ -139,7 +139,8 @@ function surfaceMask(map, land) {
       draw(street, walk, 31.8)
       const site = map.areas.find((o) => o.id === 'r17650535')
       draw(site.p, walk)
-      for (const { p } of map.buildings) {
+      for (const { p, id } of map.buildings) {
+        if (land.captured && id === 'w1133013144') continue
         draw(p, 'rgba(0,0,20,.14)', 4.7, true)
         draw(p, 'rgba(0,0,20,.29)', 2.35, true)
         draw(p, 'rgba(0,0,20,.53)', 0.65, true)
@@ -155,9 +156,10 @@ function surfaceMask(map, land) {
 
 function baseTerrain(scene, map, land, tex) {
   const mask = surfaceMask(map, land)
+  if (tex.software) mask.anisotropy = 1
   const mat = new T.MeshStandardMaterial({ map: tex.road, roughness: 0.89, metalness: 0 })
   mat.userData.terrain = true
-  mat.onBeforeCompile = (shader) => {
+  mat.onBeforeCompile = function (shader) {
     const samplers = { landMask: mask, grass: tex.grass, soil: tex.soil, pathMap: tex.path }
     for (const [key, value] of Object.entries(samplers)) shader.uniforms[key] = { value }
     shader.fragmentShader = 'uniform sampler2D landMask,grass,soil,pathMap;\n' + shader.fragmentShader
@@ -168,6 +170,11 @@ function baseTerrain(scene, map, land, tex) {
       vec3 zone=texture2D(landMask,vec2(.5)+(m+vec2(264.,148.))*vec2(1.,-1.)/1680.).rgb;
       if(zone.b<.12) discard;
       vec3 aggregate=texture2D(map,m/5.15).rgb;
+      #ifdef LAMBERT
+      vec3 paving=texture2D(pathMap,m/3.).rgb*vec3(.91,.99,1.045);
+      vec3 turf=mix(texture2D(grass,m/2.5).rgb, texture2D(soil,m/8.).rgb,.46)*vec3(.79,1.15,.59);
+      diffuseColor.rgb*=mix(mix(aggregate*.86,paving,zone.g),turf,zone.r)*(.87+.51*aggregate.g)*zone.b;
+      #else
       vec3 other=texture2D(map,mat2(.71,.71,-.71,.71)*m/4.58+vec2(.17,.53)).rgb;
       aggregate=mix(aggregate,other,smoothstep(-.8,1.1,sin(m.x*.34+cos(m.y*.53))+.45*cos(m.y*.45)));
       vec3 paving=texture2D(pathMap,m/3.).rgb*vec3(.91,.99,1.045);
@@ -177,6 +184,7 @@ function baseTerrain(scene, map, land, tex) {
       vec3 turf=mix(texture2D(grass,m/2.5).rgb, texture2D(soil,m/8.).rgb,.46)*vec3(.79,1.15,.59);
       float patina=.87+.51*lesser.g+.047*sin(m.x*.38+cos(m.y*.53))+.052*cos(m.y*.75+m.x*.52);
       diffuseColor.rgb*=mix(mix(aggregate,paving,zone.g),turf,zone.r)*patina*zone.b;
+      #endif
     `,
     )
   }
@@ -235,6 +243,46 @@ function baseTerrain(scene, map, land, tex) {
           position.setXYZ(index, x0 + a * step, grid[(b + j) * nx + a + i], z0 + b * step)
           uv.setXY(index, x0 + a * step, z0 + b * step)
         }
+      if (land.inset && x0 < -187 && x0 + px * step > -459 && z0 < 338 && z0 + pz * step > 92) {
+        // Use the very same metre-resolution cells and diagonals as land.ground.
+        const xyz = Array.from(position.array),
+          uvs = Array.from(uv.array),
+          faces = [],
+          middle = []
+        function cell(t, stride) {
+          faces.push(t, t + stride, t + 1, t + stride, t + stride + 1, t + 1)
+        }
+        for (let b = 0; b < pz; b++)
+          for (let a = 0; a < px; a++) {
+            const h = land.inset.get((b + j) * nx + a + i)
+            if (!h) {
+              const k = b * (px + 1) + a
+              cell(k, px + 1)
+              middle.push(k, k + px + 1, k + 1, k + px + 1, k + px + 2, k + 1)
+              continue
+            }
+            const off = xyz.length / 3
+            for (let rz = 0; rz <= 4; rz++)
+              for (let rx = 0; rx <= 4; rx++) {
+                const x = x0 + a * step + rx,
+                  z = z0 + b * step + rz
+                xyz.push(x, h[rz * 5 + rx], z)
+                uvs.push(x, z)
+                if (rz < 4 && rx < 4) cell(off + rz * 5 + rx, 5)
+                if (rz < 4 && rx < 4 && !(rz % 2 || rx % 2)) {
+                  const t = off + rz * 5 + rx
+                  middle.push(t, t + 10, t + 2, t + 10, t + 12, t + 2)
+                }
+              }
+          }
+        g.setIndex(faces)
+        g.deleteAttribute('normal')
+        g.setAttribute('position', new T.Float32BufferAttribute(xyz, 3))
+        g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2))
+        g.userData.graded = xyz.length > position.array.length
+        if (g.userData.graded)
+          g.userData.middle = new T.BufferAttribute(new g.index.array.constructor(middle), 1)
+      }
       g.computeVertexNormals()
       const o = new T.Mesh(g, mat)
       o.receiveShadow = true
@@ -243,12 +291,20 @@ function baseTerrain(scene, map, land, tex) {
       tiles.push({ o, x0, z0, x1: x0 + px * step, z1: z0 + pz * step, full: g.index, coarse: coarse(px, pz) })
       scene.add(o)
     }
-  return (camera, grade) => {
+  return (camera, grade, moving = false) => {
     const { x, z } = camera.position
     const radius = grade === 'low' ? 70 : grade === 'balanced' ? 100 : grade === 'native' ? 163 : 236
     for (const t of tiles) {
       const d = Math.hypot(Math.max(t.x0 - x, 0, x - t.x1), Math.max(t.z0 - z, 0, z - t.z1))
-      t.o.geometry.index = d < radius ? t.full : t.coarse
+      const inset = t.o.geometry.userData
+      // Only simplify render indices in flight. Navigation and the material
+      // break lines still use the full one-metre terrain and exact stair rises.
+      t.o.geometry.index =
+        inset.graded && d < 160 && moving && grade === 'low'
+          ? inset.middle
+          : d < radius || (inset.graded && d < 160)
+            ? t.full
+            : t.coarse
       t.o.visible = d < 480
     }
   }

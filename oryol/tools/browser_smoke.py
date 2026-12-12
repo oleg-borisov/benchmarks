@@ -1,4 +1,5 @@
 """Optional smoke test. Requires Playwright for Python plus Chromium, and npm run build."""
+
 import argparse
 import contextlib
 import functools
@@ -37,15 +38,29 @@ def serve():
 def test(browser, url, mobile, folder):
     label = "mobile" if mobile else "desktop"
     size = {"width": 390, "height": 844} if mobile else {"width": 1120, "height": 690}
-    context = browser.new_context(viewport=size, is_mobile=mobile, has_touch=mobile, accept_downloads=True)
+    context = browser.new_context(
+        viewport=size, is_mobile=mobile, has_touch=mobile, accept_downloads=True
+    )
     p = context.new_page()
     p.set_default_timeout(60000)
     problems = []
     p.on("pageerror", lambda exc: problems.append(str(exc)))
-    p.on("requestfailed", lambda req: problems.append(req.url + ": " + str(req.failure)))
+    p.on(
+        "requestfailed", lambda req: problems.append(req.url + ": " + str(req.failure))
+    )
     p.on("response", lambda r: problems.append(r.url) if r.status >= 400 else None)
-    p.on("console", lambda m: problems.append(m.text[:550]) if m.type == "error" else None)
-    p.on("request", lambda r: None if r.url.startswith((url, "data:", "blob:")) else problems.append(r.url))
+    p.on(
+        "console",
+        lambda m: problems.append(m.text[:550]) if m.type == "error" else None,
+    )
+    p.on(
+        "request",
+        lambda r: (
+            None
+            if r.url.startswith((url, "data:", "blob:"))
+            else problems.append(r.url)
+        ),
+    )
 
     def snap():
         return p.evaluate("window.oryolSnapshot()")
@@ -54,12 +69,36 @@ def test(browser, url, mobile, folder):
         p.screenshot(path=folder / f"{label}-{name}.jpg", quality=94)
 
     start = time.perf_counter()
-    p.goto(url + "?test&metrics", wait_until="domcontentloaded")
-    p.locator("#loading").wait_for(state="hidden", timeout=90000)
+    # The default bank view contains animated water. Check that the HUD
+    # stays idle using the same stationary, lengthwise deck shot as v2.
+    p.goto(url + "?test&metrics&place=alexander", wait_until="domcontentloaded")
+    p.wait_for_function(
+        'document.querySelector("#loading").hidden || !document.querySelector("#retry").hidden',
+        timeout=90000,
+    )
+    assert p.locator("#loading").is_hidden(), problems
     s = snap()
-    print(label, "ready", round(time.perf_counter()-start, 2), s["info"], s["render"], flush=True)
+    print(
+        label,
+        "ready",
+        round(time.perf_counter() - start, 2),
+        s["info"],
+        s["render"],
+        flush=True,
+    )
     assert s["mode"] == "intro" and s["area"] == "deck"
-    assert s["info"]["fronts"] == 27 and s["info"]["trees"] > 1800
+    assert s["info"]["capture"] >= 37 and s["info"]["trees"] > 1800
+    assert set(s["info"]["packs"]) >= {
+        "bank",
+        "rail",
+        "lenina",
+        "square",
+        "cathedral",
+        "yubileyny",
+        "garden",
+        "gostinaya",
+        "quarter",
+    }
     assert s["prefs"]["quality"] == "auto"
     assert s["render"]["triangles"] > 10000 and s["render"]["calls"] > 15
     # Test the rendered frame rather than demanding wasteful triangle counts.
@@ -77,16 +116,25 @@ def test(browser, url, mobile, folder):
     if not mobile:
         # Keep the optional HUD on; it should not spin a still scene.
         p.wait_for_timeout(650)
-        idle = snap()['totalFrames']
+        idle = snap()["totalFrames"]
         p.wait_for_timeout(420)
-        assert snap()['totalFrames'] == idle, "HUD wakes stationary render"
+        assert snap()["totalFrames"] == idle, "HUD wakes stationary render"
     if mobile:
         # Simultaneous movement on the left and a look gesture on the right.
         cdp = context.new_cdp_session(p)
+
         def fingers(event, positions):
-            cdp.send("Input.dispatchTouchEvent", {"type": event, "touchPoints": [
-                {"id": i+1, "x": x, "y": y} for i,(x,y) in enumerate(positions)
-            ]})
+            cdp.send(
+                "Input.dispatchTouchEvent",
+                {
+                    "type": event,
+                    "touchPoints": [
+                        {"id": i + 1, "x": x, "y": y}
+                        for i, (x, y) in enumerate(positions)
+                    ],
+                },
+            )
+
         fingers("touchStart", [(81, 689), (267, 575)])
         fingers("touchMove", [(81, 628), (315, 562)])
         p.wait_for_timeout(1450)
@@ -97,19 +145,28 @@ def test(browser, url, mobile, folder):
     else:
         p.keyboard.down("w")
         p.wait_for_timeout(1550)
-        live = snap()['draw']
-        print('auto in motion',live,flush=True)
-        assert live['moving'] and live['scale'] <= 1
+        live = snap()["draw"]
+        print("auto in motion", live, flush=True)
+        assert live["moving"] and live["scale"] <= 1
         p.keyboard.up("w")
         p.keyboard.press("f")
         p.keyboard.down("ArrowLeft")
         p.wait_for_timeout(400)
         p.keyboard.up("ArrowLeft")
     moved = snap()
-    distance = math.hypot(s["x"]-moved["x"], s["z"]-moved["z"])
-    print(label, "movement", round(distance, 2), "yaw", moved["yaw"], "pitch", moved["pitch"], flush=True)
-    assert distance > .12 and abs(s["yaw"]-moved["yaw"]) > .01
-    assert moved["prefs"]["torch"] and abs(moved["pitch"]) < .32
+    distance = math.hypot(s["x"] - moved["x"], s["z"] - moved["z"])
+    print(
+        label,
+        "movement",
+        round(distance, 2),
+        "yaw",
+        moved["yaw"],
+        "pitch",
+        moved["pitch"],
+        flush=True,
+    )
+    assert distance > 0.12 and abs(s["yaw"] - moved["yaw"]) > 0.01
+    assert moved["prefs"]["torch"] and abs(moved["pitch"]) < 0.32
     shoot("walk")
     if mobile:
         p.locator("#pause").tap()
@@ -121,7 +178,7 @@ def test(browser, url, mobile, folder):
             p.keyboard.press("Escape")
     p.locator("#panel").wait_for(state="visible")
     p.wait_for_function("!window.oryolSnapshot().draw.moving")
-    assert snap()['draw']['scale'] == 1
+    assert snap()["draw"]["scale"] == 1
     shoot("panel")
     if not mobile:
         with p.expect_download() as save:
@@ -136,13 +193,18 @@ def test(browser, url, mobile, folder):
         shoot("ultra-evening")
         p.locator("[data-option=dusk]").uncheck()
         p.locator("[data-option=quality]").select_option("balanced")
-        assert snap()['prefs']['quality'] == 'balanced'
+        assert snap()["prefs"]["quality"] == "balanced"
         p.locator("[data-option=quality]").select_option("auto")
         p.locator("[data-option=torch]").uncheck()
         p.locator("#about").click()
         assert p.locator("#sources").is_visible()
         assert "COPERNICUS" in p.locator("#dem").inner_text()
-        for link in ["data/map.json", "data/dem.json", "sources.html", "THREE-LICENSE.txt"]:
+        for link in [
+            "data/map.json",
+            "data/dem.json",
+            "sources.html",
+            "THREE-LICENSE.txt",
+        ]:
             response = context.request.get(url + link)
             assert response.ok
             if link == "sources.html":
@@ -151,14 +213,21 @@ def test(browser, url, mobile, folder):
     p.locator("#panel [data-map]").click()
     assert snap()["mode"] == "atlas" and p.locator("#locations button").count() == 8
     shoot("map")
-    for place in ([6] if mobile else [6, 2, 5, 0, 7, 4, 1, 3]):
+    for place in [6] if mobile else [6, 2, 5, 0, 7, 4, 1, 3]:
         if snap()["mode"] != "atlas":
             p.keyboard.press("m")
         p.locator("#locations button").nth(place).click()
         p.wait_for_timeout(1050)
         frame = snap()
-        assert frame["mode"] == "walk" and abs(frame["pitch"]) < .34
-        print(label, place, frame["area"], frame["render"]["triangles"], frame["render"]["calls"], flush=True)
+        assert frame["mode"] == "walk" and abs(frame["pitch"]) < 0.34
+        print(
+            label,
+            place,
+            frame["area"],
+            frame["render"]["triangles"],
+            frame["render"]["calls"],
+            flush=True,
+        )
         shoot("view-" + str(place))
     if not mobile:
         # Steady-state render interval on this browser, not a hardware target.
@@ -172,10 +241,81 @@ def test(browser, url, mobile, folder):
           return times;
         }""")
         p.keyboard.up("ArrowRight")
-        print("12 frames motion sample, FPS", round(11000/(samples[-1]-samples[0]), 2), flush=True)
+        print(
+            "12 frames motion sample, FPS",
+            round(11000 / (samples[-1] - samples[0]), 2),
+            flush=True,
+        )
     assert not problems, problems
-    print(label, "PASS", round(time.perf_counter()-start, 2), flush=True)
+    print(label, "PASS", round(time.perf_counter() - start, 2), flush=True)
     context.close()
+
+
+def evidence(browser, url, folder):
+    """Visit real public pages, including their links under a non-root base."""
+    for width in (1120, 390):
+        p = browser.new_page(viewport={"width": width, "height": 850})
+        problems = []
+        p.on("pageerror", lambda exc: problems.append(str(exc)))
+        p.on(
+            "requestfailed",
+            lambda req: problems.append(req.url + ": " + str(req.failure)),
+        )
+        p.on("response", lambda r: problems.append(r.url) if r.status >= 400 else None)
+        p.on(
+            "request",
+            lambda r: (
+                None
+                if r.url.startswith((url, "data:", "blob:"))
+                else problems.append(r.url)
+            ),
+        )
+        p.goto(url + "coverage.html")
+        p.locator("#details h2").wait_for()
+        assert "банк" in p.locator("#details h2").inner_text().lower()
+        assert "151" in p.locator("#summary").inner_text()
+        assert p.locator("#list button").count() == 158
+        assert p.evaluate("document.body.scrollWidth <= innerWidth")
+        p.screenshot(path=folder / f"survey-{width}.jpg", quality=90)
+        p.select_option("#filter", "gaps")
+        assert p.locator("#list button").count() == 4
+        p.select_option("#filter", "removed")
+        assert p.locator("#list button").count() == 1
+        assert "30А" in p.locator("#details h2").inner_text()
+        p.select_option("#filter", "")
+        p.select_option("#area", "all")
+        assert p.locator("#list button").count() == 1010
+        p.fill("#search", "w1212664645")
+        assert p.locator("#list button").count() == 1
+        p.goto(url + "compare.html")
+        assert p.locator("figure img").evaluate_all(
+            "imgs => imgs.map(i=>i.naturalWidth)"
+        ) == [960, 960]
+        assert p.evaluate("document.body.scrollWidth <= innerWidth")
+        p.screenshot(path=folder / f"comparison-{width}.jpg", quality=90)
+        p.locator("#mesh").click()
+        assert p.locator("#wipe").input_value() == "0"
+        p.locator("#photo").click()
+        assert p.locator("#wipe").input_value() == "100"
+        p.goto(url + "sources.html#photographic-coverage")
+        assert p.locator("section[id$=-capture]").count() == 9
+        assert p.locator("#photographic-coverage").count() == 1
+        assert p.evaluate("document.body.scrollWidth <= innerWidth")
+        assert p.locator('#square-capture a[href*="curid=137918378"]').count() >= 1
+        assert p.evaluate("Array.from(document.images).every(i=>i.naturalWidth>0)")
+        assert not p.evaluate(
+            """Array.from(document.links).filter(a=>a.getAttribute('href').startsWith('#')&&!document.getElementById(a.hash.slice(1))).map(a=>a.hash)"""
+        )
+        if width == 1120:
+            hrefs = p.evaluate(
+                "Array.from(new Set(Array.from(document.links,a=>a.href.split('#')[0]).filter(url=>url.startsWith(location.origin))))"
+            )
+            for link in hrefs:
+                r = p.request.get(link)
+                assert r.ok, (link, r.status)
+        assert not problems, problems
+        print("evidence", width, "PASS", flush=True)
+        p.close()
 
 
 if __name__ == "__main__":
@@ -186,10 +326,13 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp, serve() as url, sync_playwright() as pw:
         out = args.out or Path(tmp)
         out.mkdir(parents=True, exist_ok=True)
-        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM") or None,
-                                     args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"])
+        browser = pw.chromium.launch(
+            executable_path=os.getenv("CHROMIUM") or None,
+            args=["--enable-unsafe-swiftshader", "--disable-dev-shm-usage"],
+        )
         try:
             if not args.mobile_only:
+                evidence(browser, url, out)
                 test(browser, url, False, out)
             test(browser, url, True, out)
         finally:

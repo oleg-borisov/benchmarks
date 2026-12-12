@@ -513,3 +513,15 @@ footer {
     top: 10px;
   }
 }
+
+#intro .evidence {
+  display: block;
+  margin-top: 5px;
+  pointer-events: auto;
+  color: #efd9b3;
+  font:
+    500 11px/1.35 system-ui,
+    sans-serif;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}

@@ -1,0 +1,146 @@
+{
+  "bc07": {
+    "url": "https://commons.wikimedia.org/wiki/File:Central_Administration_of_the_Central_Bank_of_Russia_for_Oryol_Oblast_03.jpg",
+    "author": "Катерина Рей",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "6e1cbe2180430729b9a9c0e13e9c895954de292c62a0e919093e9f761898c858",
+    "role": "geometry",
+    "dimensions": "960x460"
+  },
+  "bc10": {
+    "url": "https://commons.wikimedia.org/wiki/File:Oryol_Commercial_Bank_Building.jpg",
+    "author": "SEEcret-S at Russian Wikipedia",
+    "license": "Public domain",
+    "link": "https://commons.wikimedia.org/wiki/File:Oryol_Commercial_Bank_Building.jpg",
+    "sha256": "cdc784d952a10d406c3487132a92c432ba09b93059153c5c08b07847d2d13d44",
+    "role": "texture",
+    "dimensions": "757x423"
+  },
+  "bc11": {
+    "url": "https://commons.wikimedia.org/wiki/File:БАНК,_ул._Правый_берег_р._Орлика,_22—24.jpg",
+    "author": "Koroleva Ket",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "f743bef5ab957a409ed45078400f9ba8f1897ea807e96e02e4bbca84515c94b9",
+    "role": "texture",
+    "dimensions": "2259x3016"
+  },
+  "bc12": {
+    "url": "https://commons.wikimedia.org/wiki/File:Банковск.Город_Орёл.jpg",
+    "author": "София Доронина",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "2ae3d1c5216fe3133732c9bd791675aa31e32e24263e3e78581bd12ada03a29e",
+    "role": "validation",
+    "dimensions": "1280x1397"
+  },
+  "bc14": {
+    "url": "https://commons.wikimedia.org/wiki/File:ГУ_ЦБ_РФ_по_Орловской_обл.,_15.04.2012_-_panoramio.jpg",
+    "author": "Vadim Zhivotovsky",
+    "license": "CC BY 3.0",
+    "link": "https://creativecommons.org/licenses/by/3.0/",
+    "sha256": "95bd193c885fa4c6500ba0605e32f2738146bad01d2b7383dc1627ec63595654",
+    "role": "texture",
+    "dimensions": "1200x800"
+  },
+  "bc19": {
+    "url": "https://commons.wikimedia.org/wiki/File:Здание_банка_13.jpg",
+    "author": "Krasov vadim",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "f659f1b02df178176c046e9c11944fad6ea5d831635127196ce05bd4617e73a3",
+    "role": "texture",
+    "dimensions": "3456x3456"
+  },
+  "bc20": {
+    "url": "https://commons.wikimedia.org/wiki/File:Здание_банка_14.jpg",
+    "author": "Krasov vadim",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "865ec49057ae20d15a661dda3e9a9434be02710486c6d4f8b36039f55568cf08",
+    "role": "texture",
+    "dimensions": "3456x3456"
+  },
+  "bc21": {
+    "url": "https://commons.wikimedia.org/wiki/File:Здание_банка_России.JPG",
+    "author": "А.Кудрявцева",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "60877054bc216769e24fca2f26e4d027e40be43c5728c3531a9d9624a3418f06",
+    "role": "texture",
+    "dimensions": "2048x1536"
+  },
+  "bc22": {
+    "url": "https://commons.wikimedia.org/wiki/File:Здание_Банка.jpg",
+    "author": "Ольга Сидорова",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "3217fca6f08635ebf496993ef81f1753cc9038cadddef9e0ad74ec4d6559a913",
+    "role": "geometry",
+    "dimensions": "500x343"
+  },
+  "bc23": {
+    "url": "https://commons.wikimedia.org/wiki/File:Здание_банка.JPG",
+    "author": "А.Кудрявцева",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "7653338e9d9e594380348bab3ff30e703dcea8c66e133ed7b2c770c6646003aa",
+    "role": "geometry",
+    "dimensions": "2048x1536"
+  },
+  "bc26": {
+    "url": "https://commons.wikimedia.org/wiki/File:Здание_центрального_банка.jpg",
+    "author": "Evgesha777",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "7ad0bf07f9de6c3a5170d5f110115dc6ecdcdd8da726b4dc1d016ba691d43056",
+    "role": "validation",
+    "dimensions": "1920x1439"
+  },
+  "bc30": {
+    "url": "https://commons.wikimedia.org/wiki/File:Орловский_коммерческий_банк.jpg",
+    "author": "Aleksandra057",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "440c362fbb64b6d774bb85f7b77d7dd7729c25a31bf8daae826fcae39cb626f3",
+    "role": "validation",
+    "dimensions": "1920x1260"
+  },
+  "bc31": {
+    "url": "https://commons.wikimedia.org/wiki/File:Отделение_Центрального_банка_Российской_Федерации.jpg",
+    "author": "Александр Гуркин",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "2932ee9029014c3adbce61e75e6a7ae0f1c7cfe0103c12a601c1b493e650dd29",
+    "role": "validation",
+    "dimensions": "960x540"
+  },
+  "guest": {
+    "url": "https://commons.wikimedia.org/wiki/File:Oryol,_Gagarin_street,_2.jpg",
+    "author": "Soul Train",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "4aae43a413eff30ad8d38b8dfba020cda6044a6a9823cb43ceb654c60999110d",
+    "role": "texture",
+    "dimensions": "1920x1079"
+  },
+  "rr-bank": {
+    "url": "https://commons.wikimedia.org/wiki/File:Oryol-Bank.jpg",
+    "author": "Makakaaaa",
+    "license": "CC BY-SA 3.0",
+    "link": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sha256": "dc581daa998aea67aeb184b5281905827ac2737e6d6b969462a3272d3e867d19",
+    "role": "geometry",
+    "dimensions": "1280x768"
+  },
+  "rr-look": {
+    "url": "https://commons.wikimedia.org/wiki/File:The_Orlik_river_from_the_Aleksandrosvky_bridge.jpg",
+    "author": "Skelanard",
+    "license": "CC BY-SA 4.0",
+    "link": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sha256": "688da220541a67278d2ad98d6581ba1a1c92b054f36b93b5f208a1bb6e46d79c",
+    "role": "texture",
+    "dimensions": "4823x2764"
+  }
+}

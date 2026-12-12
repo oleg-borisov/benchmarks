@@ -1,3 +1,4 @@
+import { fromRiver, toRiver, roadEdge } from './riverFrame.js'
 import * as T from 'three'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js'
@@ -102,7 +103,16 @@ export function buildLife(scene, map, land, solids, tex, view) {
       wires.push(...a, ...b)
     }
   }
+  const trail = itinerary(map, land)
   const tree = (x, z, h, kind) => {
+    if (land.captured && !kind) {
+      const [u, v] = fromRiver(x, z)
+      // No random 18 m grove between the photographed bank and the Orlik.
+      if ((u > -68 && u < 69 && v > -1 && v < 28) || nearEdge(x, z, trail, 1.3, false)) {
+        rand()
+        return
+      }
+    }
     const y = land.ground(x, z) + (kind ? 0.124 : -0.065)
     trees.push([x, y, z, h, Math.floor(rand() * 1e8), kind])
     solids.circle(x, z, h * 0.0193)
@@ -343,7 +353,6 @@ export function buildLife(scene, map, land, solids, tex, view) {
   // The old waterfront photographs show compact dark lamp standards at the
   // edge of the upper path. Sample thinned rows from mapped path w640329157.
   const path = map.ways.find((o) => o.id === 'w640329157')?.p
-  const trail = itinerary(map, land)
   if (path)
     for (let j = 1; j < path.length - 1; j++) {
       const section = span(path[j - 1], path[j])
@@ -370,6 +379,30 @@ export function buildLife(scene, map, land, solids, tex, view) {
         solids.circle(x, z, 0.18)
       }
     }
+  if (land.captured) {
+    // Approximate crown stations read from bc21 and the independent oblique
+    // river photograph; species, pruning and individual crowns are estimates.
+    for (const [u, h] of [
+      [-45, 5.7],
+      [-34, 5.4],
+      [-23, 4.8],
+      [-14, 6.1],
+      [4.5, 4.9],
+      [19.9, 4.3],
+      [25, 3.8],
+      [36, 4.7],
+      [42, 5.4],
+      [49, 4.7],
+      [55.2, 5.2],
+      [62, 4.8],
+    ]) {
+      const [x, z] = toRiver(u, roadEdge(u) - 1.63)
+      const y = land.ground(x, z)
+      trees.push([x, y - 0.065, z, h, Math.floor(rand() * 1e8), null])
+      solids.circle(x, z, 0.13)
+      shade(x, z, 1.3, 0.09)
+    }
+  }
   // The headless route verifier needs the same deterministic placement and solids.
   if (!scene) return { treeCount: trees.length }
   const small = new T.Group()

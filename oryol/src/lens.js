@@ -78,7 +78,10 @@ function cameraPass(target) {
         if(edge>.01) {
           vec3 blur=texture2D(base,uv+vec2(texel.x,0)).rgb+texture2D(base,uv-vec2(texel.x,0)).rgb+
             texture2D(base,uv+vec2(0,texel.y)).rgb+texture2D(base,uv-vec2(0,texel.y)).rgb;
-          c+=clamp(c-blur*.25,vec3(-.052),vec3(.054))*edge;
+          // Do not amplify single-pixel metalwork against bright water.
+          vec3 high=c-blur*.25;
+          float silhouette=smoothstep(.12,.34,dot(abs(high),vec3(.25,.55,.20)));
+          c+=mix(clamp(high,vec3(-.052),vec3(.054))*edge,-.27*high,silhouette);
         }
         if(lens>.01 && !travel){
           vec2 offset=texel*p*min(r,1.)*lens*1.12;
@@ -231,7 +234,7 @@ export function cameraRig(canvas, scene, textures) {
     w = Math.max(1, Math.round(width * r * factor))
     h = Math.max(1, Math.round(height * r * factor))
     camera.aspect = width / height
-    camera.fov = camera.aspect < 0.82 ? 78 : 66
+    camera.fov = camera.aspect < 0.82 ? 78 : camera.userData.capture ? 56 : 66
     camera.updateProjectionMatrix()
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
     if (previous !== quality) {

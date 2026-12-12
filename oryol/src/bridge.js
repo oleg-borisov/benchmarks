@@ -2225,7 +2225,7 @@ function bench(p, x, z, rand) {
  * @param {(x:number,z:number)=>number} [groundY] optional local terrain elevation
  * @returns {THREE.Group} Coordinates in userData are local metres, inclusive of scaling.
  */
-export function buildBridge(length = 176.63, width = 16.4, textures = {}, groundY) {
+export function buildBridge(length = 176.63, width = 16.4, textures = {}, groundY, capturedRails = false) {
   const rand = generator(33918329)
   const group = new THREE.Group()
   group.name = 'Александровский мост · Орлик'
@@ -2335,11 +2335,11 @@ export function buildBridge(length = 176.63, width = 16.4, textures = {}, ground
       gaps.push([z - size, z + size])
       obstacles.push({ x, z, r: main ? 0.56 : 0.33 })
       const support = [x, main ? 6.454 : 5.2, z]
-      if (last) festoon(p, last, support)
+      if (last && !capturedRails) festoon(p, last, support)
       last = support
     }
     const panels = (from, to) => {
-      if (from >= to - 0.05) return
+      if (capturedRails || from >= to - 0.05) return
       if (from < end && to > end) {
         railing(p, at(from), at(end), side, rand, true)
         railing(p, at(end), at(to), side, rand, true)
@@ -2352,13 +2352,28 @@ export function buildBridge(length = 176.63, width = 16.4, textures = {}, ground
     }
     panels(from, farZ)
   }
-  for (let i = 0; i < 20; ++i) {
+  for (let i = 0; !capturedRails && i < 20; ++i) {
     const z = i * 10 - 79
     const x = Math.max(0, (z - 88.315) * 0.112)
     seats.push(new THREE.Matrix4().makeRotationY(rand() * TAU).setPosition(x, 0, z))
     obstacles.push({ x, z, r: 1.032 })
   }
-  const update = bridgeLevels(group, p, silhouette, smallLamps, bigLamps, seats, rand)
+  let update
+  if (capturedRails) {
+    // Stairs keep their physical treads, short guardrails and solid footprints.
+    // The survey module owns the deck rails, lanterns and their visible posts.
+    const posts = p.metal.posts
+    if (posts.length)
+      repeated(group, p, ['metal', 'speckle'], 'stair baluster', posts, (part) => railPost(part, [0, 0, 0]))
+    const fast = travelAsphalt(p.macadam.material)
+    for (const [key, batch] of Object.entries(p)) {
+      const mesh = batch.flush(group)
+      if (key === 'macadam' && mesh)
+        update = (_, quality, moving) => {
+          mesh.material = moving && quality === 'low' ? fast : p.macadam.material
+        }
+    }
+  } else update = bridgeLevels(group, p, silhouette, smallLamps, bigLamps, seats, rand)
   const lightPools = wash.flush(group)
   lightPools.visible = false
   const opal = p.opal.material

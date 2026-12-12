@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
     />
     <meta name="theme-color" content="#181714" />
-    <title>Орёл · Летняя прогулка</title>
+    <title>Орёл · Прогулка по центру</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d342c'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23fed399' stroke-width='2' fill='none'/%3E%3C/svg%3E"
@@ -26,7 +26,10 @@
       <div id="intro" hidden>
         <header>
           <h1>Орёл</h1>
-          <p>Летняя прогулка</p>
+          <p>Прогулка по центру</p>
+          <a class="evidence" target="_blank" rel="noopener" href="./coverage.html"
+            >Реконструкция разных лет ↗</a
+          >
         </header>
         <button id="enter" class="primary">
           <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg><span>Гулять</span>
@@ -98,6 +101,7 @@
           </select></label
         >
         <div class="capture">
+          <button class="small" id="bank-view">Банк с моста</button>
           <button id="still" class="small">
             <svg viewBox="0 0 24 24">
               <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
@@ -158,17 +162,27 @@
         </div>
         <h2>Как собран город</h2>
         <p>
-          Летняя реконструкция центра. Форма кварталов, мосты и русла рек взяты с карты. Высотная модель
-          сглажена, чтобы убрать из рельефа кроны и крыши.
+          <a href="./coverage.html" target="_blank" rel="noopener">На карте покрытия</a> показано, какие
+          стороны зданий восстановлены по фотографиям, а где остались только контуры.
         </p>
         <p>
-          Лицевые фасады улицы Ленина, Богоявленский собор и пешеходные мосты смоделированы вручную по снимкам
-          разных лет. Оттенки, детали и часть размеров оценены. Дальние стены, растительность и малые формы
-          обобщены.
+          Центр собран по съёмкам разных лет. Ограждение Александровского моста показано по весеннему снимку
+          2012 года без летних цветочных ящиков. Это не срез города на сегодняшнюю дату.
         </p>
         <p>
-          Это не съёмка города и не навигатор. Сцена не отражает текущие ремонты, вывески или доступность
-          проходов.
+          Снимки банка удалось частично совместить в 3D. Для многих других фасадов есть только один ракурс;
+          высоты и невидимые стены оценены. Уклон рассчитан по спутниковой модели поверхности с местными
+          поправками.
+        </p>
+        <p>
+          Проекции фотографий:
+          <a href="./sources.html#photographic-coverage" target="_blank" rel="noopener"
+            >авторы, лицензии и изменения</a
+          >
+          ·
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener"
+            >CC BY-SA 4.0</a
+          >. Не используйте прогулку как навигатор.
         </p>
         <p>
           <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"

@@ -1,0 +1,941 @@
+{
+ "atlas": {
+  "soviet": [
+   1920,
+   1472,
+   {
+    "f": [
+     "sov-7",
+     10,
+     10,
+     1800,
+     550,
+     70,
+     437,
+     1841,
+     448,
+     1845,
+     987,
+     60,
+     981
+    ],
+    "sw": [
+     "sov-6",
+     10,
+     580,
+     668,
+     340,
+     139,
+     692,
+     254,
+     525,
+     254,
+     1052,
+     141,
+     1055
+    ],
+    "ne": [
+     "sov-15",
+     696,
+     580,
+     712,
+     355,
+     1297,
+     160,
+     1698,
+     400,
+     1746,
+     814,
+     1334,
+     853
+    ],
+    "rot": [
+     "sov-17",
+     10,
+     953,
+     664,
+     500,
+     680,
+     200,
+     1228,
+     200,
+     1229,
+     903,
+     687,
+     903
+    ],
+    "left": [
+     "sov-12",
+     694,
+     953,
+     560,
+     395,
+     792,
+     323,
+     1046,
+     308,
+     1054,
+     565,
+     790,
+     565,
+     1.3333333333333333
+    ],
+    "right": [
+     "sov-16",
+     1272,
+     953,
+     560,
+     395,
+     345,
+     299,
+     618,
+     305,
+     617,
+     520,
+     345,
+     531,
+     1.3333333333333333
+    ],
+    "wing": [
+     "sov-16",
+     1428,
+     580,
+     222,
+     354,
+     987,
+     86,
+     1256,
+     39,
+     1290,
+     526,
+     1010,
+     535,
+     1.3333333333333333
+    ],
+    "arch": [
+     "sov-17",
+     1668,
+     580,
+     174,
+     320,
+     1655,
+     393,
+     1919,
+     388,
+     1919,
+     847,
+     1667,
+     847
+    ],
+    "block": [
+     "sov-17",
+     900,
+     1364,
+     342,
+     94,
+     280,
+     840,
+     276,
+     394,
+     449,
+     396,
+     444,
+     840
+    ],
+    "door": [
+     "sov-9",
+     720,
+     1370,
+     160,
+     85,
+     442,
+     353,
+     485,
+     353,
+     485,
+     400,
+     442,
+     400
+    ]
+   }
+  ],
+  "bank": [
+   1536,
+   1200,
+   {
+    "f": [
+     "39-5",
+     10,
+     10,
+     800,
+     974,
+     279,
+     192,
+     985,
+     201,
+     1014,
+     1090,
+     264,
+     1090
+    ],
+    "l": [
+     "39-4",
+     826,
+     10,
+     552,
+     552,
+     711,
+     469,
+     1206,
+     423,
+     1206,
+     930,
+     712,
+     914
+    ],
+    "r": [
+     "39-1",
+     826,
+     580,
+     360,
+     596,
+     371,
+     322,
+     678,
+     343,
+     667,
+     865,
+     377,
+     878,
+     1.3333333333333333
+    ],
+    "side": [
+     "39-1",
+     1202,
+     580,
+     258,
+     480,
+     669,
+     420,
+     871,
+     427,
+     875,
+     858,
+     669,
+     866,
+     1.3333333333333333
+    ],
+    "roof": [
+     "39-5",
+     10,
+     1002,
+     115,
+     130,
+     518,
+     239,
+     546,
+     238,
+     478,
+     286,
+     461,
+     284
+    ],
+    "roof2": [
+     "39-1",
+     148,
+     1002,
+     160,
+     116,
+     456,
+     204,
+     482,
+     204,
+     528,
+     249,
+     444,
+     249,
+     1.3333333333333333
+    ]
+   }
+  ],
+  "post": [
+   1780,
+   1260,
+   {
+    "main": [
+     "43-8",
+     10,
+     10,
+     764,
+     466,
+     114,
+     114,
+     804,
+     119,
+     855,
+     578,
+     63,
+     580
+    ],
+    "east": [
+     "43-5",
+     790,
+     10,
+     920,
+     650,
+     218,
+     347,
+     1115,
+     608,
+     1170,
+     1125,
+     167,
+     1230
+    ],
+    "long": [
+     "43-2",
+     10,
+     496,
+     222,
+     340,
+     268,
+     450,
+     416,
+     423,
+     423,
+     727,
+     268,
+     727
+    ],
+    "end": [
+     "43-6",
+     10,
+     859,
+     350,
+     380,
+     199,
+     177,
+     635,
+     308,
+     637,
+     753,
+     180,
+     787,
+     1.3333333333333333
+    ],
+    "short": [
+     "43-2",
+     388,
+     700,
+     592,
+     388,
+     1300,
+     419,
+     1611,
+     460,
+     1623,
+     742,
+     1300,
+     752
+    ],
+    "last": [
+     "43-2",
+     1000,
+     700,
+     226,
+     388,
+     1688,
+     469,
+     1807,
+     475,
+     1823,
+     739,
+     1692,
+     744
+    ],
+    "top": [
+     "43-2",
+     1244,
+     700,
+     480,
+     145,
+     563,
+     277,
+     856,
+     210,
+     855,
+     301,
+     563,
+     351
+    ],
+    "lintel": [
+     "43-2",
+     1244,
+     863,
+     475,
+     150,
+     897,
+     209,
+     1174,
+     276,
+     1174,
+     349,
+     890,
+     300
+    ],
+    "bay": [
+     "43-7",
+     250,
+     495,
+     124,
+     340,
+     600,
+     253,
+     676,
+     276,
+     682,
+     712,
+     605,
+     706,
+     1.3333333333333333
+    ],
+    "entry": [
+     "43-2",
+     1244,
+     1032,
+     220,
+     204,
+     553,
+     634,
+     676,
+     628,
+     680,
+     769,
+     553,
+     766
+    ]
+   }
+  ],
+  "theatre": [
+   2464,
+   1192,
+   {
+    "f": [
+     "theatre-0",
+     10,
+     10,
+     2420,
+     628,
+     162,
+     356,
+     1304,
+     321,
+     1310,
+     634,
+     158,
+     634,
+     3.8
+    ],
+    "r": [
+     "theatre-7",
+     10,
+     656,
+     1260,
+     228,
+     822,
+     351,
+     1776,
+     440,
+     1781,
+     644,
+     823,
+     608
+    ],
+    "l": [
+     "theatre-10",
+     10,
+     910,
+     940,
+     208,
+     149,
+     572,
+     374,
+     300,
+     353,
+     751,
+     139,
+     754
+    ],
+    "tower": [
+     "theatre-7",
+     1288,
+     656,
+     500,
+     345,
+     1007,
+     246,
+     1271,
+     198,
+     1275,
+     379,
+     1009,
+     362
+    ],
+    "sign": [
+     "theatre-0",
+     966,
+     1019,
+     1150,
+     115,
+     508,
+     506,
+     935,
+     503,
+     935,
+     538,
+     508,
+     539,
+     3.8
+    ],
+    "door": [
+     "theatre-0",
+     1806,
+     656,
+     612,
+     159,
+     571,
+     564,
+     885,
+     562,
+     886,
+     634,
+     569,
+     634,
+     3.8
+    ],
+    "stone": [
+     "theatre-7",
+     1806,
+     836,
+     300,
+     154,
+     837,
+     369,
+     1064,
+     385,
+     1067,
+     563,
+     840,
+     563
+    ],
+    "stair": [
+     "theatre-0",
+     1806,
+     1146,
+     495,
+     32,
+     325,
+     639,
+     610,
+     639,
+     610,
+     673,
+     325,
+     673,
+     3.8
+    ]
+   }
+  ],
+  "salut": [
+   1100,
+   680,
+   {
+    "f": [
+     "36-0",
+     10,
+     10,
+     720,
+     380,
+     60,
+     99,
+     728,
+     109,
+     739,
+     465,
+     41,
+     474
+    ],
+    "side": [
+     "36-0",
+     10,
+     408,
+     700,
+     210,
+     772,
+     190,
+     907,
+     248,
+     912,
+     319,
+     771,
+     252
+    ],
+    "band": [
+     "36-1",
+     756,
+     377,
+     315,
+     98,
+     692,
+     127,
+     831,
+     176,
+     830,
+     210,
+     692,
+     163
+    ],
+    "lobby": [
+     "36-0",
+     756,
+     494,
+     300,
+     146,
+     397,
+     426,
+     499,
+     426,
+     498,
+     465,
+     397,
+     465
+    ],
+    "b": [
+     "36-1",
+     752,
+     10,
+     326,
+     350,
+     325,
+     66,
+     633,
+     56,
+     655,
+     390,
+     309,
+     400
+    ]
+   }
+  ]
+ },
+ "record": {
+  "sov-7": {
+   "url": "https://commons.wikimedia.org/wiki/File:The_building_of_the_House_of_Soviets_IMG_2608.jpg",
+   "author": "AlixSaz",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1280
+   ],
+   "date": "11 May 2023, 17:01:09",
+   "sha256": "a666d51102cb5ae3f6b14ca83c4f77ac6c3564a693cb0ae14d552dc3b6d67ea8"
+  },
+  "sov-6": {
+   "url": "https://commons.wikimedia.org/wiki/File:The_building_of_the_House_of_Soviets_IMG_2586.jpg",
+   "author": "AlixSaz",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1217
+   ],
+   "date": "11 May 2023, 16:55:21",
+   "sha256": "17f385289b9e5df666487b4a444b9412c3ca36acbb2ae6c028f06c719b2aa828"
+  },
+  "sov-15": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(6).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1188
+   ],
+   "date": "12 July 2023, 06:18:47",
+   "sha256": "fcd2d07e5d2f23c4527cc2e65cfa7d156181cf91b5b5f810b84e13b297a64d1a"
+  },
+  "sov-17": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(9).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1114
+   ],
+   "date": "4 September 2023, 16:15:13",
+   "sha256": "fddd7180c4c889dfdd8e907b160dc7ca55d846f2f1ce499e1f065c00c5770796"
+  },
+  "sov-12": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(10).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1104
+   ],
+   "date": "4 September 2023, 16:16:39",
+   "sha256": "c6f7e9f1a4506c44c53fbeed5a26c7a60a138b1e96479644fd8188f601045f88"
+  },
+  "sov-16": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(8).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    941
+   ],
+   "date": "4 September 2023, 16:12:47",
+   "sha256": "4810a597047e73ead8a56733840cdecd1f7e900f4f86597cde830a8cde895da5"
+  },
+  "sov-9": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%BD%D0%B0%D1%8F_%D0%B0%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F_%D0%9E%D1%80%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8,_17.04.2012_-_panoramio.jpg",
+   "author": "Vadim Zhivotovsky",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    640
+   ],
+   "date": "Taken on 17 April 2012",
+   "sha256": "d23812b83f5dfb33bdecd952c73d08d9cfc1abf93a829e79dea1fc38b51b99b8"
+  },
+  "39-5": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_39_(2).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1280,
+    1280
+   ],
+   "date": "12 July 2023, 06:10:35",
+   "sha256": "d4ebceb6aede70ab09358ddcdcb6f51e0b358a6606298edb155b47e6fdfcec97"
+  },
+  "39-4": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_39_(1).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1060
+   ],
+   "date": "12 July 2023, 06:09:01",
+   "sha256": "6ae9a5bb6898312efbf445ce787b79f1dcc4f7f6122df8995f56ab5e543e87f5"
+  },
+  "39-1": {
+   "url": "https://commons.wikimedia.org/wiki/File:Oryol-building.JPG",
+   "author": "Kefi",
+   "license": "CC0",
+   "size": [
+    1920,
+    1440
+   ],
+   "date": "2008",
+   "sha256": "146f622a025deab90bdd013f699de4129c439c39cb7b10638b471ad25d311c75"
+  },
+  "43-8": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BA%D1%83%D0%BB%D1%8C%D0%BF%D1%82%D1%83%D1%80%D0%BD%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D1%8F_%D0%BD%D0%B0_%D0%BA%D1%80%D1%8B%D1%88%D0%B5,_17.04.2012_-_panoramio.jpg",
+   "author": "Vadim Zhivotovsky",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    640
+   ],
+   "date": "Taken on 17 April 2012",
+   "sha256": "be8b04dd2f28e4687ce78e6b3f2bb32daf8bf880b1659e02c2ea9fb3ff642e0f"
+  },
+  "43-5": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(4).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1440
+   ],
+   "date": "12 July 2023, 06:12:48",
+   "sha256": "a56ff8f2619ab367a9a8f08b7748b471f84fcc15bacc2c10847a768069de7768"
+  },
+  "43-2": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(1).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    956
+   ],
+   "date": "12 July 2023, 06:09:37",
+   "sha256": "bb9e494016eb62d6ab389d8d0db8ed0b9d0146e919e853abe23fb42509b4490d"
+  },
+  "43-6": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(5).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1252
+   ],
+   "date": "30 July 2023, 08:00:02",
+   "sha256": "921926c2bee8fc3af20de0202c553dd05ea4b3d9ee4a9196b8449462729d79e2"
+  },
+  "43-7": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(6).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1246
+   ],
+   "date": "30 July 2023, 08:00:52",
+   "sha256": "bc69b624b40825a8632645905614a12b76c151e416c5827d04e7cd1be67f0fad"
+  },
+  "theatre-0": {
+   "url": "https://commons.wikimedia.org/wiki/File:I.S._Turgenev_Theater_IMG_2594.jpg",
+   "author": "AlixSaz",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    5472,
+    3648
+   ],
+   "date": "11 May 2023, 16:57:40",
+   "sha256": "21f99ae288dd20e4e352c28ed5ccd0530f02fcfd02e433f3926bbf5328ddb953"
+  },
+  "theatre-7": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(1).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    885
+   ],
+   "date": "4 September 2023, 16:20:25",
+   "sha256": "03a072e87043f7d7a2734cbaa99fc252271bbee776cecc85ac43db16547a02ea"
+  },
+  "theatre-10": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(4).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1029
+   ],
+   "date": "4 September 2023, 16:24:55",
+   "sha256": "2dbd6369886dfa9f4f90694808f43d276412d2b26c4884867481e7b3a6383012"
+  },
+  "36-0": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BD%D0%B8%D1%86%D0%B0_%D0%A1%D0%B0%D0%BB%D1%8E%D1%82,_16.04.2012_-_panoramio_(1).jpg",
+   "author": "Vadim Zhivotovsky",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    640
+   ],
+   "date": "16 April 2012",
+   "sha256": "8ab04d54ba6684e26e9b421fe1d8b0510c6ee1edf2e8929b87bdebf2eb1dd06a"
+  },
+  "36-1": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BD%D0%B8%D1%86%D0%B0_%D0%A1%D0%B0%D0%BB%D1%8E%D1%82,_16.04.2012_-_panoramio.jpg",
+   "author": "Vadim Zhivotovsky",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    568
+   ],
+   "date": "Taken on 16 April 2012",
+   "sha256": "534bbebadf0a06b99867939cd52e4bae9c2ac517bf0a8f1ccb18bf3c646c986c"
+  },
+  "sov-11": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(1).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    971
+   ],
+   "date": "12 July 2023, 06:07:55",
+   "sha256": "2593ec3a8a139326b287042cca8f8e6e8d6d45e1a19dd17883b1489e4fed961a"
+  },
+  "sov-14": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(3).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1440
+   ],
+   "date": "12 July 2023, 06:14:43",
+   "sha256": "e9872272e29db1c481db45ec21f275e97069dabcf07e6160049a87b998ef98d3"
+  },
+  "39-3": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_%D1%81%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B0%D0%BD%D0%BA%D0%B0.jpg",
+   "author": "Krasov vadim",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1280,
+    1280
+   ],
+   "date": "27 September 2018, 13:49:07",
+   "sha256": "faed677baf211dd07c9a1b06f87efbd6f5c49c5c99788e6fc015d378553625be"
+  },
+  "39-6": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%A3%D0%BB.%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_17.04.2012_-_panoramio.jpg",
+   "author": "Vadim Zhivotovsky",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    640
+   ],
+   "date": "Taken on 17 April 2012",
+   "sha256": "22e9b7f2aed1b9d03bf030c911c3204b92ecb82be7ae9bef97279b806c1f7d54"
+  },
+  "43-1": {
+   "url": "https://commons.wikimedia.org/wiki/File:Oryol,_Lenin_street,_43.jpg",
+   "author": "Michael E",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    640
+   ],
+   "date": "29 June 2008",
+   "sha256": "bec3adfa8d55733d8d8833200acd4413bbf2d8aabdf62d2efc79225d29f03024"
+  },
+  "43-9": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%A3%D0%BB.%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,43,_17.04.2012_-_panoramio.jpg",
+   "author": "Vadim Zhivotovsky",
+   "license": "CC BY 3.0",
+   "size": [
+    960,
+    640
+   ],
+   "date": "Taken on 17 April 2012",
+   "sha256": "947f8470010066473827e078172b79533e55695224031ae1ffeff62dd406fd60"
+  },
+  "theatre-8": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(2).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    900
+   ],
+   "date": "4 September 2023, 16:21:42",
+   "sha256": "5bfb1713ba5ac5ba625406b5b757b6373f10844e7481257d32d001a7cf5ac4f6"
+  },
+  "theatre-9": {
+   "url": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(3).jpg",
+   "author": "Sviraman",
+   "license": "CC BY-SA 4.0",
+   "size": [
+    1920,
+    1188
+   ],
+   "date": "4 September 2023, 16:23:21",
+   "sha256": "dfef13a8ba2cfeae62c1a5ac2cb673955300fa6caa75a5c175800ba6cb0ebaed"
+  }
+ }
+}

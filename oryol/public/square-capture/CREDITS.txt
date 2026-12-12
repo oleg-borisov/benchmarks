@@ -1,0 +1,77 @@
+ОРЁЛ · Площадь Ленина / Oryol · Lenin Square
+Source register for square.js and its five photo-derived texture atlases.
+OSM geometry: © OpenStreetMap contributors (ODbL 1.0) https://www.openstreetmap.org/copyright
+Photos: Wikimedia Commons. Each original is linked below.
+Changes: measured planar crop, perspective rectification, texture packing, WebP conversion, UV placement and repetition of unobstructed sections on 3D geometry. No endorsement implied.
+soviet, bank, post and theatre texture atlases adapted under CC BY-SA 4.0; salut under CC BY 3.0.
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+[soviet.webp] Дом Советов
+Texture · sov-7 · The building of the House of Soviets IMG 2608.jpg · AlixSaz · CC BY-SA 4.0 · 11 May 2023, 17:01:09
+https://commons.wikimedia.org/wiki/File:The_building_of_the_House_of_Soviets_IMG_2608.jpg
+Texture · sov-6 · The building of the House of Soviets IMG 2586.jpg · AlixSaz · CC BY-SA 4.0 · 11 May 2023, 16:55:21
+https://commons.wikimedia.org/wiki/File:The_building_of_the_House_of_Soviets_IMG_2586.jpg
+Texture · sov-15 · Орёл, площадь Ленина, 1 (6).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:18:47
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(6).jpg
+Texture · sov-17 · Орёл, площадь Ленина, 1 (9).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:15:13
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(9).jpg
+Texture · sov-12 · Орёл, площадь Ленина, 1 (10).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:16:39
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(10).jpg
+Texture · sov-16 · Орёл, площадь Ленина, 1 (8).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:12:47
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(8).jpg
+Texture · sov-9 · Областная администрация Орловской области, 17.04.2012 - panoramio.jpg · Vadim Zhivotovsky · CC BY 3.0 · Taken on 17 April 2012
+https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%BD%D0%B0%D1%8F_%D0%B0%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%86%D0%B8%D1%8F_%D0%9E%D1%80%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D0%B8,_17.04.2012_-_panoramio.jpg
+Validation only · sov-11 · Орёл, площадь Ленина, 1 (1).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:07:55
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(1).jpg
+Validation only · sov-14 · Орёл, площадь Ленина, 1 (3).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:14:43
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_1_(3).jpg
+
+[bank.webp] Ленина, 39
+Texture · 39-5 · Орёл, Ленина, 39 (2).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:10:35
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_39_(2).jpg
+Texture · 39-4 · Орёл, Ленина, 39 (1).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:09:01
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_39_(1).jpg
+Texture · 39-1 · Oryol-building.JPG · Kefi · CC0 · 2008
+https://commons.wikimedia.org/wiki/File:Oryol-building.JPG
+Validation only · 39-3 · Здание северного банка.jpg · Krasov vadim · CC BY-SA 4.0 · 27 September 2018, 13:49:07
+https://commons.wikimedia.org/wiki/File:%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_%D1%81%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B1%D0%B0%D0%BD%D0%BA%D0%B0.jpg
+Validation only · 39-6 · Ул.Ленина, 17.04.2012 - panoramio.jpg · Vadim Zhivotovsky · CC BY 3.0 · Taken on 17 April 2012
+https://commons.wikimedia.org/wiki/File:%D0%A3%D0%BB.%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_17.04.2012_-_panoramio.jpg
+
+[post.webp] Главпочтамт
+Texture · 43-8 · Скульптурная композиция на крыше, 17.04.2012 - panoramio.jpg · Vadim Zhivotovsky · CC BY 3.0 · Taken on 17 April 2012
+https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BA%D1%83%D0%BB%D1%8C%D0%BF%D1%82%D1%83%D1%80%D0%BD%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BC%D0%BF%D0%BE%D0%B7%D0%B8%D1%86%D0%B8%D1%8F_%D0%BD%D0%B0_%D0%BA%D1%80%D1%8B%D1%88%D0%B5,_17.04.2012_-_panoramio.jpg
+Texture · 43-5 · Орёл, Ленина, 43 (4).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:12:48
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(4).jpg
+Texture · 43-2 · Орёл, Ленина, 43 (1).jpg · Sviraman · CC BY-SA 4.0 · 12 July 2023, 06:09:37
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(1).jpg
+Texture · 43-6 · Орёл, Ленина, 43 (5).jpg · Sviraman · CC BY-SA 4.0 · 30 July 2023, 08:00:02
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(5).jpg
+Texture · 43-7 · Орёл, Ленина, 43 (6).jpg · Sviraman · CC BY-SA 4.0 · 30 July 2023, 08:00:52
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_43_(6).jpg
+Validation only · 43-1 · Oryol, Lenin street, 43.jpg · Michael E · CC BY 3.0 · 29 June 2008
+https://commons.wikimedia.org/wiki/File:Oryol,_Lenin_street,_43.jpg
+Validation only · 43-9 · Ул.Ленина,43, 17.04.2012 - panoramio.jpg · Vadim Zhivotovsky · CC BY 3.0 · Taken on 17 April 2012
+https://commons.wikimedia.org/wiki/File:%D0%A3%D0%BB.%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,43,_17.04.2012_-_panoramio.jpg
+
+[theatre.webp] Театр Тургенева
+Texture · theatre-0 · I.S. Turgenev Theater IMG 2594.jpg · AlixSaz · CC BY-SA 4.0 · 11 May 2023, 16:57:40
+https://commons.wikimedia.org/wiki/File:I.S._Turgenev_Theater_IMG_2594.jpg
+Texture · theatre-7 · Орёл, площадь Ленина, 2 (1).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:20:25
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(1).jpg
+Texture · theatre-10 · Орёл, площадь Ленина, 2 (4).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:24:55
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(4).jpg
+Validation only · theatre-8 · Орёл, площадь Ленина, 2 (2).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:21:42
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(2).jpg
+Validation only · theatre-9 · Орёл, площадь Ленина, 2 (3).jpg · Sviraman · CC BY-SA 4.0 · 4 September 2023, 16:23:21
+https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D1%91%D0%BB,_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%9B%D0%B5%D0%BD%D0%B8%D0%BD%D0%B0,_2_(3).jpg
+
+[salut.webp] Гостиница «Салют»
+Texture · 36-0 · Гостиница Салют, 16.04.2012 - panoramio (1).jpg · Vadim Zhivotovsky · CC BY 3.0 · 16 April 2012
+https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BD%D0%B8%D1%86%D0%B0_%D0%A1%D0%B0%D0%BB%D1%8E%D1%82,_16.04.2012_-_panoramio_(1).jpg
+Texture · 36-1 · Гостиница Салют, 16.04.2012 - panoramio.jpg · Vadim Zhivotovsky · CC BY 3.0 · Taken on 16 April 2012
+https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BD%D0%B8%D1%86%D0%B0_%D0%A1%D0%B0%D0%BB%D1%8E%D1%82,_16.04.2012_-_panoramio.jpg
+
+Independent reference only, not packaged: Sviraman, sov-11, 12 July 2023, https://commons.wikimedia.org/?curid=137918378 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/

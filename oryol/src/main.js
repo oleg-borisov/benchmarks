@@ -1,7 +1,7 @@
 import { governor } from './adaptive.js'
 import { makeWorld } from './world.js'
 import { stops } from './walk.js'
-import { clamp } from './land.js'
+import { ALEX, clamp } from './land.js'
 import { atlas } from './atlas.js'
 import { makeSound } from './audio.js'
 
@@ -27,10 +27,14 @@ function toast(text, ms = 2000) {
 }
 
 async function start() {
-  const world = await makeWorld(canvas, (msg, n) => {
-    $('#phase').textContent = msg
-    $('#done').value = n
-  })
+  const world = await makeWorld(
+    canvas,
+    (msg, n) => {
+      $('#phase').textContent = msg
+      $('#done').value = n
+    },
+    query.get('classic') !== '1',
+  )
   const { rig, route, render, map, land, dem } = world
   const { camera, renderer } = rig
   const controller = governor(rig.software, coarse)
@@ -41,7 +45,16 @@ async function start() {
   const sound = makeSound(),
     keys = new Set()
   const pick = query.get('place')
-  const first = stops.find((s) => s.id === pick) || stops[3]
+  const bankStop = {
+    id: 'bank',
+    title: 'Банк с моста',
+    at: ALEX.from(5.43, -4.76),
+    aim: [-317.65, 265.96],
+    tilt: -0.078,
+  }
+  const first = stops.find((s) => s.id === pick) || (world.info.packs.includes('bank') ? bankStop : stops[3])
+  $('#bank-view').onclick = () => visit(bankStop)
+  camera.userData.capture = world.info.packs.length > 0
   let player = route.start(first),
     mode = 'intro',
     visited = false

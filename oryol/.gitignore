@@ -4,3 +4,5 @@ tools/map/cache/
 .cache/
 .DS_Store
 *.log
+__pycache__/
+.ruff_cache/

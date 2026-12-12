@@ -6,6 +6,16 @@ import { marked } from 'marked'
 // Publish the source database intact alongside the derived 3D rendering.
 const sourceTree = 'https://github.com/oleg-borisov/benchmarks/blob/feat/oryol-walkable-center/oryol/'
 const slugs = [
+  'photographic-coverage',
+  'bank-capture',
+  'rail-capture',
+  'lenina-capture',
+  'square-capture',
+  'cathedral-capture',
+  'yubileyny-capture',
+  'gostinaya-capture',
+  'garden-capture',
+  'quarter-capture',
   'map',
   'heritage',
   'manor',
@@ -30,6 +40,10 @@ function sourcePage() {
         .parse(md)
         .replace(/href="(?:\.\/)?([\w-]+)\.md"/g, 'href="#$1"')
         .replaceAll('href="../data/', 'href="./data/')
+        .replace(
+          /href="\.\.\/public\/([\w-]+-capture)"/g,
+          'href="' + sourceTree.replace('/blob/', '/tree/') + 'public/$1"',
+        )
         .replaceAll('href="../public/', 'href="./')
         .replaceAll('src="../public/', 'src="./')
         .replaceAll('href="../', 'href="' + sourceTree)
@@ -50,7 +64,7 @@ th,td{font-size:90%;min-width:8rem;border-bottom:1px solid #56564b;text-align:le
 img{width:100%;height:auto;border-radius:.5rem}blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid #ac9256}
 </style></head>
 <body><a id="top" href="./">← К прогулке</a><h1>Орёл · Как собран город</h1>
-<nav>${sections.map((s) => '<a href="#' + s.key + '">' + s.name + '</a>').join('')}</nav>
+<p><a href="./coverage.html">Карта покрытия</a> · <a href="./data/coverage.csv">Реестр CSV</a></p><nav>${sections.map((s) => '<a href="#' + s.key + '">' + s.name + '</a>').join('')}</nav>
 ${sections.map((s) => '<section id="' + s.key + '">' + s.body + '<a href="#top">К содержанию ↑</a></section>').join('')}
 </body></html>`
 }
@@ -68,7 +82,14 @@ export default defineConfig({
       },
       generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'sources.html', source: sourcePage() })
-        for (const fileName of ['data/map.json', 'data/dem.json'])
+        for (const fileName of [
+          'data/map.json',
+          'data/dem.json',
+          'data/coverage.json',
+          'data/coverage.csv',
+          'data/bank-check.json',
+          'data/capture-bench.json',
+        ])
           this.emitFile({ type: 'asset', fileName, source: readFileSync(fileName) })
       },
     },

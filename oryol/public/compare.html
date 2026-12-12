@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Орёл · Сравнение речного корпуса</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.53 system-ui,
+          sans-serif;
+        color: #f5efe5;
+        background: #171c1b;
+      }
+      body {
+        max-width: 960px;
+        margin: auto;
+        padding: 2rem clamp(1.1rem, 3vw, 3rem) 4rem;
+      }
+      a {
+        color: #ffcc82;
+        text-underline-offset: 0.2em;
+      }
+      h1 {
+        font:
+          400 clamp(2.2rem, 4vw, 3.8rem)/1.07 Georgia,
+          serif;
+        margin: 1.75rem 0 1rem;
+      }
+      nav,
+      .control {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem 1.25rem;
+        flex-wrap: wrap;
+      }
+      nav a:first-child {
+        margin-right: auto;
+      }
+      .description {
+        max-width: 52rem;
+        color: #c5cec8;
+      }
+      figure {
+        margin: 1rem 0;
+        aspect-ratio: 16/9;
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.9rem;
+        --split: 50%;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        position: absolute;
+        inset: 0;
+      }
+      #ref {
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      figure::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--split);
+        background: #fff;
+        box-shadow: 0 0 6px #000b;
+        width: 2px;
+        pointer-events: none;
+      }
+      button {
+        font: inherit;
+        background: #262f2c;
+        color: inherit;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid #58605c;
+        border-radius: 0.42rem;
+        cursor: pointer;
+      }
+      input {
+        flex: 1;
+        min-width: 2rem;
+        accent-color: #ffcc82;
+      }
+      small {
+        display: block;
+        color: #bdc4b8;
+        font-size: 0.86rem;
+      }
+      p {
+        margin: 1.2rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="./">← К прогулке</a><a href="./coverage.html#w1212664645">Покрытие банка</a
+      ><a href="./sources.html#square-capture">Сравнение Дома Советов</a>
+    </nav>
+    <h1>Банк с Александровского моста</h1>
+    <p class="description">
+      Слева независимый зимний снимок, справа отдельная 3D-модель без земли и деревьев. Они показаны с одной
+      точки. Сравните края шатров, окна, калитки и глубину двора.
+    </p>
+    <figure>
+      <img
+        src="./bank-capture/check-render.jpg"
+        alt="Модель: собранный речной корпус и соседи без ландшафта"
+      /><img
+        id="ref"
+        src="./bank-capture/check-reference.jpg"
+        alt="Фотография Александра Гуркина: реальный вид на речной корпус зимой"
+      />
+    </figure>
+    <div class="control">
+      <button id="photo">Всё фото</button
+      ><input
+        id="wipe"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value="50"
+        aria-label="Доля фотографии слева"
+      /><button id="mesh">Вся модель</button>
+    </div>
+    <p>
+      Зимнее фото не использовали как материал стены или для восстановления глубины. Его сопоставили с
+      рассчитанным по другим фотографиям облаком, чтобы найти положение камеры. Это проверка перспективы, а не
+      утверждение о точности модели.
+    </p>
+    <p>
+      У левого дома и флигеля справа видна разница в цвете. Части двора и торца были закрыты деревьями: на
+      модели они показаны без точной отделки. Фундамент уходит под уровень земли, как в самой прогулке.
+    </p>
+    <small
+      >Контрольный кадр:
+      <a href="https://commons.wikimedia.org/wiki/File:Отделение_Центрального_банка_Российской_Федерации.jpg"
+        >Александр Гуркин</a
+      >, Wikimedia Commons, без изменений,
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Рендер: WebGL по материалам
+      нескольких авторов, CC BY-SA 4.0.
+      <a href="./sources.html#bank-capture">Все авторы, изменения и численные результаты</a>.</small
+    >
+    <script src="./compare.js"></script>
+  </body>
+</html>

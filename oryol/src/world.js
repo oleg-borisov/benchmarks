@@ -2,6 +2,7 @@ import * as T from 'three'
 import { ALEX, JUBILEE, CATHEDRAL, createLand, span, clamp, mix } from './land.js'
 import { Faces, Parts, materials } from './batch.js'
 import { horizon } from './horizon.js'
+import { assemble } from './capture/index.js'
 import { buildBlocks } from './blocks.js'
 import { buildSurface } from './surface.js'
 import { buildPlaces } from './places.js'
@@ -79,7 +80,7 @@ function spans(scene, land, tex) {
   return links
 }
 
-export async function makeWorld(canvas, progress) {
+export async function makeWorld(canvas, progress, captured = true) {
   const scene = new T.Scene()
   const step = async (msg, n) => {
     progress(msg, n)
@@ -88,10 +89,16 @@ export async function makeWorld(canvas, progress) {
   const tex = await materials((t) => progress('Камень, штукатурка и листва', 0.03 + t * 0.32))
   const rig = cameraRig(canvas, scene, tex)
   const { camera } = rig
+  // Software rasterizers pay for every anisotropic tap. Retain trilinear
+  // filtering and every source pixel; no quality cap on hardware GPUs.
+  if (rig.software) {
+    tex.software = true
+    for (const t of Object.values(tex)) if (t?.isTexture) t.anisotropy = 1
+  }
   const view = visibility()
   const lighting = previewLighting(scene)
   await step('Рельеф и берега Орлика', 0.37)
-  const land = createLand(map, dem),
+  const land = createLand(map, dem, captured),
     solids = new Solids()
   const river = buildSurface(scene, map, land, tex, view)
   const otherBridges = new T.Group()
@@ -100,29 +107,50 @@ export async function makeWorld(canvas, progress) {
   const links = spans(otherBridges, land, tex)
   view.within(otherBridges, [145, 270, 440], 36)
   await step('Фасады улицы Ленина', 0.49)
-  const blocks = buildBlocks(scene, map, land, tex, view, manorIds)
-  manor(scene, map, land, tex, view)
+  const captures = await assemble(
+    scene,
+    { map, land, textures: tex, quality: rig.software ? 'low' : 'balanced' },
+    captured,
+  )
+  const { packs, replaced, records } = captures
+  if (!packs.bank) {
+    manor(scene, map, land, tex, view)
+    for (const id of manorIds) replaced.add(id)
+  }
+  const blocks = buildBlocks(scene, map, land, tex, view, replaced)
   await step('Собор и два пешеходных моста', 0.68)
-  const cathedral = buildCathedral(tex, land.ground)
-  cathedral.position.set(CATHEDRAL[0], 0.02, CATHEDRAL[1])
-  scene.add(cathedral)
+  const cathedral = packs.cathedral || buildCathedral(tex, land.ground)
+  if (!packs.cathedral) {
+    cathedral.position.set(CATHEDRAL[0], 0.02, CATHEDRAL[1])
+    scene.add(cathedral)
+  }
   const skyline = buildSkyline(land)
   const updateSkyline = horizon(scene)
   scene.add(skyline)
-  const bridge = buildBridge(ALEX.length, ALEX.width, tex, (u, v) => land.ground(...ALEX.from(u, v)))
+  const bridge = buildBridge(
+    ALEX.length,
+    ALEX.width,
+    tex,
+    (u, v) => land.ground(...ALEX.from(u, v)),
+    !!packs.rail,
+  )
   bridge.position.set(ALEX.x, ALEX.y, ALEX.z)
   bridge.rotation.y = ALEX.angle
   scene.add(bridge)
-  const suspension = buildSuspension(
-    JUBILEE.length,
-    JUBILEE.width,
-    tex,
-    (u, v) => land.ground(...JUBILEE.from(u, v)) - JUBILEE.y - 0.04,
-    rig.software ? 'low' : 'balanced',
-  )
-  suspension.position.set(JUBILEE.x, JUBILEE.y + 0.04, JUBILEE.z)
-  suspension.rotation.y = JUBILEE.angle
-  scene.add(suspension)
+  const suspension =
+    packs.yubileyny ||
+    buildSuspension(
+      JUBILEE.length,
+      JUBILEE.width,
+      tex,
+      (u, v) => land.ground(...JUBILEE.from(u, v)) - JUBILEE.y - 0.04,
+      rig.software ? 'low' : 'balanced',
+    )
+  if (!packs.yubileyny) {
+    suspension.position.set(JUBILEE.x, JUBILEE.y + 0.04, JUBILEE.z)
+    suspension.rotation.y = JUBILEE.angle
+    scene.add(suspension)
+  }
   await step('Липовые аллеи и фонари', 0.83)
   const places = buildPlaces(map, land.ground)
   scene.add(places)
@@ -131,10 +159,26 @@ export async function makeWorld(canvas, progress) {
   traffic(scene, land, solids, view)
   wear(scene, land, view)
   await Promise.all([life.grove.userData.ready, blocks.ready])
+  if (rig.software)
+    scene.traverse((o) => {
+      const t = o.material?.map
+      if (t && t.anisotropy > 1) t.anisotropy = 1
+    })
   await step('Свет и отражения', 0.94)
-  stoops(map, solids)
-  const route = nav(land, solids, bridge, cathedral, links)
-  const info = { count: blocks.count + manorIds.size, fronts: blocks.fronts, trees: life.treeCount }
+  stoops(map, solids, captured)
+  for (const poly of packs.bank?.userData.barriers || []) solids.poly(poly)
+  for (const pack of Object.values(packs))
+    for (const [x, z, r] of pack.userData.circles || []) solids.circle(x, z, r)
+  if (replaced.has('r1454632')) solids.circle(-232.64, 319.14, 9.85)
+  const route = nav(land, solids, bridge, cathedral, links, map)
+  const info = {
+    count:
+      1 + blocks.count + map.buildings.filter((b) => replaced.has(b.id) && b.id !== 'w1133013144').length,
+    fronts: blocks.fronts,
+    trees: life.treeCount,
+    capture: records.length,
+    packs: Object.keys(packs),
+  }
   function riverVisible() {
     const { x, y, z } = camera.position
     if (land.shore(x, z) >= 43) return false
@@ -162,18 +206,20 @@ export async function makeWorld(canvas, progress) {
     camera.updateMatrixWorld()
     view.update(camera, quality, moving, force)
     blocks.update(x, z, quality, moving)
-    river.update(camera, quality)
+    river.update(camera, quality, moving)
     life.grove.userData.update(camera.position, quality, moving, camera)
     places.userData.update(camera.position, time)
     bridge.userData.setDusk?.(opts.dusk)
-    suspension.userData.setDusk(opts.dusk)
+    suspension.userData.setDusk?.(opts.dusk)
+    captures.update(camera.position, quality, moving, opts.dusk, camera)
     bridge.visible = Math.hypot(x - ALEX.x, z - ALEX.z) < 350
-    suspension.visible = Math.hypot(x - JUBILEE.x, z - JUBILEE.z) < 270
+    if (!packs.yubileyny) suspension.visible = Math.hypot(x - JUBILEE.x, z - JUBILEE.z) < 270
     updateSkyline(camera)
     skyline.visible = Math.hypot(x + 507, z - 460) < 440
     cathedral.visible = Math.hypot(x - CATHEDRAL[0], z - CATHEDRAL[1]) < 418
     if (bridge.visible) bridge.userData.update?.(ALEX.to(x, z), quality, moving)
-    if (suspension.visible) suspension.userData.update?.(JUBILEE.to(x, z), quality, moving)
+    if (suspension.visible && !packs.yubileyny)
+      suspension.userData.update?.(JUBILEE.to(x, z), quality, moving)
     if (cathedral.visible)
       cathedral.userData.update?.([x - CATHEDRAL[0], z - CATHEDRAL[1]], quality, moving, opts.dusk)
     life.light.emissiveIntensity = opts.dusk ? 2.45 : 0.15
@@ -187,5 +233,5 @@ export async function makeWorld(canvas, progress) {
     )
     lighting(moving && quality === 'low', () => rig.draw(opts, time, force, moving))
   }
-  return { scene, rig, route, render, animated, info, land, map, dem }
+  return { scene, rig, route, render, animated, info, land, map, dem, records }
 }

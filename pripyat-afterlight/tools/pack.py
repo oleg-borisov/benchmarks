@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Bundle the locally linked HTML, CSS and classic scripts without a build chain."""
+import argparse
+from html import escape
+from pathlib import Path
+import re
+
+project = Path(__file__).resolve().parents[1]
+def bundle():
+    text = (project / 'index.html').read_text(encoding='utf-8')
+    css = (project / 'style.css').read_text(encoding='utf-8')
+    notice = (project / 'vendor' / 'three.LICENSE.txt').read_text(encoding='utf-8')
+    text = text.replace('<link rel="stylesheet" href="style.css">', '<style>\n'+css+'\n</style>')
+    def include(match):
+        local = project / match[1]
+        source = local.read_text(encoding='utf-8')
+        if '</script' in source.lower():
+            raise ValueError(f'Raw closing script tag in {local}')
+        return '<script>\n' + source + '\n</script>'
+    text = re.sub(r'<script src="([a-zA-Z0-9._/-]+)"></script>', include, text)
+    if '<script src=' in text or 'rel="stylesheet"' in text:
+        raise ValueError('Some assets are still external')
+    license_block = ('<!--\nThree.js r169\n' + notice +
+                     '\nCity map © OpenStreetMap contributors · ODbL 1.0\n'
+                     'https://www.openstreetmap.org/copyright\n'
+                     'Material images: Poly Haven · CC0.\n-->')
+    return text.replace('<head>', '<head>\n'+license_block, 1)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', nargs='?', default='Pripyat.html')
+    dest = Path(parser.parse_args().output)
+    if dest.resolve() == project/'index.html':
+        parser.error('Choose an output path other than the source index.html')
+    dest.write_bytes(bundle().encode('utf-8'))
+    print(f'{dest}: {dest.stat().st_size:,} bytes')

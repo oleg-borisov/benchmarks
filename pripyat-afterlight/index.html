@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#131511">
+  <title>Припять · Октябрь 2010</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141513'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23f0c687' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23f0c687'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="frame" aria-label="Прогулка от первого лица по Припяти"></canvas>
+  <div id="loading" role="status">
+    <strong class="stamp"><i></i> Припять</strong>
+    <div class="track"><span id="bar"></span></div>
+    <p id="stage">Открываем город</p>
+  </div>
+  <main id="intro" hidden>
+    <div class="eyebrow"><i></i> Октябрь 2010 <span>/</span> Реконструкция</div>
+    <h1>Припять</h1>
+    <p class="subtitle">Город и Чернобыльская АЭС</p>
+    <div class="actions">
+      <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>Начать прогулку</button>
+      <button id="openAtlas" class="secondary">Карта</button>
+    </div>
+    <div class="keys desktop"><span><kbd>WASD</kbd> идти</span><span><kbd>Мышь</kbd> осмотр</span><span><kbd>М</kbd> карта</span><span><kbd>Esc</kbd> пауза</span></div>
+    <div class="keys handheld">Левый стик для ходьбы, справа проведите для обзора.</div>
+  </main>
+  <nav id="controls" hidden aria-label="Камера и навигация">
+    <button id="atlasButton" title="Карта · M" aria-label="Карта"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg></button>
+    <button id="capture" title="Снимок без интерфейса · P" aria-label="Снимок без интерфейса"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4.3"/></svg></button>
+    <button id="torchButton" title="Фонарь · F" aria-label="Фонарь" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 7h12v3l-3 3v8H9v-8l-3-3zm6-5v2m-6-1 1 1m11-1-1 1"/></svg></button>
+    <button id="fullscreen" title="Полный экран · Shift + F" aria-label="Полный экран"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+    <button id="settingsButton" title="Камера и свет · Esc" aria-label="Камера и свет"><svg viewBox="0 0 24 24"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
+  </nav>
+  <div id="touchPad" hidden>
+    <div id="stick" aria-label="Джойстик движения"><div></div></div>
+    <button id="duck" aria-pressed="false" aria-label="Присесть"><svg viewBox="0 0 24 24"><circle cx="13" cy="5" r="2"/><path d="m5 14 4-5 5 3 4 1m-8-4-3 7 7 1-3 4h6"/></svg></button>
+  </div>
+  <div id="veil" hidden></div>
+  <aside class="card" id="panel" role="dialog" aria-modal="true" aria-labelledby="cameraTitle" hidden>
+    <div class="handle"><strong class="stamp"><i></i> Припять</strong><button class="close" aria-label="Закрыть">×</button></div>
+    <h2 id="cameraTitle">Камера и свет</h2>
+    <label class="range">Экспозиция <output id="ev">0 EV</output><input id="exposure" type="range" min="-2" max="2" step=".1" value="0"></label>
+    <label class="range">Эффект объектива <input id="lens" type="range" min="0" max="1" step=".05" value=".60"></label>
+    <label class="range">Покачивание при ходьбе <input id="motion" type="range" min="0" max="1" step=".05" value=".64"></label>
+    <label class="range">Резкость <input id="sharp" type="range" min="0" max="1.5" step=".05" value=".40"></label>
+    <label>Качество <select id="quality"><option value="low">Экономное</option><option value="balanced" selected>Баланс</option><option value="native">Нативное</option><option value="ultra">Ультра</option></select></label>
+    <div class="still"><button class="secondary" id="photo">Сохранить кадр</button><small id="resolution"></small></div>
+    <label>Карманный фонарь <input id="torch" type="checkbox"></label>
+    <label>Рассеянный свет <input id="bounce" type="checkbox" checked></label>
+    <label>Лучи солнца <input id="shafts" type="checkbox" checked></label>
+    <label>Отражение на воде у ЧАЭС <input id="reflections" type="checkbox" checked></label>
+    <label>Звуки прогулки <input id="sound" type="checkbox" checked></label>
+    <p class="notes desktop">WASD · идти &nbsp; Мышь или стрелки · осмотр<br>Shift · бег &nbsp; С · присесть &nbsp; Esc · пауза<br>F · фонарь &nbsp; G · свет &nbsp; Shift + F · весь экран<br>M · карта &nbsp; P · снимок &nbsp; H · скрыть кнопки</p>
+    <p class="notes handheld">Левый стик для ходьбы. У края стика скорость увеличивается. Ведите пальцем справа, чтобы осмотреться.</p>
+    <div class="actions"><button id="reset" class="secondary">В начало</button><button id="resume" class="primary">Продолжить</button></div>
+    <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · ODbL 1.0</footer>
+  </aside>
+  <section class="card" id="atlas" role="dialog" aria-modal="true" aria-labelledby="atlasTitle" hidden>
+    <div class="handle"><strong class="stamp"><i></i> Путеводитель</strong><button class="close" aria-label="Закрыть">×</button></div>
+    <h2 id="atlasTitle">Выберите место</h2>
+    <p class="notes" id="mapHelp">Нажмите на место в списке или выберите свободную точку на плане.</p>
+    <div class="plan">
+      <div id="mapBox">
+        <canvas id="map" width="1040" height="1040" aria-label="Карта города"></canvas>
+        <div class="mapbar"><button id="less" aria-label="Уменьшить карту">−</button><button id="more" aria-label="Увеличить карту">+</button><button id="center" aria-label="Моё положение">◎</button></div>
+      </div>
+      <div id="locations"></div>
+    </div>
+    <p class="notes" id="description"></p>
+    <footer>Город по <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL 1.0. Облик осени 2010 года воссоздан по фотографиям. Берег у ЧАЭС показан отдельной художественной панорамой.</footer>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <noscript>Для просмотра включите JavaScript в браузере.</noscript>
+  <script src="vendor/three.min.js"></script>
+  <script src="pripyat-map.js"></script>
+  <script src="textures/concrete-color.js"></script>
+  <script src="textures/cracked_concrete-color.js"></script>
+  <script src="textures/asphalt_02-color.js"></script>
+  <script src="textures/sky.js"></script>
+  <script src="textures/forest-normal.js"></script>
+  <script src="textures/asphalt_02-normal.js"></script>
+  <script src="geometry.js"></script>
+  <script src="materials.js"></script>
+  <script src="monuments.js"></script>
+  <script src="park.js"></script>
+  <script src="sport.js"></script>
+  <script src="vista.js"></script>
+  <script src="city.js"></script>
+  <script src="render.js"></script>
+  <script src="walk.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+#viewer[data-gallery] :is(#intro, #panel, #hud, #joystick, #toast) { display:none !important; }
+.stills { position:absolute; inset:0; isolation:isolate; overflow:hidden; background:#162531; }
+.stills-haze, .stills-image, .stills-image img { position:absolute; inset:0; width:100%; height:100%; }
+.stills-haze { background-position: center; background-size:cover; transform:scale(1.13); filter: blur(26px) brightness(.42); }
+.stills-image { touch-action:pan-y; }
+.stills-image img { object-fit:cover; pointer-events:none; }
+.stills-image[aria-busy=true] { opacity:.5; }
+.whole .stills-image img { object-fit:contain; }
+.stills-top, .stills-bottom {
+  position:absolute; left:0; right:0; display:flex; align-items:center; gap:10px;
+  pointer-events:none; padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
+}
+.stills button { pointer-events:auto; }
+.stills-top { top:0; padding-block:calc(18px + env(safe-area-inset-top)) 58px; background:linear-gradient(#09131ba8, transparent); }
+.stills-bottom {
+  bottom:0; padding-block:105px calc(42px + env(safe-area-inset-bottom));
+  justify-content:space-between; background:linear-gradient(transparent, #07111acc 78%, #07111ae6);
+}
+.stills-badge {
+  display:flex; align-items:center; gap:10px; white-space:nowrap; margin-right:auto;
+  font:500 11px/1.35 var(--mono); letter-spacing:.15em; text-transform:uppercase;
+  text-shadow:0 1px 5px #0008;
+}
+.stills-badge span { color:var(--sand); font-size:12px; letter-spacing:.04em; }
+.stills-caption h1 { font-size:clamp(28px,3.8vw,56px); }
+.stills-caption p { color:#eee8df; font-size:14px; margin:9px 0 0; line-height:1.45; }
+.stills-nav { display:flex; gap:10px; }
+.stills-error {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(80%, 340px);
+  text-align:center; font-size:15px; padding:16px; background:var(--glass); border-radius:12px;
+}
+@media (max-width:640px) and (orientation:portrait) {
+  .stills-bottom { align-items:flex-start; flex-direction:column; gap:14px; padding-block:64px calc(30px + env(safe-area-inset-bottom)); }
+  .stills-caption p { font-size:13px; }
+}
+@media (max-height:500px) {
+  .stills-top { padding-block:calc(8px + env(safe-area-inset-top)) 26px; }
+  .stills-bottom { padding-block:36px calc(27px + env(safe-area-inset-bottom)); }
+  .stills-caption h1 { font-size:26px; }
+  .stills-caption p { font-size:12px; margin-top:5px; }
+}

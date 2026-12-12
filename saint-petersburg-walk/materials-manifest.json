@@ -1,0 +1,212 @@
+{
+  "admiralty-frieze.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Admiralty_Building_Central_Frieze.jpg/3840px-Admiralty_Building_Central_Frieze.jpg",
+    "sourceSha256": "3d11374e6b1d65b058d8d52ee3707ad6e9973bcd069aa6ace29d921517a4bf7d",
+    "license": "CC-BY-SA-4.0",
+    "width": 3840,
+    "height": 609,
+    "webpQuality": 76,
+    "bytes": 359828,
+    "sha256": "f060b043a0f242565b2324e220cfeb3fbc846ebc17e1ca1bb55a9376e3b1b7af"
+  },
+  "asphalt.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_diff_1k.jpg",
+    "sourceSha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 82,
+    "bytes": 384268,
+    "sha256": "5e23e59523005a66f378f5f5ffda2171706479108249e30fcae1b7c5cf7d4f4d"
+  },
+  "asphalt-normal.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_nor_gl_1k.jpg",
+    "sourceSha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 80,
+    "bytes": 330760,
+    "sha256": "b598089ec3fc9c4c96876309a871105548e0685aafd5356f33d24822d8ee5d26"
+  },
+  "granite.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_diff_1k.jpg",
+    "sourceSha256": "bdb28bea17413f1a05b0498b43e9f61f253bb72d753d3bf6b555cbf5f3c9b1b4",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 82,
+    "bytes": 306194,
+    "sha256": "85e6bab46f3104031e0bf3bd9803cb3302527f47b20bc3c56f70a919eac83eea"
+  },
+  "granite-normal.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_03/granite_tile_03_nor_gl_1k.jpg",
+    "sourceSha256": "016a678038f885f58fdb2ab642835dddd5a4d1302dbec8cb656e37ddd17dbbff",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 80,
+    "bytes": 73650,
+    "sha256": "4f22914d8f108a1b3f45ea464002c8e9bdee661ea0c485c762e36297be724c2c"
+  },
+  "grass.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_diff_1k.jpg",
+    "sourceSha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 82,
+    "bytes": 189712,
+    "sha256": "6aec7d31792bb6e80a6de40dbc07ecb38125a4ba1dbac5f9097e11b6520b4877"
+  },
+  "grass-normal.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_nor_gl_1k.jpg",
+    "sourceSha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 80,
+    "bytes": 382968,
+    "sha256": "2f20fa458920cf36b7231076bcb64b64090471e754dd3f0f2608af671d4b4641"
+  },
+  "isaac-east.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/3/34/East_front_of_St.Isaac_cathedral_%28SPb%29.jpg",
+    "sourceSha256": "ae159c329d3ff2f639aa5c51f82354ca7e53571f7781fc1a3cc51e4d048bfddf",
+    "license": "Public-Domain (PD-self)",
+    "width": 2558,
+    "height": 874,
+    "webpQuality": 76,
+    "bytes": 136812,
+    "sha256": "b00cf39066010cad42bf4d6871e8bdb673717e5362c292ded8f2bcb7fc6e714a"
+  },
+  "isaac-north.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/68/SPb_St.Isaac_cathedral_%28north_front%29.jpg",
+    "sourceSha256": "44901831bc60dd6c2563df709ee1eeccb197e7a3d83c3d44396348317b11a057",
+    "license": "Public-Domain (PD-self)",
+    "width": 2558,
+    "height": 1046,
+    "webpQuality": 76,
+    "bytes": 271548,
+    "sha256": "22e0037567e29b660a4bc8df2110d31210bad63654c1bf8255c2286f377d00ea"
+  },
+  "isaac-south.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/b/bb/South_front_of_St.Isaac_cathedral_%28SPb%29.jpg",
+    "sourceSha256": "265280d97005aac22f3d7cd6fd3f975d99a9abedcd89dc45a3e24d6c2b520afe",
+    "license": "Public-Domain (PD-self)",
+    "width": 2558,
+    "height": 1125,
+    "webpQuality": 76,
+    "bytes": 204416,
+    "sha256": "503e3d6ade8c1604429a9015e14beb2c5c7eec8c8724f3336a91627751e02838"
+  },
+  "isaac-west.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Saint_Isaac%27s_cathedral_west_front_%28SPb%29.jpg",
+    "sourceSha256": "94f4825dcb36f4fe3cbd186f9ebe4fd530590cf9172462242a5f64fbb15ae04d",
+    "license": "Public-Domain (PD-self)",
+    "width": 2558,
+    "height": 861,
+    "webpQuality": 76,
+    "bytes": 219306,
+    "sha256": "8c3cca98f8ed5dfc44c46658ecb8428dc1a4761560ee531e3d7158127ddf0b16"
+  },
+  "plaster.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg",
+    "sourceSha256": "a1ebbe091bd1ae93d2abd5de8d69f9003a8d0ee6532bcf9a87c2492c97051f23",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 82,
+    "bytes": 222330,
+    "sha256": "302f7f55dc83a29b38c424814d160384af2fbc8082ea8968240f99bd13735b56"
+  },
+  "plaster-normal.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg",
+    "sourceSha256": "eb572ca3630d5bfde72e2601b1f02412da23ca005cd19384dced8690be4cb783",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 80,
+    "bytes": 97178,
+    "sha256": "5cac234bbfa6b0d1791897d18896174e6267595d1668c84709aee22b34b98cb7"
+  },
+  "sidewalk.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile/granite_tile_diff_1k.jpg",
+    "sourceSha256": "9df48b66055588708d446e69f37ea6146b8d5d3df54cd1ff088ec688acdca95c",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 82,
+    "bytes": 110112,
+    "sha256": "61b713039f0ee761ba241d4e1c610423a72f3deadea9f5dbb776ed061ebea74d"
+  },
+  "sidewalk-normal.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile/granite_tile_nor_gl_1k.jpg",
+    "sourceSha256": "bb9a122e0a1171c52458fc9ac82f588f4e100f1f7b461cc15028bed1c63fe961",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 80,
+    "bytes": 14862,
+    "sha256": "1c9d3286a00ec2824cc39bbaeb067dda6a6e31280d36024fbaf05916d96810ca"
+  },
+  "sky.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/wasteland_clouds_puresky.jpg",
+    "sourceSha256": "67a239fff8c418514d9a709587130c9927ea66caa8671035bc99cdec826f2d19",
+    "license": "CC0-1.0",
+    "width": 4096,
+    "height": 2048,
+    "webpQuality": 83,
+    "bytes": 94272,
+    "sha256": "3ff62711c19254705d7613617851c658af9b9d3eccad15aac63b80e772f15ad8"
+  },
+  "square.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_05/pavement_05_diff_1k.jpg",
+    "sourceSha256": "f0ded52f419cdba4381766db395df9a1821be6de7628fe66398d2883929efc40",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 82,
+    "bytes": 285610,
+    "sha256": "50dbcf65f57dbd5e453bab1155da719ede0a432a6f1326a1a6661b3d79d4f17a"
+  },
+  "square-normal.webp": {
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_05/pavement_05_nor_gl_1k.jpg",
+    "sourceSha256": "a4388ec9356e43ddc8b772bf07bafb4489b3db1901bedac4c21b37fab1761091",
+    "license": "CC0-1.0",
+    "width": 1024,
+    "height": 1024,
+    "webpQuality": 80,
+    "bytes": 97300,
+    "sha256": "dd143e8bc3790f0807ed8f5c151a2883c2e827d0721fd04dc245aeb62984945f"
+  },
+  "staff.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Western_Military_District_buildings_Saint_Petersburg_arch.jpg/3840px-Western_Military_District_buildings_Saint_Petersburg_arch.jpg",
+    "sourceSha256": "4d6b4bbaa23e9ea1f6bf026a429a314b2ad14a675959b8ca0113fb9ede06d115",
+    "license": "CC-BY-SA-3.0",
+    "width": 3840,
+    "height": 2563,
+    "webpQuality": 70,
+    "bytes": 1062296,
+    "sha256": "08e3b7d7d4834520673e87d4e06e56bc7bd55b5c8cb16af7e3faffc58408a51d"
+  },
+  "winter.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Winter_Palace_Panorama_2.jpg/3840px-Winter_Palace_Panorama_2.jpg",
+    "sourceSha256": "9ec6241ef72e385cec2569b3b1912e72b3b23522b2893f49900e8ab958fd7364",
+    "license": "CC-BY-SA-4.0",
+    "width": 3840,
+    "height": 1327,
+    "webpQuality": 70,
+    "bytes": 791984,
+    "sha256": "0acae42657fdda87e8d06b5e6320f14efda70e9af3cf7d0340ee84eab5ee13ff"
+  },
+  "winter-river.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Winter_Palace_Panorama_4.jpg/3840px-Winter_Palace_Panorama_4.jpg",
+    "sourceSha256": "bc1a7bc974dbeadb7375039f0b3a96771c37d4c14513af3af4eec8a1d00b8552",
+    "license": "CC-BY-SA-4.0",
+    "width": 3840,
+    "height": 1378,
+    "webpQuality": 70,
+    "bytes": 1055762,
+    "sha256": "707d2d3117f9909e1e0a41c89487d75f442dd51a5bd10e336dfd9bb4bfbf8895"
+  }
+}

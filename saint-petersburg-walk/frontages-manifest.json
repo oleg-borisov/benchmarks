@@ -1,0 +1,200 @@
+{
+  "guard-corps.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Guards_Corps_Headquarters_building_Alessandro_Brullo_Saint_Petersburg.jpg/3840px-Guards_Corps_Headquarters_building_Alessandro_Brullo_Saint_Petersburg.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Guards_Corps_Headquarters_building_Alessandro_Brullo_Saint_Petersburg.jpg",
+    "sourceSha256": "e20db9f1c519d853264111f83ba05f2b16f386b06d7bd9c9fac51421dce52eca",
+    "license": "CC-BY-SA-3.0",
+    "width": 3840,
+    "height": 2082,
+    "webpQuality": 82,
+    "bytes": 849526,
+    "sha256": "ba8a8586d36112672d51805f31bf894dabba69afa7619c55a214ef984419a373"
+  },
+  "guard-wing.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Guards_Corps_Headquarters_SPB.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Guards_Corps_Headquarters_SPB.jpg",
+    "sourceSha256": "5a8f8819310ec2d016800196fcb52419deaff3ea283291647a476da7beb91451",
+    "license": "CC-BY-SA-4.0",
+    "width": 3700,
+    "height": 2451,
+    "webpQuality": 79,
+    "bytes": 630334,
+    "sha256": "715eb84ca15f41ce5543f23105184d112dbd2ab0d14cbb5b7c66f5a03a93bebb"
+  },
+  "small-south.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Small_Hermitage_SPB_01.jpg/3840px-Small_Hermitage_SPB_01.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Small_Hermitage_SPB_01.jpg",
+    "sourceSha256": "a8a34c60e4671e5f65a67a021ac79f20874ae984c0e1612493fbc70be2fabf6e",
+    "license": "CC-BY-SA-4.0",
+    "width": 3840,
+    "height": 2543,
+    "webpQuality": 77,
+    "bytes": 714842,
+    "sha256": "aea753218f92ccb42502917c739bec191ec1ac57cd645305449517c28be3b8a3"
+  },
+  "small-north.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Small_Hermitage_SPB.jpg/3840px-Small_Hermitage_SPB.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Small_Hermitage_SPB.jpg",
+    "sourceSha256": "ac807286aa7867abeb0c1c5f7736f707d4dccdd1952da595a0b2761f5ac5a5db",
+    "license": "CC-BY-SA-4.0",
+    "width": 3840,
+    "height": 2560,
+    "webpQuality": 66,
+    "bytes": 1032446,
+    "sha256": "abff50eba9e42057fa393509e65873632db334c46dd9146086374ca02145a8be"
+  },
+  "great-hermitage.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Spb_06-2012_Palace_Embankment_various_13.jpg/3840px-Spb_06-2012_Palace_Embankment_various_13.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_13.jpg",
+    "sourceSha256": "4192f80175ab589849f669077a065465e822d1e717d168cf8a5d63792cc3c45d",
+    "license": "CC-BY-SA-3.0",
+    "width": 3840,
+    "height": 2201,
+    "webpQuality": 80,
+    "bytes": 733506,
+    "sha256": "3ef6a32626a9ead760678846274aa78d5a9c2190a80bc3a2a61b610484e37b77"
+  },
+  "hermitage-theatre.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Spb_06-2012_Palace_Embankment_various_12.jpg/3840px-Spb_06-2012_Palace_Embankment_various_12.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_12.jpg",
+    "sourceSha256": "8826a72279cd8dd612cdc2d5bbe4437d5963c420c258ee2e60c4aa64564e695f",
+    "license": "CC-BY-SA-3.0",
+    "width": 3840,
+    "height": 2377,
+    "webpQuality": 80,
+    "bytes": 700510,
+    "sha256": "e19c1245fd56d61161dcd01966e009ea64cab20285d118f4da0815122a90468b"
+  },
+  "pushkin.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Moyka-12.jpg/3840px-Moyka-12.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Moyka-12.jpg",
+    "sourceSha256": "8b33f6228bc2e4012da08d18295b4b5d4914413b50700fae8d4a75ca3859ea75",
+    "license": "CC-BY-SA-4.0",
+    "width": 3840,
+    "height": 2543,
+    "webpQuality": 77,
+    "bytes": 710674,
+    "sha256": "94325e69db94937bf44a27b94c3415e77cc5f5ee7297855bb077f4a83bcd901c"
+  },
+  "stroganov.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Stroganovsky_Palace_SPB_01.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Stroganovsky_Palace_SPB_01.jpg",
+    "sourceSha256": "7648b58b24916a986f8628dda1ad1684fad1d0656f64cb6b68c4b11d6b7aef71",
+    "license": "CC-BY-SA-4.0",
+    "width": 3400,
+    "height": 2252,
+    "webpQuality": 77,
+    "bytes": 754292,
+    "sha256": "ed421ea8eb8b2bceab3380aa0be78d1be9dad3b3742d84a683158119f365b269"
+  },
+  "stroganov-nevsky.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/8/87/%D0%A1%D1%82%D1%80%D0%BE%D0%B3%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%282%29.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D1%80%D0%BE%D0%B3%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_%282%29.jpg",
+    "sourceSha256": "e6075aec3338ac44f70ccfa020d66e7414009578b0f76971b0126190ec052a94",
+    "license": "CC-BY-SA-1.0",
+    "width": 3050,
+    "height": 1501,
+    "webpQuality": 78,
+    "bytes": 335354,
+    "sha256": "aaf622d5309a90c20d7ac1b249cf59d168848d89608b60117108fba61351f603"
+  },
+  "alexander-north.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg/960px-%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "sourceSha256": "f4e58d58d1f85fb18bcea2d2fbe4ec2541a4a7aa867d4841848cd533ca703833",
+    "license": "CC-BY-SA-3.0",
+    "width": 960,
+    "height": 720,
+    "webpQuality": 86,
+    "bytes": 179872,
+    "sha256": "5d150de34b057773e301056828d3a1fa57831aebeedb127a8bf1851d02256a34"
+  },
+  "alexander-west.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/%28R%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg/960px-%28R%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%28R%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "sourceSha256": "5071766114cd9468137d1ae7e6347929c96a9c620941c793a2e07e759a38806e",
+    "license": "CC-BY-SA-3.0",
+    "width": 960,
+    "height": 720,
+    "webpQuality": 86,
+    "bytes": 183784,
+    "sha256": "593f5323a7ab12a735cf0b065dafe89f7a9b8002512089f86d882cee7605df2c"
+  },
+  "alexander-south.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/%28B%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg/960px-%28B%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%28B%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "sourceSha256": "6b89a6c41f149cc10179283f8043bcacd306cabecef862871f82368a5fc50afa",
+    "license": "CC-BY-SA-3.0",
+    "width": 960,
+    "height": 720,
+    "webpQuality": 86,
+    "bytes": 198088,
+    "sha256": "4a6ec1fee8b2a05725072b29a5cb85c8adc7a2b199fa1d27541672a22662ebe8"
+  },
+  "alexander-east.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/%28L%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg/960px-%28L%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%28L%29_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D0%BD%D0%B0_%D0%BF%D1%8C%D0%B5%D0%B4%D0%B5%D1%81%D1%82%D0%B0%D0%BB%D0%B5_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D1%8B.jpg",
+    "sourceSha256": "41c9d97de83af55599fac0526d6445ff8311aa14a4197a4dd0610c31f83d6ce3",
+    "license": "CC-BY-SA-3.0",
+    "width": 960,
+    "height": 720,
+    "webpQuality": 86,
+    "bytes": 173696,
+    "sha256": "93eb5a32344e382f28b431c0ea52bd67e2a7637628532d420233b9c9727b5dd8"
+  },
+  "admiralty-main.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Admiralty_SPB.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Admiralty_SPB.jpg",
+    "sourceSha256": "e71be8779d73f90345845152ffe34dcf25c7b8b6a2dbde05a80e226c0ae254e1",
+    "license": "CC-BY-SA-4.0",
+    "width": 3700,
+    "height": 2775,
+    "webpQuality": 69,
+    "bytes": 1128246,
+    "sha256": "168b916a3c4c579f25c22d85fcc04ecf403485c97d15b9bdf5345f96c9eefd73"
+  },
+  "admiralty-clock.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Admiralty_Building_Tower_Clock.jpg/960px-Admiralty_Building_Tower_Clock.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Building_Tower_Clock.jpg",
+    "sourceSha256": "340b60dada21e930d85615332b719f727cd3cbec5b21b7cb9316cade5f36bef7",
+    "license": "CC-BY-SA-4.0",
+    "width": 960,
+    "height": 960,
+    "webpQuality": 82,
+    "bytes": 108562,
+    "sha256": "e1c0a8b7bd6becf4f0df8cbbf04274b6aa13a57ada585d5bbf177a5f816f47aa"
+  },
+  "admiralty-neva.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Admiralty_Eastern_Wing_SPB.jpg/1280px-Admiralty_Eastern_Wing_SPB.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Eastern_Wing_SPB.jpg",
+    "sourceSha256": "accb928a74ecc79d68ef95312bfd9e926a883b0cc77aa1e73950fa15528d01bb",
+    "license": "CC-BY-SA-4.0",
+    "width": 1280,
+    "height": 853,
+    "webpQuality": 85,
+    "bytes": 182294,
+    "sha256": "f0c86118688208cfbd36a139c83db7f9a7da12811c413dd3b395158c53b1543a"
+  },
+  "admiralty-victory.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Reliefs_on_Admiralty_Building_02.jpg/1280px-Reliefs_on_Admiralty_Building_02.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Reliefs_on_Admiralty_Building_02.jpg",
+    "sourceSha256": "e44644f0e81711f7acad172dd1bf70ed674569ea690a1c64a2b8c43006a509c9",
+    "license": "CC-BY-SA-3.0",
+    "width": 1280,
+    "height": 854,
+    "webpQuality": 86,
+    "bytes": 251888,
+    "sha256": "45ce036d7a4dd2dab7cd26616f598c8c5684eac450b4ea9ecd1a5fc24677ff6d"
+  },
+  "isaac-doors.webp": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/High_reliefs_on_the_exterior_doors_of_the_North_portico_of_St._Isaac%27s_Cathedral.jpg/1280px-High_reliefs_on_the_exterior_doors_of_the_North_portico_of_St._Isaac%27s_Cathedral.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:High_reliefs_on_the_exterior_doors_of_the_North_portico_of_St._Isaac%27s_Cathedral.jpg",
+    "sourceSha256": "93e54ff7d59dc713424a089373a02f2f3f7d37ed83c9b624249750437bb4b5f5",
+    "license": "CC-BY-SA-4.0",
+    "width": 1280,
+    "height": 1828,
+    "webpQuality": 85,
+    "bytes": 792786,
+    "sha256": "3a6732f54e333dc206e9dc565f4cf48f8d71296ee7daf57a58a1bd3146dc4179"
+  }
+}

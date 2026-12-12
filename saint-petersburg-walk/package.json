@@ -1,0 +1,1 @@
+{"name":"petersburg-walk","type":"module","version":"1.0.0","private":true,"scripts":{"dev":"vite","build":"vite build --base ./","preview":"vite preview","test":"node --test tests/*.test.js"},"dependencies":{"three":"0.180.0"},"devDependencies":{"vite":"7.3.1"}}

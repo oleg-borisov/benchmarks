@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a21">
+  <meta name="description" content="Прогулка по центру Петербурга от первого лица. Исследуйте город, меняйте свет и сохраняйте фотографии.">
+  <title>Петербург · Прогулка по центру</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316222a'/%3E%3Ccircle cx='21' cy='12' r='6' fill='%23ffd395'/%3E%3Cpath d='M4 23h7v-4h2l2-15 2 15h2v4h9M6 26h20' fill='%2316222a' stroke='%23fff4de' stroke-width='1.3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./interface.css">
+</head>
+<body>
+  <main id="viewer" aria-label="Прогулка по Петербургу">
+    <canvas id="world" tabindex="0" aria-label="Исторический центр Санкт-Петербурга, вид от первого лица"></canvas>
+    <div id="joystick" aria-hidden="true"><div id="stick"></div></div>
+
+    <section id="loading" class="loading" aria-label="Загрузка города">
+      <div class="loading-mark"><i class="sun"></i>Петербург</div>
+      <progress id="progress" max="1" value=".025" aria-label="Ход загрузки"></progress>
+      <p id="status" role="status">Готовим прогулку</p>
+      <button id="retry" class="primary" hidden>Повторить</button>
+      <noscript>Для прогулки включите JavaScript в браузере.</noscript>
+    </section>
+
+    <section id="intro" hidden aria-label="Начало прогулки">
+      <header class="masthead">
+        <h1>Петербург</h1>
+        <button id="place" title="Выбрать точку старта" aria-haspopup="dialog">
+          <span id="place-label">Исторический центр</span>
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </header>
+      <button class="primary" id="start">
+        <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>Начать прогулку
+      </button>
+      <p class="guide keys"><b>WASD</b> идти <b>Мышь</b> смотреть <b>F</b> фонарь <b>Esc</b> пауза</p>
+      <p class="guide touch">Ведите слева, чтобы идти, справа — чтобы осмотреться.</p>
+      <div class="entry-actions">
+        <button class="circle" id="overview" title="Карта (M)" aria-label="Открыть карту">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.2 6.8L7 17l3.2-6.8z"/><path d="m10.2 10.2 3.6 3.6"/></svg>
+        </button>
+        <button class="circle" id="settings" title="Камера и свет" aria-label="Камера и свет" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div id="hud" hidden>
+      <button class="circle" id="show-map" title="Карта (M)" aria-label="Карта">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.2 6.8L7 17l3.2-6.8z"/><path d="m10.2 10.2 3.6 3.6"/></svg>
+      </button>
+      <button class="circle" id="torch" title="Фонарь (F)" aria-label="Фонарь" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M6 6h12v3.5L15 13v9H9v-9L6 9.5zM6 9.5h12m-6 4v2M12 1v2m-7-1 1.5 1.5M19 2l-1.5 1.5"/></svg>
+      </button>
+      <button class="circle" id="pause" title="Пауза (Esc)" aria-label="Пауза">
+        <svg viewBox="0 0 24 24"><path stroke-width="3.3" stroke-linecap="butt" d="M8 5v14m8-14v14"/></svg>
+      </button>
+    </div>
+
+    <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
+      <header class="panel-header">
+        <div>
+          <div class="eyebrow"><i class="sun"></i>Петербург</div>
+          <h2 id="panel-title">Камера и свет</h2>
+        </div>
+        <button id="close" class="circle" aria-label="Закрыть" title="Закрыть">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div id="panel-scroll">
+        <section id="settings-view">
+          <button class="scene-picker" id="places" title="Выбрать место">
+            <svg viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Места для прогулки</span><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+          </button>
+
+          <label for="dayTime">Время суток <output for="dayTime" id="day-label"></output><input id="dayTime" type="range" min="0" max="1" step=".01"></label>
+          <label for="exposure">Экспозиция <output for="exposure" id="ev"></output><input id="exposure" type="range" min="-2" max="2" step=".1"></label>
+          <label>Эффект объектива <input id="lens" type="range" min="0" max="1" step=".05"></label>
+          <label>Покачивание при ходьбе <input id="motion" type="range" min="0" max="1" step=".05"></label>
+          <label>Качество
+            <select id="quality">
+              <option value="low">Экономное</option><option value="balanced">Баланс</option>
+              <option value="high">Нативное</option><option value="ultra">Ультра</option>
+            </select>
+          </label>
+          <label>Резкость <input id="sharpness" type="range" min="0" max="1.5" step=".05"></label>
+          <div class="photo">
+            <button id="capture" title="Сохранить кадр без интерфейса в JPEG">
+              <svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></svg>Сохранить кадр
+            </button>
+            <span id="dimensions"></span>
+          </div>
+          <label>Фонарь <input id="flashlight" type="checkbox"></label>
+          <label>Отражённый свет <input id="bounce" type="checkbox"></label>
+          <label>Лучи солнца <input id="sunshafts" type="checkbox"></label>
+          <label>Отражения <input id="reflections" type="checkbox"></label>
+          <label>Звук <input id="sound" type="checkbox"></label>
+          <div class="help keys"><p><b>WASD</b> идти · <b>Мышь / стрелки</b> смотреть<br><b>Shift</b> быстрее · <b>C</b> присесть · <b>M</b> карта<br><b>F</b> фонарь · <b>G</b> отражённый свет<br><b>Shift + F</b> на весь экран · <b>Esc</b> пауза</p></div>
+          <div class="help touch"><p>Перемещайтесь левой рукой, поворачивайте камеру правой. Кнопки в углу открывают карту, включают фонарь и ставят прогулку на паузу.</p></div>
+          <details>
+            <summary>О реконструкции</summary>
+            <p>План города основан на открытых геоданных. Архитектурные детали, оттенки и освещение воссозданы приблизительно. Это не фотосъёмка.</p>
+            <p>Геоданные: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">ODbL 1.0</a></p>
+            <p><a href="./credits.html" target="_blank" rel="noopener">Фотографии, источники и лицензии</a></p>
+          </details>
+        </section>
+
+        <section id="places-view" hidden>
+          <ol id="bookmarks"></ol>
+          <button id="back-settings">
+            <svg viewBox="0 0 24 24"><path d="M21 12H4m7 7-7-7 7-7"/></svg>Камера и свет
+          </button>
+        </section>
+      </div>
+      <div class="panel-footer">
+        <button id="reset">Сначала</button>
+        <button id="resume" class="primary">Продолжить</button>
+      </div>
+    </section>
+
+    <div id="toast" role="status" hidden></div>
+    <div id="attribution" hidden>
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
+      <a href="./credits.html" target="_blank" rel="noopener">Источники</a>
+    </div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

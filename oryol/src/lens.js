@@ -140,6 +140,8 @@ function environment(scene, tex, evening) {
     dome: { value: tex },
     evening: { value: evening },
     day: { value: 1 },
+    fastSky: { value: false },
+    azimuth: { value: 0 },
     beam: { value: new T.Vector3() },
   }
   const sky = new T.Mesh(
@@ -150,18 +152,23 @@ function environment(scene, tex, evening) {
       depthWrite: false,
       vertexShader: `
       varying vec3 v;
-      void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+      varying vec2 domeUV;
+      void main(){v=position;domeUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
     `,
       fragmentShader: `
       varying vec3 v;
+      varying vec2 domeUV;
+      uniform bool fastSky;
+      uniform float azimuth;
       uniform sampler2D dome,evening;
       uniform float day;
       uniform vec3 beam;
       void main(){
         vec3 dir=normalize(v);
-        float rot=atan(dir.z,dir.x)-atan(beam.z,beam.x);
-        float elevation=max(dir.y,0.);
-        float beta=asin(min(1.,elevation));
+        // SphereGeometry already interpolates longitude across the seam.
+        // On the walking path reuse its UVs, no three trigonometric inversions per pixel.
+        float rot=fastSky?(0.5-domeUV.x)*6.2831853-azimuth:atan(dir.z,dir.x)-atan(beam.z,beam.x);
+        float beta=fastSky?max(0.,domeUV.y-.5)*3.1415926:asin(clamp(dir.y,0.,1.));
         float shift=day>.5?1.12:.45;
         float alt=beta*mix(shift,1.,smoothstep(.58,1.52,beta));
         vec2 st=vec2(.598+rot/6.2831853,.5+alt/3.1415926);
@@ -170,6 +177,7 @@ function environment(scene, tex, evening) {
         sk=sk*vec3(1.48,1.55,1.65)+vec3(5.,4.1,3.8)*pow(scatter,2900.);
         sk=mix(vec3(.72,.745,.751),sk,smoothstep(-.056,.082,dir.y));
         gl_FragColor=vec4(mix(sk*vec3(.085,.132,.220),sk,day),1.);
+        #include <colorspace_fragment>
       }
     `,
     }),
@@ -184,9 +192,10 @@ export function cameraRig(canvas, scene, textures) {
     alpha: false,
     antialias: false,
     powerPreference: 'high-performance',
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false,
   })
   const software = softwareRenderer(renderer.getContext())
+  document.documentElement.classList.toggle('software', software)
   const camera = new T.PerspectiveCamera(67, 1, 0.065, 485)
   camera.rotation.order = 'YXZ'
   renderer.shadowMap.enabled = true
@@ -202,9 +211,11 @@ export function cameraRig(canvas, scene, textures) {
   target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType)
   const { post, screen, u } = cameraPass(target)
   const sky = environment(scene, textures.daySky, textures.sky)
+  const originalEnvironment = scene.environment
   const sun = new T.DirectionalLight(0xffedcf, 3.5)
   const dir = new T.Vector3(-68, 113, 124).normalize()
   sky.material.uniforms.beam.value.copy(dir)
+  sky.material.uniforms.azimuth.value = Math.atan2(dir.z, dir.x)
   scene.add(sun, sun.target)
   sun.castShadow = true
   const sc = sun.shadow.camera
@@ -231,6 +242,11 @@ export function cameraRig(canvas, scene, textures) {
       height = canvas.clientHeight || innerHeight
     const ratio = Math.min(limit, devicePixelRatio) * scale
     const r = Math.min(Math.sqrt((mp * 1e6) / (width * height)), ratio)
+    if (quality === 'low' && factor < 1) {
+      // Keep a 196 px (software) or 216 px short edge and a bounded pixel
+      // count on high-DPI monitors. HTML controls stay at native resolution.
+      factor = Math.min(1, Math.max(factor, (software ? 196 : 216) / (Math.min(width, height) * r)))
+    }
     w = Math.max(1, Math.round(width * r * factor))
     h = Math.max(1, Math.round(height * r * factor))
     camera.aspect = width / height
@@ -238,7 +254,11 @@ export function cameraRig(canvas, scene, textures) {
     camera.updateProjectionMatrix()
     if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
     if (previous !== quality) {
-      renderer.shadowMap.type = software && quality === 'low' ? T.BasicShadowMap : T.PCFSoftShadowMap
+      const fast = quality === 'low'
+      document.documentElement.classList.toggle('quick', fast)
+      renderer.shadowMap.enabled = !fast
+      scene.environment = fast ? null : originalEnvironment
+      renderer.toneMapping = fast ? T.NoToneMapping : T.NeutralToneMapping
       target.samples = hdr ? Math.min(renderer.capabilities.maxSamples, samples) : 0
       target.dispose()
       sun.shadow.map?.dispose()
@@ -247,7 +267,7 @@ export function cameraRig(canvas, scene, textures) {
       renderer.shadowMap.needsUpdate = true
       previous = quality
     }
-    target.setSize(w, h)
+    if (quality !== 'low') target.setSize(w, h)
     u.ao.value = quality !== 'low'
     u.texel.value.set(1 / w, 1 / h)
     u.resolution.value.set(w, h)
@@ -270,6 +290,7 @@ export function cameraRig(canvas, scene, textures) {
     hemi.intensity = (opts.bounce ? 1.91 : 0.91) * (dusk ? 0.157 : 1)
     scene.environmentIntensity = (opts.bounce ? 0.41 : 0.082) * (dusk ? 0.25 : 1)
     sky.material.uniforms.day.value = dusk ? 0.02 : 1
+    sky.material.uniforms.fastSky.value = grade === 'low' && moving
     scene.fog.density = dusk ? 0.0049 : 0.00262
     scene.fog.color.setHex(dusk ? 0x4a5368 : 0xc3cedc)
     torch.visible = opts.torch
@@ -285,6 +306,10 @@ export function cameraRig(canvas, scene, textures) {
     u.edge.value = quick ? 0 : opts.sharpness
     u.seed.value = t
     renderer.info.reset()
+    if (grade === 'low') {
+      renderer.render(scene, camera)
+      return
+    }
     renderer.setRenderTarget(target)
     renderer.render(scene, camera)
     renderer.setRenderTarget(null)

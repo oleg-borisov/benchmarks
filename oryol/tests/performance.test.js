@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { governor, softwareRenderer } from '../src/adaptive.js'
-import { previewLighting, visibility } from '../src/visibility.js'
+import { visibility } from '../src/visibility.js'
+import { travelLight, travelTextures } from '../src/travel.js'
 import { Parts, Faces } from '../src/batch.js'
 
 test('Software rasterization is detected locally, missing extension is safe', () => {
@@ -69,17 +70,108 @@ test('Temporary diffuse travel pass restores source materials even after a rende
     g = new T.BoxGeometry()
   const src = new T.MeshStandardMaterial({ color: 0xbaa1a8 }),
     mesh = new T.Mesh(g, src)
-  const glass = new T.Mesh(g, new T.MeshStandardMaterial({ metalness: 0.65 }))
+  const glass = new T.Mesh(g, new T.MeshStandardMaterial({ metalness: 0.65, transparent: true }))
   scene.add(mesh, glass)
-  const draw = previewLighting(scene)
+  const draw = travelLight(scene)
   assert.throws(
     () =>
-      draw(true, () => {
-        assert.ok(mesh.material.isMeshLambertMaterial)
+      draw({ dusk: true }, () => {
+        assert.ok(mesh.material.isMeshBasicMaterial)
         assert.ok(glass.material.isMeshStandardMaterial)
         throw Error('simulation')
       }),
     /simulation/,
   )
   assert.equal(mesh.material, src)
+})
+
+test('Auto does not oscillate from the direct pass back to a second pipeline, and holds through late input', () => {
+  for (const software of [true, false]) {
+    const g = governor(software, false)
+    let t = 100
+    for (let i = 0; i < 330; i++) {
+      const dt = i < 265 ? 16 : 116
+      const x = g.frame('auto', (t += dt), dt, true)
+      assert.equal(x.quality, 'low')
+      if (i === 328) assert.ok(x.scale < 0.5)
+    }
+    assert.ok(g.frame('auto', (t += 270), 270, false).moving)
+    assert.equal(g.frame('auto', (t += 1200), 1200, false).scale, 1)
+    assert.equal(g.frame('native', (t += 5), 5, true).scale, 1)
+  }
+})
+test('Travel mip chains do not change documented full-quality filters or original texture data', () => {
+  const img = { width: 8, height: 8 }
+  const source = new T.Texture(img)
+  source.anisotropy = 8
+  const soft = travelTextures(true)
+  const reduced = soft(source)
+  assert.equal(soft(source), reduced)
+  assert.notEqual(source, reduced)
+  assert.equal(source.anisotropy, 8)
+  assert.equal(source.minFilter, T.LinearMipmapLinearFilter)
+  assert.equal(reduced.minFilter, T.LinearMipmapNearestFilter)
+  assert.equal(reduced.anisotropy, 1)
+  assert.equal(source.image, img)
+  assert.equal(travelTextures(false)(source), source)
+})
+test('Cut a long facade by camera in model space without losing intersections or mutating the high index', () => {
+  const scene = new T.Scene(),
+    geom = new T.BufferGeometry(),
+    v = [],
+    idx = []
+  for (let i = 0; i < 1050; i++) {
+    const x = i < 350 ? -95 : i < 700 ? 0 : 95
+    const base = 3 * i
+    v.push(x, 0, 0, x + 1, 0, 0, x, 1, 0)
+    idx.push(base, base + 1, base + 2)
+  }
+  geom.setAttribute('position', new T.Float32BufferAttribute(v, 3))
+  geom.setIndex(idx)
+  const full = geom.index
+  const m = new T.Mesh(geom, new T.MeshBasicMaterial())
+  m.position.set(1, 0, -12)
+  m.rotation.y = 0.13
+  scene.add(m)
+  const camera = new T.PerspectiveCamera(60, 1, 0.05, 480)
+  const draw = travelLight(scene)
+  for (const [x, first] of [
+    [0, 350],
+    [-95, 0],
+    [95, 700],
+    [0, 350],
+  ]) {
+    camera.position.set(x, 0, 20)
+    camera.updateMatrixWorld()
+    const active = () => {
+      assert.equal(geom.drawRange.count, 350 * 3)
+      assert.equal(geom.index.getX(0), first * 3)
+      assert.equal(geom.index.getX(349 * 3 + 2), (first + 350) * 3 - 1)
+    }
+    draw({}, active, camera)
+    assert.equal(geom.index, full)
+    assert.equal(geom.drawRange.count, Infinity)
+    assert.deepEqual(Array.from(geom.index.array), idx)
+  }
+  assert.throws(
+    () =>
+      draw(
+        {},
+        () => {
+          throw Error('abort')
+        },
+        camera,
+      ),
+    /abort/,
+  )
+  assert.equal(geom.index, full)
+  assert.equal(geom.drawRange.count, Infinity)
+  // Moving the sky dome to the eye happens inside the draw callback;
+  // clipping it against the previous frame would leave black sky on jumps.
+  m.material = new T.ShaderMaterial()
+  draw({}, () => assert.equal(geom.index, full), camera)
+  m.material = new T.MeshBasicMaterial()
+  const second = m.clone()
+  scene.add(second)
+  travelLight(scene)({}, () => assert.equal(geom.index, full), camera)
 })

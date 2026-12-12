@@ -3188,7 +3188,7 @@ function buildTemple(textures, ground, distant) {
     const fine =
       quality === 'ultra' ? 147 : quality === 'native' ? 109 : quality === 'balanced' && !moving ? 75 : 0
     const horizon =
-      quality === 'ultra' ? 294 : quality === 'native' ? 236 : quality === 'balanced' ? 173 : 126
+      quality === 'ultra' ? 294 : quality === 'native' ? 236 : quality === 'balanced' ? 173 : moving ? 78 : 126
     // Keep a small dead band to stop repeated tier changes near a boundary.
     const near = fine === 0 ? 0 : fine + (active === 0 ? 5 : -5)
     const limit = horizon + (active === 2 ? -9 : 9)

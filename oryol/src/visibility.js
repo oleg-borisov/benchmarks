@@ -55,6 +55,7 @@ export function visibility() {
   let lastX = Infinity,
     lastZ = Infinity,
     lastYaw = Infinity,
+    lastPitch = Infinity,
     lastQ = '',
     lastA = 0
   function update(camera, quality, moving, force) {
@@ -67,23 +68,30 @@ export function visibility() {
       Math.abs(lastX - x) < 3 &&
       Math.abs(lastZ - z) < 3 &&
       Math.abs(yaw - lastYaw) < 0.085 &&
+      Math.abs(camera.rotation.x - lastPitch) < 0.085 &&
       lastA === camera.aspect
     )
       return
     lastX = x
     lastZ = z
     lastYaw = yaw
+    lastPitch = camera.rotation.x
     lastQ = key
     lastA = camera.aspect
     const fx = -Math.sin(yaw),
       fz = -Math.cos(yaw)
     const grade = quality === 'low' ? 0 : quality === 'balanced' ? 1 : 2
     const spread = Math.atan(Math.tan((camera.fov * Math.PI) / 360) * camera.aspect)
-    const cos = Math.cos(Math.min(Math.PI * 0.5, spread + 0.31 + Math.abs(camera.rotation.x) * 0.5))
-    const rear = grade === 0 ? 48 : grade === 1 ? 80 : 155
+    const cos = Math.cos(
+      Math.min(
+        Math.PI * 0.5,
+        spread + (grade === 0 && moving ? 0.13 : 0.31) + Math.abs(camera.rotation.x) * 0.5,
+      ),
+    )
+    const rear = grade === 0 ? (moving ? 5 : 22) : grade === 1 ? 80 : 155
     for (const { mesh, reach, bins, src, colors, data, instanced } of batches) {
       let changed = false
-      const far = reach[grade]
+      const far = reach[grade] * (grade === 0 && moving ? 0.68 : 1)
       for (const b of bins) {
         const dx = b.x - x,
           dz = b.z - z,
@@ -119,63 +127,4 @@ export function visibility() {
     }
   }
   return { add, within, update }
-}
-
-// Only during fast movement, collapse the generic opaque PBR program to a
-// diffuse programme. Keep the albedo, shadows, fog, vertex tint, night lights,
-// double-sided cutouts and the terrain's land-mask hook. Custom glass, foliage,
-// water and monument shaders are not rewritten. Never mutate the source
-// material, even briefly: the dusk/lighting controllers keep references to it.
-export function previewLighting(scene) {
-  const quick = new WeakMap()
-  const changed = [],
-    original = []
-  function make(src) {
-    const m = new T.MeshLambertMaterial({
-      color: src.color,
-      side: src.side,
-      vertexColors: src.vertexColors,
-      alphaTest: src.alphaTest,
-      map: src.map,
-      alphaMap: src.alphaMap,
-      emissiveMap: src.emissiveMap,
-      fog: src.fog,
-      shadowSide: src.shadowSide,
-      depthWrite: src.depthWrite,
-      polygonOffset: src.polygonOffset,
-      polygonOffsetFactor: src.polygonOffsetFactor,
-      polygonOffsetUnits: src.polygonOffsetUnits,
-    })
-    m.onBeforeCompile = src.onBeforeCompile
-    quick.set(src, m)
-    return m
-  }
-  function apply(obj) {
-    if (!obj.isMesh) return
-    const src = obj.material
-    if (
-      !src.isMeshStandardMaterial ||
-      src.transparent ||
-      src.metalness > 0.38 ||
-      (src.onBeforeCompile !== T.Material.prototype.onBeforeCompile && !src.userData.terrain)
-    )
-      return
-    const mat = quick.get(src) || make(src)
-    mat.emissive.copy(src.emissive)
-    mat.emissiveIntensity = src.emissiveIntensity
-    mat.color.copy(src.color).multiplyScalar(1.13)
-    changed.push(obj)
-    original.push(src)
-    obj.material = mat
-  }
-  return (enable, draw) => {
-    if (!enable) return draw()
-    scene.traverseVisible(apply)
-    try {
-      return draw()
-    } finally {
-      for (let i = 0; i < changed.length; i++) changed[i].material = original[i]
-      changed.length = original.length = 0
-    }
-  }
 }

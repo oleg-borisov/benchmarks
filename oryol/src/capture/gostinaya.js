@@ -827,7 +827,7 @@ export async function build({ map, land, baseURL = './gostinaya-capture/', quali
     // instead of processing every moulding and each turned column.
     const geom = stoneMesh.geometry
     if (geom.userData.core)
-      geom.index = q === 'low' && moving && distance > 165 ? geom.userData.core : geom.userData.full
+      geom.index = q === 'low' && moving && distance > 62 ? geom.userData.core : geom.userData.full
   }
   const coverage = survey()
   group.userData.coverage = coverage

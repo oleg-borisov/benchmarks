@@ -812,11 +812,11 @@ export function buildPlaces(map, ground) {
         for (let j = 0; j < n; j++) obstacles.push([u + ((a - u) * j) / n, w + ((b - w) * j) / n, 0.78])
       })
     })
-  group.userData.update = (position, time = 0) => {
+  group.userData.update = (position, time = 0, quick = false) => {
     clock.value = time
     for (const site of group.children) {
       const distance = Math.hypot(position.x - site.position.x, position.z - site.position.z)
-      site.visible = distance < (site.userData.osm === 'n1349255329' ? 510 : 310)
+      site.visible = distance < (site.userData.osm === 'n1349255329' ? 510 : quick ? 71 : 310)
     }
   }
   return group

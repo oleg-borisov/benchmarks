@@ -719,7 +719,8 @@ async function bridgeModel({ land, baseURL = './yubileyny-capture/', quality = '
     const [u, v] = bridge.to(position.x, position.z)
     const dist = Math.hypot(u, Math.max(0, Math.abs(v) - H)) + (moving ? 1 : 0)
     // Hysteresis around the footprint, not its centre: keep both entrances.
-    const next = dist > (level === 0 ? 57 : 69) ? 0 : q === 'low' || dist > (level === 2 ? 26 : 19) ? 1 : 2
+    const horizon = q === 'low' && moving ? 46 : 63
+    const next = dist > horizon + (level === 0 ? -6 : 6) ? 0 : q === 'low' || dist > (level === 2 ? 26 : 19) ? 1 : 2
     if (next !== level) {
       const [a, b] = geometry(next)
       railing.geometry = a

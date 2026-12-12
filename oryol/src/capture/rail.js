@@ -883,6 +883,8 @@ export async function addRail(scene) {
   const locks = new T.Mesh(padlocks(), iron)
   locks.name = 'Свадебные замки · 15.04.2012'
   group.add(locks)
+  locks.geometry.computeBoundingSphere()
+  const lockSite = locks.geometry.boundingSphere.center
   group.add(festoon(wires, lantern))
   group.add(deckSurface([wide, summer, tele, iron, lantern, approach]))
   let x = Infinity,
@@ -890,7 +892,8 @@ export async function addRail(scene) {
     radius = 0,
     wasCulled = false
   group.userData.update = (p, quality = 'balanced', moving = false, dusk = false, frustum = null) => {
-    const r = (quality === 'low' ? 4.5 : quality === 'balanced' ? 7 : 12) * (moving ? 0.8 : 1)
+    locks.visible = !moving || quality !== 'low' || Math.hypot(p.x - lockSite.x, p.z - lockSite.z) < 10
+    const r = (quality === 'low' ? (moving ? 2.3 : 4.5) : quality === 'balanced' ? 7 : 12) * (moving ? 0.8 : 1)
     if (!frustum && !wasCulled && radius === r && (x - p.x) ** 2 + (z - p.z) ** 2 < 1) return
     x = p.x
     z = p.z

@@ -510,6 +510,6 @@ export function traffic(scene, land, solids, view) {
   for (const layer of Object.values(layers)) layer.emit(group)
   group.add(contact(lifts))
   scene.add(group)
-  view?.within(group, [130, 190, 290], 24)
+  view?.within(group, [58, 190, 290], 10)
   return group
 }

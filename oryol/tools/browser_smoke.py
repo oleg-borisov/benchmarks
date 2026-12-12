@@ -106,13 +106,17 @@ def test(browser, url, mobile, folder):
     assert s["prefs"]["quality"] == "auto"
     assert s["render"]["triangles"] > 10000 and s["render"]["calls"] > 15
     # Test the rendered frame rather than demanding wasteful triangle counts.
-    assert p.evaluate("""() => {
+    # Read the composited backing layer, not a WebGL buffer deliberately
+    # discarded after presentation. No need to retain every frame for QA.
+    assert p.evaluate("""async bytes => {
       const probe = document.createElement('canvas'), ctx = probe.getContext('2d')
       probe.width = 32; probe.height = 20
-      ctx.drawImage(document.querySelector('#city'),0,0,32,20)
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:'image/png'}))
+      ctx.drawImage(bitmap,0,0,32,20)
+      bitmap.close()
       const levels = ctx.getImageData(0,0,32,20).data.filter((_,i) => i%4===1)
       return Math.max(...levels)-Math.min(...levels)>60
-    }""")
+    }""", list(p.screenshot(type="png", clip={"x":0,"y":0,"width":200,"height":int(p.viewport_size["height"]*.58)})))
     assert p.evaluate("document.body.scrollWidth <= innerWidth")
     shoot("start")
     p.locator("#enter").click()
@@ -123,6 +127,7 @@ def test(browser, url, mobile, folder):
         idle = snap()["totalFrames"]
         p.wait_for_timeout(420)
         assert snap()["totalFrames"] == idle, "HUD wakes stationary render"
+        assert not snap()["scheduled"], "idle Auto should not poll rAF"
     if mobile:
         # Simultaneous movement on the left and a look gesture on the right.
         cdp = context.new_cdp_session(p)
@@ -199,6 +204,11 @@ def test(browser, url, mobile, folder):
         assert snap()["prefs"]["quality"] == "ultra" and snap()["prefs"]["dusk"]
         shoot("ultra-evening")
         p.locator("[data-option=dusk]").uncheck()
+        p.locator("[data-option=quality]").select_option("native")
+        p.wait_for_timeout(300)
+        native = snap()["draw"]
+        assert native["quality"] == "native" and native["scale"] == 1
+        print("High resolution", native, flush=True)
         p.locator("[data-option=quality]").select_option("balanced")
         assert snap()["prefs"]["quality"] == "balanced"
         p.locator("[data-option=quality]").select_option("auto")
@@ -237,6 +247,19 @@ def test(browser, url, mobile, folder):
             flush=True,
         )
         shoot("view-" + str(place))
+        if place in (1, 6):
+            # Jump to a distant camera, no movement to repair the first view.
+            # The central sky over the square and cathedral must not be clear black.
+            region = {"x": round(size["width"] * .3), "y": 2,
+                      "width": round(size["width"] * .4), "height": 75}
+            assert p.evaluate("""async bytes => {
+              const c = document.createElement('canvas'), ctx = c.getContext('2d')
+              const sky = await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:'image/png'}))
+              ctx.drawImage(sky,0,0,24,12)
+              sky.close()
+              const green = ctx.getImageData(0,0,24,12).data.filter((_,i) => i%4===1)
+              return green.filter(x => x>35).length > .65*green.length
+            }""", list(p.screenshot(type="png", clip=region))), "sky missing after map jump"
     if not mobile:
         # Steady-state render interval on this browser, not a hardware target.
         p.keyboard.down("ArrowRight")

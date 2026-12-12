@@ -650,7 +650,7 @@ function distantTrees(count) {
 // of planted trees. The rest keep a fixed shape and the same world transform.
 // [near count moving/still, near distance moving/still, fine shoots moving/still]
 const tiers = {
-  low: [10, 13, 16, 20, 0, 0],
+  low: [4, 7, 16, 20, 0, 0],
   balanced: [32, 38, 31, 39, 0, 1],
   native: [48, 62, 46, 61, 2, 4],
   ultra: [78, 96, 65, 81, 5, 9],
@@ -714,7 +714,7 @@ function attachCulling(group, records, meshes) {
     candidates.length = 0
     for (const item of records) {
       const d = (x - item.x) ** 2 + (z - item.z) ** 2
-      if (d >= 240 ** 2) continue
+      if (d >= (moving && quality === 'low' ? 152 : 240) ** 2) continue
       // Retain nearby offscreen casters. Padding covers movement between
       // cull updates, including a small camera rotation near the horizon.
       if (camera && d > 17 ** 2 && !frustum.intersectsSphere(item.bounds)) continue

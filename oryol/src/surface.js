@@ -174,12 +174,23 @@ function baseTerrain(scene, map, land, tex) {
       vec2 m = vMapUv;
       vec3 zone=texture2D(landMask,vec2(.5)+(m+vec2(264.,148.))*vec2(1.,-1.)/1680.).rgb;
       if(zone.b<.12) discard;
-      vec3 aggregate=texture2D(map,m/5.15).rgb;
       #ifdef LAMBERT
-      vec3 paving=texture2D(pathMap,m/3.).rgb*vec3(.91,.99,1.045);
-      vec3 turf=mix(texture2D(grass,m/2.5).rgb, texture2D(soil,m/8.).rgb,.46)*vec3(.79,1.15,.59);
-      diffuseColor.rgb*=mix(mix(aggregate*.86,paving,zone.g),turf,zone.r)*(.87+.51*aggregate.g)*zone.b;
+      // Most ground pixels only use a single layer. Evaluate the correct
+      // derivatives outside divergent branches and still blend all seams.
+      vec2 mx=dFdx(m),my=dFdy(m);
+      vec3 base=vec3(0.);
+      if (zone.r < .999 && zone.g < .999)
+        base=textureGrad(map,m/5.15,mx/5.15,my/5.15).rgb*.86;
+      if (zone.r < .999 && zone.g > .001)
+        base=mix(base,textureGrad(pathMap,m/3.,mx/3.,my/3.).rgb*vec3(.91,.99,1.045),zone.g);
+      if (zone.r > .001) {
+        vec3 turf=mix(textureGrad(grass,m/2.5,mx/2.5,my/2.5).rgb,
+                      textureGrad(soil,m/8.,mx/8.,my/8.).rgb,.46)*vec3(.79,1.15,.59);
+        base=mix(base,turf,zone.r);
+      }
+      diffuseColor.rgb*=base*.958*zone.b;
       #else
+      vec3 aggregate=texture2D(map,m/5.15).rgb;
       vec3 other=texture2D(map,mat2(.71,.71,-.71,.71)*m/4.58+vec2(.17,.53)).rgb;
       aggregate=mix(aggregate,other,smoothstep(-.8,1.1,sin(m.x*.34+cos(m.y*.53))+.45*cos(m.y*.45)));
       vec3 paving=texture2D(pathMap,m/3.).rgb*vec3(.91,.99,1.045);
@@ -298,7 +309,8 @@ function baseTerrain(scene, map, land, tex) {
     }
   return (camera, grade, moving = false) => {
     const { x, z } = camera.position
-    const radius = grade === 'low' ? 70 : grade === 'balanced' ? 100 : grade === 'native' ? 163 : 236
+    const radius =
+      grade === 'low' ? (moving ? 18 : 70) : grade === 'balanced' ? 100 : grade === 'native' ? 163 : 236
     for (const t of tiles) {
       const d = Math.hypot(Math.max(t.x0 - x, 0, x - t.x1), Math.max(t.z0 - z, 0, z - t.z1))
       const inset = t.o.geometry.userData
@@ -310,7 +322,7 @@ function baseTerrain(scene, map, land, tex) {
           : d < radius || (inset.graded && d < 160)
             ? t.full
             : t.coarse
-      t.o.visible = d < 480
+      t.o.visible = d < (moving && grade === 'low' ? 236 : 480)
     }
   }
 }
@@ -437,6 +449,7 @@ const riverShader = {
     elapsed: { value: 0 },
     day: { value: 1 },
     reflection: { value: 0 },
+    quick: { value: 0 },
     sunDir: { value: new T.Vector3(-0.84, 0.43, 0.33) },
   },
   vertexShader: `
@@ -452,12 +465,21 @@ const riverShader = {
     varying vec4 projected;
     varying vec3 pos;
     uniform sampler2D tDiffuse;
-    uniform float elapsed,reflection,day;
+    uniform float elapsed,reflection,day,quick;
     uniform vec3 sunDir;
     void main() {
       vec3 ray=normalize(cameraPosition-pos);
       vec2 p=pos.xz;
       float time=elapsed;
+      if(quick>.5){
+        float rip=.42*sin(dot(p,vec2(2.94,5.13))+time*.68+sin(p.y*.82))
+                    +.21*sin(dot(p,vec2(-7.23,9.37))-time*.71);
+        float bend=1.-clamp(ray.y-.015*rip,0.,1.);
+        vec3 c=mix(vec3(.026,.073,.068),vec3(.36,.464,.546),.12+.79*bend*bend*bend);
+        gl_FragColor=vec4((.91+.09*rip)*day*c,1.);
+        #include <colorspace_fragment>
+        return;
+      }
       float ripple=sin(p.x*3.1+p.y*5.2+sin(p.y*1.15)+time*.65)*.45+
         .21*sin(dot(p,vec2(-7.3,17.))+time*1.18)+.15*sin(p.x*24.+p.y*8.-time*.81);
       vec2 wobble=vec2(ripple,cos(dot(p,vec2(5.5,35.))+time*2.)*.19+ripple*.64);
@@ -474,7 +496,7 @@ const riverShader = {
       #include <colorspace_fragment>
     }`,
 }
-function water(scene, land, tex) {
+function water(scene, land, tex, view) {
   const facets = new Faces(),
     banks = new Faces(),
     waterfall = new Faces()
@@ -548,7 +570,8 @@ function water(scene, land, tex) {
     roughness: 0.95,
     vertexColors: true,
   })
-  banks.put(scene, mat, false)
+  const wall = banks.put(scene, mat, false)
+  view?.add(wall, [230, 370, 480], 18)
   const dam = span([-177.29, 31.8], [-151.44, 44.08])
   const p = (u, v, h) => {
     const [x, z] = dam.from(u, v)
@@ -567,7 +590,8 @@ function water(scene, land, tex) {
     )
   }
   waterfall.put(scene, mat, false)
-  return (time, near, enabled, sun, dusk) => {
+  return (time, near, enabled, sun, dusk, quick = false) => {
+    u.quick.value = quick ? 1 : 0
     if (!enabled || !near || wasDusk !== dusk) dirty = true
     wasDusk = dusk
     u.day.value = dusk ? 0.14 : 1
@@ -583,7 +607,7 @@ export function buildSurface(scene, map, land, textures, view) {
   scene.add(paving)
   street(paving, land, textures)
   view?.within(paving, [200, 293, 473], 38)
-  const river = water(scene, land, textures)
+  const river = water(scene, land, textures, view)
   river.update = update
   return river
 }

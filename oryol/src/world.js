@@ -13,7 +13,8 @@ import { buildLife } from './life.js'
 import { buildCathedral, buildSkyline } from './cathedral.js'
 import { buildSuspension } from './suspension.js'
 import { buildBridge } from './bridge.js'
-import { visibility, previewLighting } from './visibility.js'
+import { visibility } from './visibility.js'
+import { travelLight } from './travel.js'
 import { cameraRig } from './lens.js'
 import { nav, Solids, stoops } from './walk.js'
 import map from '../data/map.json'
@@ -96,7 +97,7 @@ export async function makeWorld(canvas, progress, captured = true) {
     for (const t of Object.values(tex)) if (t?.isTexture) t.anisotropy = 1
   }
   const view = visibility()
-  const lighting = previewLighting(scene)
+  const lighting = travelLight(scene, rig.software)
   await step('Рельеф и берега Орлика', 0.37)
   const land = createLand(map, dem, captured),
     solids = new Solids()
@@ -208,7 +209,7 @@ export async function makeWorld(canvas, progress, captured = true) {
     blocks.update(x, z, quality, moving)
     river.update(camera, quality, moving)
     life.grove.userData.update(camera.position, quality, moving, camera)
-    places.userData.update(camera.position, time)
+    places.userData.update(camera.position, time, quality === 'low' && moving)
     bridge.userData.setDusk?.(opts.dusk)
     suspension.userData.setDusk?.(opts.dusk)
     captures.update(camera.position, quality, moving, opts.dusk, camera)
@@ -226,12 +227,13 @@ export async function makeWorld(canvas, progress, captured = true) {
     river(
       time,
       riverVisible(),
-      opts.reflections && (!moving || quality === 'native' || quality === 'ultra'),
+      quality !== 'low' && opts.reflections && (!moving || quality === 'native' || quality === 'ultra'),
       rig.dir,
       opts.dusk,
-      camera,
+      quality === 'low' && moving,
     )
-    lighting(moving && quality === 'low', () => rig.draw(opts, time, force, moving))
+    if (quality === 'low') lighting(opts, () => rig.draw(opts, time, force, moving), camera)
+    else rig.draw(opts, time, force, moving)
   }
   return { scene, rig, route, render, animated, info, land, map, dem, records }
 }

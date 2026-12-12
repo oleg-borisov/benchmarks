@@ -525,3 +525,11 @@ footer {
   text-underline-offset: 3px;
   white-space: nowrap;
 }
+/* Avoid backdrop readback/compositing for every glass button while walking. */
+.quick .round,
+.quick .small,
+.software .round,
+.software .small {
+  backdrop-filter: none;
+  background: #100e0b98;
+}

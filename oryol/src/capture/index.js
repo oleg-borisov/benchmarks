@@ -21,17 +21,22 @@ export async function assemble(scene, options, enabled) {
   const claims = new Set(),
     frustum = new Frustum(),
     clip = new Matrix4()
-  if (enabled)
-    for (const [slug, load] of Object.entries(modules)) {
-      const pack = await load()
-      let result
-      if (slug === 'rail') {
-        const group = await pack.addRail(scene)
-        result = { group, replaces: [], coverage: group.userData.coverage }
-      } else {
-        result = await pack.build({ ...options, baseURL: './' + slug + '-capture/' })
-        scene.add(result.group)
-      }
+  if (enabled) {
+    const entries = Object.entries(modules)
+    // Let the browser overlap distinct atlas requests. Register in fixed order,
+    // so object IDs, collisions and coverage do not depend on network timing.
+    const ready = await Promise.all(
+      entries.map(async ([slug, load]) => {
+        const pack = await load()
+        if (slug !== 'rail') return pack.build({ ...options, baseURL: './' + slug + '-capture/' })
+        const group = await pack.addRail()
+        return { group, replaces: [], coverage: group.userData.coverage }
+      }),
+    )
+    for (let i = 0; i < entries.length; i++) {
+      const slug = entries[i][0],
+        result = ready[i]
+      scene.add(result.group)
       const { group, replaces, coverage } = result
       if (!group?.isGroup || !coverage?.length || !Array.isArray(replaces))
         throw Error('Incomplete survey: ' + slug)
@@ -57,10 +62,10 @@ export async function assemble(scene, options, enabled) {
           slug === 'lenina' || slug === 'garden' || (slug === 'yubileyny' && replaces.length > 1)
             ? group.children
             : [group]
-        const bounds = nodes.map((node) => ({
-          node,
-          ...new Box3().setFromObject(node).getBoundingSphere(new Sphere()),
-        }))
+        const bounds = nodes.map((node) => {
+          const box = new Box3().setFromObject(node)
+          return { node, box, ...box.getBoundingSphere(new Sphere()) }
+        })
         dynamic.push({ group, slug, bounds })
       }
       // Software WebGL emulates every anisotropy tap. One bilinear mip is
@@ -72,25 +77,24 @@ export async function assemble(scene, options, enabled) {
         })
       packs[slug] = group
     }
+  }
   function update(position, quality, moving, dusk, camera) {
-    const cheap = camera && moving && quality === 'low'
+    const cheap = camera && quality === 'low'
     if (cheap)
       frustum.setFromProjectionMatrix(
         clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
       )
-    const radius = quality === 'low' ? 210 : quality === 'balanced' ? 262 : 430
+    const radius = quality === 'low' ? (moving ? 173 : 210) : quality === 'balanced' ? 262 : 430
     for (const { group, slug, bounds } of dynamic) {
       let any = false
-      for (const { node, center, radius: r } of bounds) {
-        const visible =
-          center.distanceTo(position) < r + radius &&
-          (!cheap || frustum.intersectsSphere({ center, radius: r }))
+      for (const { node, box, center, radius: r } of bounds) {
+        const visible = center.distanceTo(position) < r + radius && (!cheap || frustum.intersectsBox(box))
         node.visible = visible
         any ||= visible
       }
       group.visible = any
       if (!any) continue
-      group.userData.update?.(position, quality, moving, dusk, cheap ? frustum : null)
+      group.userData.update?.(position, quality, moving, dusk, cheap && moving ? frustum : null)
       if (slug === 'rail' && Math.hypot(position.x - ALEX.x, position.z - ALEX.z) > 350) group.visible = false
     }
   }

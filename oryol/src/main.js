@@ -83,10 +83,13 @@ async function start() {
     initialPointer = true
   const drawMap = atlas($('#map'), $('#locations'), map, land, visit)
   $('#dem').textContent = dem.meta.credit
+  function wake() {
+    if (!pending) pending = requestAnimationFrame(tick)
+  }
   function mark(redraw = false) {
     if (redraw) force = true
     dirty = true
-    if (!pending) pending = requestAnimationFrame(tick)
+    wake()
   }
   function resize() {
     draw = controller.frame(prefs.quality, 0, 0, false, true)
@@ -100,6 +103,10 @@ async function start() {
     }
     $('#ev').textContent = (prefs.exposure > 0 ? '+' : '') + prefs.exposure + ' EV'
     $('#metrics').hidden = !prefs.stats
+    const quick = prefs.quality === 'auto' || prefs.quality === 'low'
+    for (const key of ['lens', 'sharpness', 'shafts', 'reflections']) {
+      document.querySelector('[data-option="' + key + '"]').disabled = quick
+    }
     $('#torch').setAttribute('aria-pressed', String(prefs.torch))
     $('#crouch').setAttribute('aria-pressed', String(crouched))
   }
@@ -191,8 +198,9 @@ async function start() {
     if (draw.moving) {
       draw = controller.frame(prefs.quality, 0, 0, false, true)
       $('#size').textContent = rig.resize(draw.quality)
-      render({ ...prefs, quality: draw.quality }, simTime, false, false)
     }
+    // The browser is free to discard the drawing buffer between frames.
+    render({ ...prefs, quality: draw.quality }, simTime, false, false)
     // Capture the active drawing buffer, not the overlaid interface.
     canvas.toBlob(
       (blob) => {
@@ -227,12 +235,14 @@ async function start() {
     const dt = last ? Math.min(elapsed / 1000, 0.19) : 1 / 60
     last = now
     const active = mode === 'walk'
+    const animate = active && draw.quality !== 'low' && world.animated()
     const shift = held('ShiftLeft') || held('ShiftRight'),
       down = crouched || held('KeyC')
     const h = active && down ? 1.06 : 1.662
     const x = player.x,
       z = player.z
-    let amount = 0
+    let amount = 0,
+      steering = false
     if (active) {
       simTime += dt
       const turn = (held('ArrowLeft') - held('ArrowRight')) * dt * 1.52
@@ -250,6 +260,7 @@ async function start() {
         c = Math.cos(player.yaw),
         s = Math.sin(player.yaw)
       if (f || r) {
+        steering = true
         amount = route.move(player, (r * c - f * s) * delta, (-r * s - f * c) * delta)
         if (amount) dirty = true
         else if (now > timer) {
@@ -258,7 +269,7 @@ async function start() {
         }
       }
       if (prefs.sound) sound.update(land.shore(x, z))
-      if (world.animated() && now - lastAnimation >= (rig.software ? 850 : 39)) {
+      if (animate && now - lastAnimation >= (rig.software ? 850 : 39)) {
         dirty = true
         lastAnimation = now
       }
@@ -284,7 +295,7 @@ async function start() {
       prefs.quality,
       now,
       elapsed,
-      active && (amount > 0 || changedView || Math.abs(eye - h) > 0.002),
+      active && (steering || amount > 0 || changedView || Math.abs(eye - h) > 0.002),
       force || !active,
     )
     changedView = false
@@ -330,7 +341,12 @@ async function start() {
           ' выз.'
       }
     }
-    if (active && !pending) pending = requestAnimationFrame(tick)
+    // When the view is stable, the direct path freezes ripples and the HUD.
+    // No animation loop, timer or readback. Input always restarts with a
+    // normal first step, rather than one giant delta for the idle period.
+    if (active && (animate || steering || draw.moving || Math.abs(lean) > 0.002 || Math.abs(eye - h) > 0.002))
+      wake()
+    else if (!pending) last = 0
   }
 
   $('#enter').onclick = enter
@@ -401,6 +417,7 @@ async function start() {
     e.preventDefault()
     if (e.repeat) return
     keys.add(key)
+    wake()
     if (key === 'KeyF') e.shiftKey ? fullScreen() : toggleTorch()
     if (key === 'KeyG') {
       prefs.bounce = !prefs.bounce
@@ -430,6 +447,7 @@ async function start() {
         r = Math.max(Math.hypot(x, y), 53)
       strafe = x / r
       forward = -y / r
+      wake()
       $('#stick i').style.transform = 'translate(' + strafe * 39 + 'px,' + -forward * 39 + 'px)'
     } else if (e.pointerId === drag?.id) {
       look(e.clientX - drag.x, e.clientY - drag.y, 0.0043)
@@ -468,6 +486,7 @@ async function start() {
       info: world.info,
       frames,
       totalFrames,
+      scheduled: !!pending,
       fps,
       render: { ...renderer.info.render },
     })

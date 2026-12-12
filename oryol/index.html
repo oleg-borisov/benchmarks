@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#181714" />
+    <title>Орёл · Вечерняя прогулка</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d342c'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23fed399' stroke-width='2' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main>
+      <canvas id="city" tabindex="0" aria-label="Интерактивная трёхмерная прогулка по центру Орла"></canvas>
+      <div id="loading" role="status">
+        <div class="roll"><i></i>ОРЁЛ</div>
+        <progress id="done" value="0" max="1"></progress>
+        <p id="phase">Открываем город</p>
+        <button id="retry" hidden>Обновить</button>
+      </div>
+      <div id="intro" hidden>
+        <header>
+          <h1>Орёл</h1>
+          <p>Вечерняя прогулка</p>
+        </header>
+        <button id="enter" class="primary">
+          <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg><span>Гулять</span>
+        </button>
+        <div class="guide keys">
+          <span><b>WASD</b> Идти</span><span><b>Мышь</b> Обзор</span><span><b>F</b> Фонарь</span
+          ><span><b>Esc</b> Пауза</span>
+        </div>
+        <div class="guide touch-note">Слева движение, справа обзор</div>
+        <div class="tools">
+          <button class="round" data-map aria-label="Карта прогулки" title="Карта · M">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 5.4 9 3l6 2.4L21 3v15.6L15 21l-6-2.4L3 21V5.4ZM9 3v15.6M15 5.4V21" />
+            </svg>
+          </button>
+          <button class="round" data-settings aria-label="Камера и свет" title="Камера и свет">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+              <circle cx="8.5" cy="7" r="2.4" />
+              <circle cx="15.5" cy="17" r="2.4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <section id="walk" hidden>
+        <div id="hud">
+          <button class="round touch" id="torch" aria-label="Фонарь" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M6 6h12v4l-3 3v8H9v-8l-3-3ZM12 3V1M5 4 3 2M19 4l2-2" /></svg>
+          </button>
+          <button class="round touch" id="crouch" aria-label="Присесть" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M6 8l6 6 6-6M5 19h14" /></svg>
+          </button>
+          <button class="round" data-map aria-label="Карта">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 5.4 9 3l6 2.4L21 3v15.6L15 21l-6-2.4L3 21V5.4ZM9 3v15.6M15 5.4V21" />
+            </svg>
+          </button>
+          <button id="pause" class="round" aria-label="Пауза" title="Пауза · Esc">
+            <svg viewBox="0 0 24 24" style="stroke-width: 3"><path d="M8 5v14M16 5v14" /></svg>
+          </button>
+        </div>
+        <div id="stick" class="touch"><i></i></div>
+        <p class="touch" id="swipe">Проведите для обзора</p>
+      </section>
+      <aside id="panel" hidden aria-label="Камера и свет">
+        <div class="bar">
+          <span>Орёл · Пауза</span><button class="round" data-close aria-label="Закрыть">×</button>
+        </div>
+        <h2>Камера и свет</h2>
+        <label
+          >Экспозиция <output id="ev">0 EV</output
+          ><input type="range" min="-2" max="2" step=".1" value="0" data-option="exposure"
+        /></label>
+        <label>Оптика <input type="range" min="0" max="1" step=".05" value=".56" data-option="lens" /></label>
+        <label
+          >Движение камеры <input type="range" min="0" max="1" step=".05" value=".52" data-option="motion"
+        /></label>
+        <label
+          >Резкость <input type="range" min="0" max="1.5" step=".05" value=".55" data-option="sharpness"
+        /></label>
+        <label
+          >Качество
+          <select data-option="quality">
+            <option value="low">Быстро</option>
+            <option value="balanced" selected>Баланс</option>
+            <option value="native">Высокое</option>
+            <option value="ultra">Ультра</option>
+          </select></label
+        >
+        <div class="capture">
+          <button id="still" class="small">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h4l2-3h6l2 3h4v13H3Z" />
+              <circle cx="12" cy="13" r="4" /></svg
+            >Сохранить кадр</button
+          ><small id="size"></small>
+        </div>
+        <label>Сумерки <input type="checkbox" data-option="dusk" /></label>
+        <label>Фонарь <input type="checkbox" data-option="torch" /></label>
+        <label>Рассеянный свет <input type="checkbox" data-option="bounce" checked /></label>
+        <label>Лучи солнца <input type="checkbox" data-option="shafts" checked /></label>
+        <label>Отражения на воде <input type="checkbox" data-option="reflections" checked /></label>
+        <label>Звук <input type="checkbox" data-option="sound" checked /></label>
+        <label>Статистика кадров <input type="checkbox" data-option="stats" /></label>
+        <p class="manual keys">
+          WASD · Ходьба &nbsp; Shift · Быстрый шаг &nbsp; C · Присесть<br />Мышь или стрелки · Обзор &nbsp;
+          Esc · Пауза<br />F · Фонарь &nbsp; G · Рассеянный свет &nbsp; M · Карта<br />P · Кадр &nbsp; Shift +
+          F · Полный экран
+        </p>
+        <p class="manual touch-note">
+          Ведите слева, чтобы идти. Чем дальше от центра, тем быстрее шаг. Проведите справа, чтобы оглядеться.
+        </p>
+        <div class="line">
+          <button data-map>Карта</button><button id="full">На весь экран</button
+          ><button id="about">Источники</button>
+        </div>
+        <div class="actions">
+          <button id="reset" class="small">Сначала</button
+          ><button class="primary" data-resume>Продолжить</button>
+        </div>
+      </aside>
+      <aside id="atlas" hidden aria-label="Карта прогулки">
+        <div class="bar">
+          <span>Орёл · Центр</span><button class="round" data-close aria-label="Закрыть карту">×</button>
+        </div>
+        <h2>Маршрут</h2>
+        <canvas id="map" width="640" height="646" aria-label="Карта улиц, рек и точек прогулки"></canvas>
+        <div id="locations"></div>
+        <footer>
+          Золотая линия: 1,13 км от площади до собора через восточную лестницу моста. Выберите место на карте
+          или в списке.
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+            >© OpenStreetMap contributors</a
+          >
+        </footer>
+        <div class="actions">
+          <button class="small" data-settings>Настройки</button
+          ><button class="primary" data-resume>Продолжить</button>
+        </div>
+      </aside>
+      <aside id="sources" hidden aria-label="Источники">
+        <div class="bar">
+          <span>Орёл · О проекте</span><button class="round" data-settings aria-label="Назад">×</button>
+        </div>
+        <h2>Как собран город</h2>
+        <p>
+          Летняя реконструкция центра. Форма кварталов, мосты и русла рек взяты с карты. Высотная модель
+          сглажена, чтобы убрать из рельефа кроны и крыши.
+        </p>
+        <p>
+          Лицевые фасады улицы Ленина, Богоявленский собор и пешеходные мосты смоделированы вручную по снимкам
+          разных лет. Оттенки, детали и часть размеров оценены. Дальние стены, растительность и малые формы
+          обобщены.
+        </p>
+        <p>
+          Это не съёмка города и не навигатор. Сцена не отражает текущие ремонты, вывески или доступность
+          проходов.
+        </p>
+        <p>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+            >© OpenStreetMap contributors</a
+          >
+          · <a href="./data/map.json" download>Данные карты</a> ·
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>
+        </p>
+        <p id="dem"></p>
+        <p>
+          Материалы и небо:
+          <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven, CC0</a>. Графика:
+          <a href="./THREE-LICENSE.txt">Three.js</a>.
+          <a href="./sources.html" target="_blank" rel="noopener">Объекты и фотоматериалы</a>.
+        </p>
+        <button class="primary" data-resume>Продолжить</button>
+      </aside>
+      <a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+      <p id="message" role="status"></p>
+      <output id="metrics" hidden></output>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

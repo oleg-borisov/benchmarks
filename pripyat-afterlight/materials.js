@@ -349,6 +349,7 @@ Object.assign(Zone, (()=>{
   m.water=new T.MeshPhongMaterial({color:0x56676a,specular:0xbcc0be,shininess:32,side:T.DoubleSide,vertexColors:true});
   if(window.whiteHouseMaterials) window.whiteHouseMaterials(m,pix);
   window.civicMaterials(m,pix);
+  window.wheelBoothMaterials(m,pix);
   return {m,pix,breeze};
  }
  return {materials};

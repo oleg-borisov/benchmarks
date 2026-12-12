@@ -30,6 +30,8 @@ def bundle():
                      'https://creativecommons.org/licenses/by-sa/4.0/\n'
                      'Photo spheres: Omar David Sandoval Sida 2019, CC BY-SA 4.0, resized and recompressed.\n'
                      'Shop: Wendelin Jacober 2016, CC0; Antanana 2013, CC BY-SA 3.0 (rectified crops).\n'
+                     'Wheel booth: Hnapel 2018, CC BY-SA 4.0, perspective-rectified and compressed crops.\n'
+                     'https://commons.wikimedia.org/wiki/File:Pripyat_ferris_wheel_hnapel_02.jpg\n'
                      'Bench scan: MrUnity, CC BY 4.0, converted, scaled, packed. Objaverse, ODC-By 1.0.\n'
                      'Source links and individual license notices accompany the embedded resources.\n-->')
     return text.replace('<head>', '<head>\n'+license_block, 1)

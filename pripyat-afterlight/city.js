@@ -65,23 +65,7 @@ Object.assign(Zone, (()=>{
   for(const a of map.buildings){
     if(skip.has(a.landmark))continue;
     if(a.id==='w769145670'){
-      // The little operator's booth is separately mapped, not a featureless dwelling.
-      const k=w.builder(-106.145,-249.69,.586);
-      k.box(0,.14,0,2.1,.28,2.48,0x897a64,'stone');
-      k.box(0,.74,0,1.84,.99,2.22,0x8c8771,'metal');
-      k.box(0,1.70,0,1.78,1.02,2.16,0x262b29,'glass');
-      k.box(0,2.28,0,1.88,.19,2.26,0x966d42,'rust');
-      k.box(0,2.42,0,2.14,.11,2.49,0x5c5145,'rust');
-      for(const side of [-1,1]){
-        for(let i=0;i<5;i++){
-          k.box(side*.933,1.7,-1.08+i*.54,.054,1.01,.047,0x6d6959,'metal');
-          k.box(-.89+i*.445,1.7,side*1.107,.046,1.03,.06,0x786146,'metal');
-        }
-        for(let i=0;i<17;i++)k.box(-.875+i*.11,.74,side*1.123,.04,.94,.03,0x71694e,'rust');
-        for(const y of [1.18,1.93,2.16])k.box(0,y,side*1.13,1.88,.05,.06,0x827658,'metal');
-        k.box(0,1.16,side*1.13,1.98,.09,.19,0x655a46,'wood');
-      }
-      k.block(0,0,2.12,2.48);continue;
+      window.buildWheelBooth(w);continue;
     }
     const o=bounds(a.points),levels=a.levels||2,apartment=['apartments','residential','dormitory'].includes(a.type);
     const tall=levels>=9;

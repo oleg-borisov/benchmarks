@@ -18,6 +18,27 @@
   function disk(b, x, y, z, radius, thickness, color, material = 'rust', n = 16) {
     b.rod(x, y - thickness/2, z, x, y + thickness/2, z, radius, color, material, n);
   }
+  // The actual A-frame legs are plate girders, not round pipes.
+  function girder(b,x,z,topX,topZ,y,h,side){
+    const dx=topX-x,dy=h-y,dz=topZ-z;
+    const rx=Math.atan2(dz,dy),rz=-Math.atan2(dx,Math.hypot(dy,dz));
+    const L=Math.hypot(dx,dy,dz),cx=(x+topX)/2,cy=(y+h)/2,cz=(z+topZ)/2;
+    const ox=Math.cos(rz),oy=Math.sin(rz),zz=.116;
+    b.box(cx,cy,cz,.362,L,.042,0x927c70,'wheelSteel',0,rx,rz);
+    for(const k of [-1,1]){
+      b.box(cx+ox*.154*k,cy+oy*.154*k,cz,.050,L,zz*2+.055,0x9d8b7f,'wheelSteel',0,rx,rz);
+      b.box(cx,cy,cz+k*zz,.337,L,.029,k===side?0xa2978b:0x827268,'wheelSteel',0,rx,rz);
+    }
+    for(const u of [.035,.118,.282,.515,.736,.916]){
+      const x1=x+dx*u,z1=z+dz*u,y1=y+dy*u;
+      b.box(x1,y1,z1,.364,.084,.257,0x493a2e,'metal',0,rx,rz);
+      for(const k of [-1,1])b.ball(x1+k*.11,y1+.037,z1+side*.142,.028,.022,.018,0x957f6c,'metal');
+    }
+    for(const k of [-1,1]){
+      b.box(x+k*.235,y-.071,z,.087,.113,.28,0x67503c,'wheelSteel');
+      for(const q of [-1,1])b.rod(x+k*.229,y-.125,z+q*.17,x+k*.229,y+.026,z+q*.17,.018,0x544432,'metal',8);
+    }
+  }
   // Opposite benches and open waist-high metal railings under a moulded cap.
   function gondola(b, x, y, i) {
     const base = y - 2.14;
@@ -98,13 +119,8 @@
         const x = t * 5.23;
         b.box(x,.359,3.15*s,1.43,.72,1.32,0xadada4,'concrete');
         b.box(x,.739,3.15*s,.94,.055,.925,iron,'rust');
-        rail(b, [x, .77, 3.15*s], [0, cy, z], .222, 0x985e43, 'rust', 10);
+        girder(b,x,3.15*s,0,z,.77,cy,s);
         rail(b, [x - t*.49, .63, 3.15*s], [0, cy-.44, z], .056, iron);
-        for (let h=1; h<6; h++) {
-          const k = h / 6;
-          rail(b, [x*(1-k), .77 + k*(cy-.77), (3.15-1.4*k)*s],
-            [x*(1-k-.011), .77 + (k+.011)*(cy-.77), (3.15-1.4*(k+.011))*s], .241, umber, 'rust', 10);
-        }
         rail(b, [x,.77,3.15*s], [0, 3.12, 2.85*s], .054, 0x83533c);
         b.block(x,3.15*s,1.43,1.32);
       }

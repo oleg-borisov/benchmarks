@@ -541,6 +541,64 @@
         "assignment of terrace and service entrance to specific wings",
         "positions and dimensions of castle, play hut and tyre frame on grounds"
       ]
+    },
+    {
+      "osm": "w84141772",
+      "label": "Музыкальная школа",
+      "evidence": "Kurchatova 4А, type 224-2-2: published prototype elevation (1970), documented Music relief (1976), school entrance and grilles (August 2008), frontal and oblique photographs, architecture anchored to both OSM artwork endpoints",
+      "source": [
+        "https://www.openstreetmap.org/way/84141772",
+        "https://www.openstreetmap.org/way/782575242",
+        "https://photobuildings.com/object/298496/",
+        "https://tipdoc.ru/catalog/14070/1635007/",
+        "https://www.commander1024.de/wordpress/wp-content/uploads/2020/12/litovchenko-i-s.pdf#page=6",
+        "https://mikhed.com/en/world/2008-08-zone-pripyat.html",
+        "https://www.chernobyl.one/pripyat-music-school/",
+        "https://commons.wikimedia.org/wiki/File:Pripjat_2019_14.jpg"
+      ],
+      "unknown": [
+        "exterior only; depth and colour of the relief, attribution of dimensions, presumed glazing of side and hidden elevations, exact roof heights, threshold, doorway condition and pavement in 2010",
+        "auxiliary link w777845364 and barrier w773902804 are modeled from plan only; their external finish and height are estimates and no interior passage is inferred"
+      ]
+    },
+    {
+      "osm": "w84141730",
+      "label": "Детский сад № 2 «Ивушка»",
+      "evidence": "20-edge w84141730 at Druzhby Narodov 7-A inside named w776620966. DomoPhoto 328806 (1976), 328845 (1980 or later): grouped blue frames, checker frieze, end-wall motif, willow and corrugated shelter. Ikarus280, published 2021-04-26: local slab failure, masonry, rails. See tools/IVUSHKA.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141730",
+        "https://www.openstreetmap.org/way/776620966",
+        "https://www.openstreetmap.org/way/776378241",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/256985/",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/photo/328806/",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/photo/328845/",
+        "https://old-lighting.ru/ru/excursions/ekskursiya-v-pripyat-chast-3-1"
+      ],
+      "unknown": [
+        "exact year represented, design designation, colours and hidden elevations",
+        "precise dimensions and surviving state of yard features, symbols and stairs",
+        "which wing failed, how much and when; no indoor access"
+      ]
+    },
+    {
+      "osm": "w84141269",
+      "label": "Неврологическое отделение МСЧ‑126",
+      "evidence": "Named two-storey, four-corner envelope. West arcade and elevations matched to archive 15/31, oblique 16 and exterior 03 (EXIF 2014-08-23). Two walkable flights, four tiled piers, mosaic strips, recessed multipart glazing and six south vents.",
+      "source": [
+        "NEUROLOGY.md",
+        "https://www.openstreetmap.org/way/84141269",
+        "https://static.wikia.nocookie.net/pripyat/images/6/6a/При5_мсч-126_нев_03.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/d/de/При5_мсч-126_нев_15.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/b/b4/При5_мсч-126_нев_16.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/1/12/При5_мсч-126_нев_31.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/8/88/При5_мсч-126_нев_08.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/b/b3/При5_мсч-126_нев_30.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/4/4f/При5_мсч-126_нев_37.jpg/revision/latest?path-prefix=ru&format=original"
+      ],
+      "unknown": [
+        "Heights, camera calibration, stair projections, secondary openings, vegetation and date of individual losses are inferred. Camera residuals are in-sample, not a survey.",
+        "East wall undeciphered, closed without assumed windows. The gallery is exterior; no interior plan or signage reconstructed."
+      ]
     }
   ],
   "otherObjects": [

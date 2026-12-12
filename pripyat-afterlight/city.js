@@ -70,12 +70,14 @@ Object.assign(Zone, (()=>{
     if(window.buildGoldfish?.(w,a))continue;
     if(skip.has(a.landmark))continue;
     if(a.id==='w291269234'){window.buildSchoolOne(w,a);continue;}
+    if(window.buildMusicSchool?.(w,a))continue;
     if(a.id==='r2815667'){window.buildSchoolFour(w,a);continue;}
     if(a.id==='r7618286'){window.buildSchoolTwo(w,a);continue;}
     if(a.id==='r2815251'){window.buildSchoolThree(w,a);continue;}
     if(window.buildHospital126?.(w,a))continue;
     if(window.buildChildrensClinic?.(w,a))continue;
     if(window.buildSolnechny?.(w,a))continue;
+    if(window.buildNeurology?.(w,a))continue;
     if(window.buildHospitalEast?.(w,a))continue;
     if(window.buildYubileyny?.(w,a))continue;
     if(a.id==='r3864267'){window.buildSchoolFive(w,a);continue;}
@@ -97,6 +99,7 @@ Object.assign(Zone, (()=>{
     if(window.buildYablonka?.(w,a))continue;
     if(window.buildGoldenKey?.(w,a))continue;
     if(window.buildFriendship?.(w,a))continue;
+    if(window.buildIvushka?.(w,a))continue;
     if(window.buildKulttovary?.(w,a))continue;
     if(window.buildNeighborhoodShop?.(w,a))continue;
     if(window.buildMarket?.(w,a))continue;
@@ -260,6 +263,8 @@ Object.assign(Zone, (()=>{
     // Retain a single spatial tree record. The renderer selects a 3D prototype
     // using the camera distance rather than planting a new set after each move.
     const yaw=random()*Math.PI*2, shade=.76+random()*.23;
+    // Reject saplings on the entrance slabs after consuming the same seed.
+    if(w.musicApron&&w.field.contains(w.musicApron,x,z))return;
     const variant=Math.abs(Math.floor(x*27.37+z*13.9))%3;
     (w.trees ||= []).push({x,z,h,type,yaw,shade,variant});
     if(h>=3.3&&near){
@@ -338,6 +343,9 @@ Object.assign(Zone, (()=>{
       }
     }
   }
+  // Keep the paving type during the tree lottery. The near-field pass may
+  // then skip the threshold; local slab joints already have modeled growth.
+  if(w.musicApron)w.musicApron.kind='covered';
   w.flush();
  }
  return {cityGround,town,furniture,vegetation,plant,streetWidth};

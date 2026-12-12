@@ -96,14 +96,26 @@
         21:'wwGg',24:'WwGg',27:'wSww',30:'GgWw',32:'GgwwwgG'.repeat(4),34:'WW',36:'wSw',38:'WWWW',40:'wSw',42:'WW',
         43:'Ww',45:'wSw',47:'WWWW',49:'wSw',51:'WW',53:'GgwwwgG'.repeat(2)}},
     w84141352:{family:'pinwheel',evidence:'outline',analog:'w84141825',wall:0xd5cdbf,band:0xaf826e,approach:true},
-    w84141873:{family:'slab',evidence:'outline',analog:'w84141522',wall:0xd8d2c5,end:0xac7a68,n:4,main:-2.54,air:true},
-    w84141302:{family:'slab',evidence:'outline',refs:[454660,454659],analog:'w84141522',wall:0xddd5c5,end:0xad7866,n:4,main:.60,air:true},
-    w84141591:{family:'court60',evidence:'outline',refs:[298666],analog:'w84141956',wall:0xd7d3c7,band:0xab806f,
-      runs:{1:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',3:'wwSwwwwS'.repeat(4)},masts:true},
+    // Two cross-street views per court and a separate check on the avenue.
+    // These are photographic *elevations*, not an identification of a
+    // series or a door survey. See tools/RESIDENTIAL-AVENUE.md.
+    w84141873:{family:'court60',evidence:'photo',archive:['M115','M211','M212'],seen:[1,5],
+      avenue:'stepped',porch:5,balcony:1,wall:0xe1ded1,end:0xb78a76,band:0xcac2ae,blue:0x667474,
+      runs:{1:'gGgGgGgGgGgGgG',3:'W',5:'WRSwwSwwwwSwwSRW',7:'W'}},
+    w84141302:{family:'court60',evidence:'photo',refs:[454660,454659],archive:['M115','M202','M211'],seen:[1,3],
+      avenue:'ribbon',porch:1,balcony:3,wall:0xddd8ca,end:0xb38b76,band:0xbfb8a7,blue:0x746a5d,
+      runs:{1:'WRSwwSwwwwSwwSRW',3:'WgGgGgGgGgGgGgGW'}},
+    w84141591:{family:'court60',evidence:'photo',refs:[298666],archive:['M115','M202'],seen:[1,3],
+      avenue:'court',porch:3,balcony:1,wall:0xe3ded1,end:0xb18a74,band:0xb88170,blue:0x6d7069,
+      runs:{1:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',3:'WRSwwwSRRwSwwwSwwSwwwSwRRSwwwSRW'}},
     w529047134:{family:'court60',evidence:'photo',refs:[298658],archive:['K1601','K1604','K1612'],seen:[0,3],
       wall:0xd8d3c7,band:0xd2cabb,runs:{0:'WwwwGggGwwwwRwwRwwwwGggGwwwW',2:'WwSwwwSww'.repeat(4),3:'GggG'},masts:true},
-    w84141878:{family:'court60',evidence:'outline',refs:[298997],analog:'w84141956',wall:0xd6d2c5,band:0xb28770,
-      runs:{0:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',2:'wWwSwwSw'.repeat(4)},masts:true}
+    // Only the upper strips and gable of #7 are legible above the trees.
+    // Keep an explicit qualifier for the lower levels and inferred entry run.
+    w84141878:{family:'court60',evidence:'photo',refs:[298997],archive:['M115','M205','M210','M212'],
+      seen:[0,2,3],partial:'upper floors, south-east gable and roof',avenue:'boulevard',porch:2,balcony:0,
+      wall:0xddd7c8,end:0xb37865,band:0xb38270,blue:0x726456,
+      runs:{0:'WgGgGgwWWwgGgGgGgGgGgGwWWwgGgGgW',2:'WRSwwwSRRwSwwwSwwSwwwSwRRSwwwSRW'}}
   };
   const address = {
     ...secondSurvey,
@@ -1511,7 +1523,132 @@
     }
   }
 
+  // Three-lane galleries and the shorter, single-ribbon blocks. Only the
+  // groups, gables and roof rhythms are observable at this scale. Door
+  // hardware, corrosion and all dimensions of the secondary parts are
+  // reconstruction. Work on the actual polygon edge, including the step at #8.
+  function avenueRoof(c) {
+    const {L,box,H,avenue}=c;
+    const step=avenue==='stepped',z=step?-6.34:-4.88;
+    // The aligned pale stacks occur in pairs either side of the centre
+    // seam. The two terminal clusters are staggered, not extra stair huts.
+    const stations=L>80?[.141,.267,.382,.5,.619,.737,.856]:[.246,.5,.754];
+    for(const t of stations){
+      const x=L*t;
+      for(const side of directions){
+        const back=z+side*.963;
+        box(x,H+.394,back,2.573,.553,.793,0x97907f,'concrete');
+        box(x,H+.716,back,2.688,.117,.946,0x453e34,'dark');
+        for(const half of directions)box(x+.671*half,H+.819,back,1.235,.117,1.03,0xb0a895,'stone');
+      }
+    }
+    for(const side of directions){
+      const x=L*(.5+side*(L>80?.432:.401));
+      for(const d of directions)vent(c,x+side*d*.467,z+d*2.589,.574,1.766);
+      box(x-side*1.761,H+.483,z-.067,1.847,.744,1.798,0x837969,'aggregate');
+      box(x-side*1.761,H+.946,z-.067,2.055,.186,1.962,0xafa790,'metal',0,-.071);
+    }
+  }
+
+  function avenuePorch(c,x,span) {
+    const {box,b,blue}=c;
+    // Independent folded caps and stays rather than a painted entrance.
+    box(x,2.701,1.491,2.691,.216,.063,blue,'metal');
+    box(x,2.825,1.515,2.759,.044,.127,0x938a76,'metal');
+    for(const side of directions){
+      const px=x+side*Math.min(1.148,span*.412);
+      b.rod(px,2.173,.063,px,2.584,1.21,.029,iron,'rust');
+      box(px,2.159,.061,.16,.265,.069,0x786355,'metal');
+      box(x+side*1.268,.158,.857,.119,.306,.559,0x807566,'concrete');
+      box(x+side*.936,1.379,.035,.092,2.422,.089,blue,'metal');
+    }
+    // Drain flush with the last tread. Each slot is a shadow-casting web.
+    box(x,.026,1.533,2.153,.047,.293,0x393631,'dark');
+    for(let i=-5;i<=5;i++)box(x+i*.191,.061,1.533,.036,.027,.275,0x716558,'rust');
+    // The right leaf is open at 0.4 rad; mount its pull in that frame.
+    box(x+.698,1.169,-.465,.058,.448,.097,0x998e75,'metal',.4);
+  }
+
+  function avenueGallery(c,left,span,pattern,i,j,z) {
+    const {box,b,base,pitch,n,tint,shade,R,avenue}=c;
+    const x=left+span/2,y=base+j*pitch;
+    // At Lesi Ukrainky 8 the projecting front is part of the footprint.
+    // Do not push another full balcony out in front of this ledge.
+    const reach=avenue==='stepped'?.078:.885;
+    const depth=reach-z,mid=(z+reach)/2;
+    const start=i===0||!/[Gg]/.test(pattern[i-1]);
+    const end=i===pattern.length-1||!/[Gg]/.test(pattern[i+1]);
+    const panel=shade(avenue==='boulevard'?0xbeb9ac:0xcac5b9,.924+R()*.115);
+    box(x,y,mid,span-.005,.167,depth+.093,0x928e84,'stone');
+    box(x,y+.051,reach+.067,span-.012,.079,.077,0xbeb7a7,'concrete');
+    box(x,y+.563,reach,span-.031,.795,.112,panel,'ribs');
+    box(x,y+.983,reach,span-.018,.065,.167,0x989287,'stone');
+    b.rod(left,y+1.127,reach+.026,left+span,y+1.127,reach+.026,.024,0x6a5a4f,'rust');
+    for(const side of directions){
+      const px=x+side*(span*.5-.135);
+      box(px,y+1.051,reach+.021,.047,.153,.056,iron,'metal');
+      if(j<2){
+        box(px,y+.538,reach+.061,.059,.76,.019,0xaaa18f,'concrete');
+        if((i*3+j+side+2)%7===0)box(px+.032,y+.309,reach+.078,.049,.46,.017,0x775241,'rust');
+      }
+    }
+    if(start||pattern[i]==='g'){
+      box(left+.047,y+pitch/2,mid,.096,pitch-.006,depth+.132,start?tint:0xbcb2a0,'aggregate');
+      box(left+.046,y+pitch/2,reach+.058,.13,pitch-.021,.068,0x9e988c,'stone');
+    }
+    if(end)box(left+span-.058,y+pitch/2,mid,.124,pitch-.006,depth+.135,tint,'aggregate');
+    if(j===n-1){
+      box(x,y+pitch-.059,mid,span+.022,.166,depth+.294,0x9f9a89,'concrete');
+      box(x,y+pitch+.034,reach+.157,span+.021,.083,.087,0x63554a,'metal');
+    }
+  }
+
+  function avenueFacade(c) {
+    const {L,ix,n,pitch,base,box,band,H,tint}=c,pattern=c.runs[ix];
+    const attic=base+n*pitch,high=H+.18-attic;
+    if(!pattern){
+      const cut=Math.max(1,Math.round(L/3.2));
+      for(let i=0;i<cut;i++)for(let j=0;j<n;j++)
+        bay(c,i*L/cut,L/cut,j,'blank',L>7?c.end:tint);
+      if(L>7){
+        for(let j=0;j<n;j++)box(L/2,base+j*pitch+.016,.021,L-.021,.046,.069,0x7d695b,'concrete');
+        box(L/2,attic+high/2,.016,L-.015,high-.014,.055,c.end,'aggregate');
+      }
+      return;
+    }
+    if(ix===c.balcony)avenueRoof(c);
+    const step=L/pattern.length;
+    for(let i=0;i<pattern.length;i++){
+      const left=i*step,x=left+step/2,token=pattern[i];
+      const core=token==='S',inset=/[gG]/.test(token);
+      const z=inset?(c.avenue==='stepped'?-1.307:-.495):0;
+      for(let j=0;j<n;j++){
+        const y=base+j*pitch,rail=token==='R'&&j>0;
+        const kind=core?'stair':rail||token==='G'?'loggia':'window';
+        const width=core?1.194:kind==='loggia'?2.287:token==='W'?1.975:1.381;
+        bay(c,left,step,j,kind,core?0xbab4a5:tint,width,z);
+        if(core){
+          if(!j)avenuePorch(c,x,step);
+          else{
+            box(x,y+1.207,.034,width+.195,.097,.157,0x8e8375,'stone');
+            box(x,y+.136,.087,width+.247,.068,.229,0x948873,'metal',0,.112);
+          }
+          continue;
+        }
+        if(inset)avenueGallery(c,left,step,pattern,i,j,z);
+        else if(rail)gallery(c,x,y,0,step-.155,1.071,'rail',j===n-1);
+        else if(j===0&&i%3===0)windowWell(c,x,step);
+      }
+      box(x,attic+high*.5,.014,step-.027,high-.017,.059,band,'aggregate');
+      if(core||(!inset&&i%3===2)){
+        box(x,attic+high*.442,.054,.492,.164,.037,dark,'dark');
+        box(x,attic+high*.442-.102,.069,.535,.035,.165,grey,'metal');
+      }
+    }
+  }
+
   function surveyedRun(c) {
+    if(c.avenue)return avenueFacade(c);
     facadeRun(c,c.runs[c.ix]);
   }
 

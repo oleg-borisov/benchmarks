@@ -37,7 +37,7 @@ for(const relief of [false,true]){
  global.location={search:relief?'?terrain=survey':''};
  const m={},scene=new THREE.Scene(),f=new Zone.Field(),w=new Zone.World(scene,m,f);
  f.stepAt=(x,z)=>x>99?.21:0;
- for(const k of ['stone','plaster','wood','rust','metal','concrete','dark','road','vitre','trail','earth','paving'])
+ for(const k of ['stone','plaster','wood','rust','metal','concrete','dark','road','vitre','trail','earth','paving','grass'])
    m[k]=new THREE.MeshStandardMaterial({side:THREE.DoubleSide});
  assert(!goldfishTrails(w,avenue));
  // Use the real road/terrain implementation, including its legacy join to

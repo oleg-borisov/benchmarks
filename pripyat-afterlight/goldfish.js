@@ -48,15 +48,64 @@
      const c=max(1.11,1+ux*vx+uz*vz);
      return [x+r*(ux+vx)/c,z+r*(uz+vz)/c];
    };
-   const stations=P.map((_,i)=>({left:-.781+.041*sin(i),right:.765+.032*cos(i)}));
+   const stones=w.builder(),stops=P.map((p,i)=>{
+     const variation=sin(p[0]*.714+p[1]*.726);
+     return {left:-.781+.028*variation,right:.765+.032*variation};
+   });
+   const tone=(x,z)=>sin(x*.159+z*.149)*.56+sin(x*.584+z*.237)*.31;
+   const mix=(x,y,t)=>x+(y-x)*t;
+   const seedAt=(x,z,salt)=>{
+     const n=sin(x*14.738+z*79.633+salt*13.487)*27547.931;
+     return n-Math.floor(n);
+   };
+   const palette=[0x998365,0xa48d6d,0xaa9575,0xa99272,0xb09d80,0xa38c69];
+   const edgePalette=[0x9a8f69,0xb3a47a,0xbbaa84,0xa6976d];
    for(let i=1;i<P.length;i++){
      const strip=(p,q,u=p,v=q)=>[offset(i-1,p),offset(i-1,q),offset(i,v),offset(i,u)];
      w.field.register(strip(-1.52,1.52),'trail');
-     w.parcel(strip(-1.496,1.496),.029+lift,'earth',0xd3c599,3.54);
-     for(const side of ['left','right']){
-       const A=stations[i-1][side],B=stations[i][side],r0=.252+r(i)*.068,r1=.252+r(i+1)*.068;
-       w.parcel(strip(A-r0,A+r0,B-r1,B+r1),.048+lift,'trail',0xa48a68,1.97);
-       w.parcel(strip(A-r0*.57,A+r0*.46,B-r1*.57,B+r1*.46),.055+lift,'trail',0xd5c4a0,1.734);
+     const L=hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),div=Math.max(1,Math.ceil(L/1.26));
+     const xy=(t,r)=>{
+       const [p,q]=[offset(i-1,r),offset(i,r)];
+       return [mix(p[0],q[0],t),mix(p[1],q[1],t)];
+     };
+     const row=(t)=>{
+       const [x,z]=xy(t,0),noise=tone(x,z),front=lift?Math.sin(Math.PI*(1-t)*.5)*lift:0;
+       return {xz:[x,z],edge:1.415+.077*noise,spread:.28+.052*noise,
+         left:mix(stops[i-1].left,stops[i].left,t)+noise*.047,
+         right:mix(stops[i-1].right,stops[i].right,t)-noise*.042,
+         lift:front};
+     };
+     const tile=(t,s,u,v,w0,w1,height,mat,color,scale)=>{
+       const ring=[xy(t,u),xy(t,v),xy(s,w1),xy(s,w0)],first=row(t),last=row(s);
+       const y=[height+first.lift,height+first.lift,height+last.lift,height+last.lift],
+          line=ring.map(([x,z],i)=>[x,y[i],z]),uv=ring.map(p=>p.map(c=>c/scale));
+       w.triangle(mat,line[0],line[2],line[1],uv[0],uv[2],uv[1],color);
+       w.triangle(mat,line[0],line[3],line[2],uv[0],uv[3],uv[2],color);
+     };
+     for(let j=0;j<div;j++){
+       const t=j/div,s=(j+1)/div,F=row(t),G=row(s),
+        [x,z]=xy((t+s)*.5,0),n=seedAt(x,z,0);
+       tile(t,s,-F.edge,F.edge,-G.edge,G.edge,.029,'earth',edgePalette[Math.floor(n*edgePalette.length)],3.54);
+       for(const side of ['left','right']){
+         const A=F[side],B=G[side],p=palette[Math.floor(seedAt(x,z,side==='left'?2:3)*palette.length)];
+         tile(t,s,A-F.spread,A+F.spread,B-G.spread,B+G.spread,.049,'trail',p,1.97);
+         // A few partly exposed stones keep the soft compacted core visible.
+         for(let m=0;m<2;m++){
+           const u=seedAt(x,z,m+8+(side==='left'?0:4)),v=seedAt(x,z,m+18);
+           if(u<.61)continue;
+           const [a,b]=xy(t+(s-t)*v,mix(A,B,v)+(u-.82)*.37);
+           const q=.014+v*.046;
+           stones.box(a,.051,b,q*(1+u),.009+u*.013,q*.79,p,'stone',u*11,0,(v-.5)*.49);
+         }
+       }
+       if(n>.48){
+         const t0=t+(s-t)*n;
+         for(let k=0;k<2;k++){
+           const rand=seedAt(x,z,k+25),[a,b]=xy(t0,(rand-.5)*.58);
+           const H=.16+.18*rand;
+           stones.plane(a,H*.52,b,.19+.19*n,H,0x958859,'grass',rand*Math.PI*2);
+         }
+       }
      }
    }
    return true;

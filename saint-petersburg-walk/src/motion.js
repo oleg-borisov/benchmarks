@@ -2,7 +2,7 @@ import { clamp } from './geography.js'
 
 export function controls({canvas,player,ui,options,settings,map}) {
   const keys=new Set(), touch={}, joy=document.querySelector('#joystick'),stick=document.querySelector('#stick')
-  let side=0,forward=0,drag=null,eye=1.69,phase=0,speed=0, lastLock=0, newLock=false
+  let side=0,forward=0,drag=null,eye=1.69,phase=0,speed=0, lastLock=0, newLock=false, atSquareEdge=false
   function active(){return ui.isPlaying()&&!map()?.isOpen()}
   async function lock() {
     if(matchMedia('(pointer:coarse)').matches||!canvas.requestPointerLock||!active())return
@@ -110,7 +110,11 @@ export function controls({canvas,player,ui,options,settings,map}) {
       speed=TOWARDS(speed,Math.min(1,d)*(crouch?1.38:hurry?6.6:2.55),dt*16)
       const v=d>0?speed*dt/d:0
       const x=player.x,z=player.z
-      collider.move(player,v*(s*Math.cos(a)-f*Math.sin(a)),v*(-f*Math.cos(a)-s*Math.sin(a)))
+      const dx=v*(s*Math.cos(a)-f*Math.sin(a)),dz=v*(-f*Math.cos(a)-s*Math.sin(a))
+      const outside=d>0&&v>0&&collider.limit&&!collider.limit.contains(x+dx,z+dz,.34)
+      if(outside&&!atSquareEdge)ui.toast('Граница прогулки по Дворцовой площади')
+      atSquareEdge=outside
+      collider.move(player,dx,dz)
       const step=Math.hypot(player.x-x,player.z-z)
       const prev=Math.floor(phase/Math.PI)
       phase+=step*(hurry?2.45:3.85)

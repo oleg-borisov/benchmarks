@@ -1,3 +1,4 @@
+import { initialPlace } from './places.js';
 import './gallery.css';
 
 // This is deliberately labelled as a gallery. The stills are local renders of
@@ -105,7 +106,6 @@ export function openGallery({ canvas, places, openMap, goTo }) {
     if (Math.abs(x)>42 && Math.abs(x)>Math.abs(y)*1.4) navigate(x<0 ? 1 : -1);
     drag = null;
   });
-  const start = Math.trunc(Number(new URLSearchParams(location.search).get('place'))) || 0;
-  choose(Math.max(0, Math.min(places.length-1, start)));
+  choose(initialPlace(new URLSearchParams(location.search).get('place')));
   return { choose, getIndex: () => selected };
 }

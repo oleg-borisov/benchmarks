@@ -49,7 +49,8 @@ class Index {
   near(x, z) { return this.cells.get(key(Math.floor(x / 28), Math.floor(z / 28))) || [] }
 }
 export class Walkable {
-  constructor() {
+  constructor(limit) {
+    this.limit=limit
     this.walls = new Index()
     this.water = new Index()
     this.bridges = new Index()
@@ -69,7 +70,8 @@ export class Walkable {
   }
   clear(x, z, radius = .34) {
     const [a,b,c,d] = extent
-    if (x < a || z < b || x > c || z > d || this.inWater(x,z)) return false
+    if (!Number.isFinite(x)||!Number.isFinite(z)||x < a || z < b || x > c || z > d ||
+      (this.limit&&!this.limit.contains(x,z,radius))||this.inWater(x,z)) return false
     for (const p of this.bollards.near(x,z)) {
       if ((x-p.x)**2 + (z-p.z)**2 < (p.radius+radius)**2) return false
     }

@@ -60,7 +60,7 @@ def benchmark():
         page.goto(f"http://127.0.0.1:{server.server_port}/?diagnostics&quality=balanced")
         page.wait_for_function("window.walkTest?.ready", timeout=120000)
         frames = []
-        for index in (0, 3, 5, 8, 9, 6):
+        for index in (0, 1, 2, 4, 5, 6):
             frames.extend(page.evaluate(ROUTE, index))
         size = page.locator("#world").evaluate("canvas => [canvas.width, canvas.height]")
         browser.close()

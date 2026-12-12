@@ -1,35 +1,17 @@
 import './map.css';
 import { coverageStyles, readCoverage } from './src/mapCoverage.js';
 
-// Local metres (east, south) from the column on Palace Square.
-const bounds = [-1219, -876, 1231, 1100];
-const [west, north, east, south] = bounds;
-const spanX = east - west, spanZ = south - north;
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const labels = [
-  ['Н Е В А', -154, -527, -.50, 1, 'water'],
-  ['Большая Нева', -851, 75, -.64, 1, 'water'],
-  ['Невский проспект', 380, 363, .24, 1, 'street'],
-  ['Марсово поле', 883, -469, 0, 1, 'park'],
   ['Зимний дворец', -102, -151, -.62, 1.35],
-  ['Исаакиевский собор', -541, 552, 0, 1.6],
-  ['Дворцовый мост', -430, -236, .94, 1.7, 'street'],
-  ['Казанский собор', 506, 512, 0, 1.65],
-  ['Адмиралтейство', -448, 120, -.63, 1.45],
-  ['Летний сад', 1107, -560, -1.13, 1.8, 'park'],
-  ['Александровский сад', -502, 292, -.65, 1.9, 'park'],
-  ['Миллионная ул.', 443, -498, -.67, 1.9, 'street'],
-  ['Гороховая ул.', 33, 755, .89, 2, 'street'],
-  ['Спас на Крови', 726, -114, 0, 2],
-  ['Биржа', -629, -488, -.59, 2],
-  ['Дворцовая наб.', 226, -512, -.62, 2.8, 'street'],
-  ['Мариинский дворец', -353, 912, 0, 2.5],
-  ['Большая Морская ул.', -249, 625, -.68, 3, 'street'],
+  ['Главный штаб', 31, 130, 0, 1.6],
+  ['Дворцовая площадь', -76, 33, 0, 1],
 ];
-
 // Paint the OSM layers only while the map is open. The cached atlas keeps panning
 // independent of the number of paths, without retaining its texture during play.
-function atlas({ areas, roads, buildings, props = [] }, coverage) {
+function atlas({ areas, roads, buildings, props = [] }, coverage, limit) {
+  const [west,north,east,south]=limit.bounds;
+  const spanX=east-west,spanZ=south-north;
   const tile = document.createElement('canvas');
   tile.width = Math.round(spanX); tile.height = Math.round(spanZ);
   const c = tile.getContext('2d', { alpha: false });
@@ -73,20 +55,27 @@ function atlas({ areas, roads, buildings, props = [] }, coverage) {
     const fill = model ? coverageStyles[model].color : item.name ? '#838986' : '#64717b';
     polygon(item, fill, '#243542');
   });
+  // Show the real boundary without inventing a fence in the 3D world.
+  c.beginPath(); c.rect(west,north,spanX,spanZ);
+  for(const ring of limit.rings){path(ring);c.closePath();}
+  c.fillStyle='#0a1a29ac'; c.fill('evenodd');
+  c.beginPath();
+  for(const ring of limit.rings){path(ring);c.closePath();}
+  c.strokeStyle='#e6c997'; c.lineWidth=1.5; c.setLineDash([6,4]); c.stroke();
   return tile;
 }
 
 const mapMarkup = `
   <header class="map-header">
-    <h2 id="map-title">Карта центра</h2>
-    <p>Выберите место из списка или точку на карте.</p>
+    <h2 id="map-title">Дворцовая площадь</h2>
+    <p>Граница прогулки отмечена пунктиром.</p>
     <button class="circle" data-nav="close" aria-label="Закрыть карту" title="Закрыть карту (Esc)">
       <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
     </button>
   </header>
   <div class="map-content">
     <div class="map-drawing">
-      <canvas tabindex="0" aria-label="Карта Петербурга. Стрелки сдвигают карту, плюс и минус меняют масштаб. Выберите место из списка, чтобы переместиться."></canvas>
+      <canvas tabindex="0" aria-label="Карта Дворцовой площади. Стрелки сдвигают карту, плюс и минус меняют масштаб. Выберите место из списка, чтобы переместиться."></canvas>
       <span class="map-north" aria-hidden="true">С<svg viewBox="0 0 24 24"><path d="M12 1 4 22l8-5 8 5Z"/></svg></span>
       <div class="map-controls">
         <button data-nav="here" title="Где я" aria-label="Показать моё место">
@@ -104,7 +93,7 @@ const mapMarkup = `
   </div>
   <div class="map-coverage" hidden>
     <div class="map-coverage-key"></div>
-    <p>Категории показывают, как сделаны модели, а не точность обмеров. <a href="./data/building-inventory.json" target="_blank" rel="noopener noreferrer">Полный реестр контуров</a></p>
+    <p>Легенда показывает общий охват сцены, включая фон за границей прогулки. <a href="./data/building-inventory.json" target="_blank" rel="noopener noreferrer">Полный реестр контуров</a></p>
   </div>
   <footer class="map-footer">
     <span class="map-heading"><svg viewBox="0 0 24 24"><path d="M12 1 3 22l9-4 9 4Z"/></svg>Вы здесь</span>
@@ -112,7 +101,9 @@ const mapMarkup = `
     <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
   </footer>`;
 
-export function setupMap({data, places, player, ui, onOpen, onClose, onTravel}) {
+export function setupMap({data, places, player, ui, onOpen, onClose, onTravel, limit}) {
+  const [west,north,east,south]=limit.bounds;
+  const spanX=east-west,spanZ=south-north;
   const modal = document.createElement('dialog');
   modal.setAttribute('aria-labelledby', 'map-title');
   modal.className = 'city-map';
@@ -123,9 +114,9 @@ export function setupMap({data, places, player, ui, onOpen, onClose, onTravel}) 
   const notice = modal.querySelector('.map-notice');
   const gallery = document.getElementById('viewer')?.hasAttribute('data-gallery');
   if (gallery) {
-    modal.querySelector('.map-header p').textContent = 'Откройте вид по номеру или из списка.';
+    modal.querySelector('.map-header p').textContent = 'Выберите ракурс внутри Дворцовой площади.';
     modal.querySelector('.map-heading').lastChild.textContent = 'Текущий кадр';
-    canvas.setAttribute('aria-label','Петербург. Выберите кадр из списка или по номеру.');
+    canvas.setAttribute('aria-label','Дворцовая площадь. Выберите кадр из списка или по номеру.');
   }
   const pointers = new Map(), buttons = [];
   let tile, width, height, dpr, fit, scale, zoom = 1, cx, cz;
@@ -164,7 +155,7 @@ export function setupMap({data, places, player, ui, onOpen, onClose, onTravel}) 
     coverageButton.setAttribute('aria-pressed', String(showCoverage));
     coverageBox.hidden = !showCoverage;
     tile.width = tile.height = 1;
-    tile = atlas(data, showCoverage ? coverage.models : null);
+    tile = atlas(data, showCoverage ? coverage.models : null, limit);
     resize();
   });
 
@@ -173,7 +164,7 @@ export function setupMap({data, places, player, ui, onOpen, onClose, onTravel}) 
     if (isOpen()) return;
     modal.showModal();
     onOpen?.();
-    tile = atlas(data, showCoverage ? coverage.models : null);
+    tile = atlas(data, showCoverage ? coverage.models : null, limit);
     notice.textContent = '';
     fitAll();
     list.scrollTop = 0;
@@ -379,8 +370,8 @@ export function setupMap({data, places, player, ui, onOpen, onClose, onTravel}) 
     if (i >= 0) { visit(i); return; }
     if (gallery) { inform('Выберите один из номеров на карте'); return; }
     const [tx,tz] = unproject(x,y);
-    if (tx<west || tx>east || tz<north || tz>south) {
-      inform('Выберите точку внутри карты'); return;
+    if (!limit.contains(tx,tz)) {
+      inform('Прогулка ограничена Дворцовой площадью.'); return;
     }
     if (onTravel?.(tx,tz)) close();
     else inform('Сюда нельзя перейти. Выберите улицу или площадь.');

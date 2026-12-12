@@ -17,7 +17,8 @@ import { addPalaceSquare } from './landmarks.js'
 import { addAdmiralty } from './admiralty.js'
 import { controls } from './motion.js'
 import { ambience } from './audio.js'
-import { places } from './places.js'
+import { places, initialPlace } from './places.js'
+import { squareLimits } from './palaceArea.js'
 import { cityDataLoader } from './cityData.js'
 
 const canvas=document.querySelector('#world')
@@ -39,7 +40,7 @@ if(isQuality(params.get('quality')))options.quality=params.get('quality')
 const player={...places[0]}, collider=new Walkable()
 const audio=ambience(options)
 let map,env,rain,street,inputs,renderer,optics,scene,camera,ready=false,dirty=true,last=0,placeIndex=0
-let fallback=false,panels,clock=0,qualityScale=1
+let fallback=false,panels,clock=0,qualityScale=1,limit
 let visibility,fullWidth,fullHeight,scaleNow=1,idleMs=0,queue,pendingMs=0
 const budget=motionBudget()
 const lastPosition=new T.Vector3(),lastOrientation=new T.Quaternion()
@@ -66,6 +67,7 @@ function update(key) {
   dirty=true
 }
 function jump(x,z){
+  if(!limit?.contains(x,z))return false
   const valid=collider.nearest(x,z,12)
   if(!valid||fallback)return false
   player.x=valid[0];player.z=valid[1];player.pitch=.045
@@ -160,7 +162,8 @@ async function stage(percent,label){
   await yieldToPage()
 }
 function mountMap(data){
-  map=setupMap({data,places,player,ui,
+  limit??=squareLimits(data.areas)
+  map=setupMap({data,places,player,ui,limit,
     onOpen(){inputs?.stop();audio.state(false)},
     onClose(){if(ui.isPlaying()&&!fallback){audio.state(true);inputs?.lock()}dirty=true},
     onTravel:jump,
@@ -205,6 +208,7 @@ async function start(){
   resize()
   const [data,surfaces]=await inputsReady
   const {buildings,areas,roads}=data
+  limit=squareLimits(areas);collider.limit=limit
   await stage(.21,'Мостовые, реки и мосты')
   const level=new T.Group();scene.add(level)
   scene.userData.pavingDetail=addGround(level,surfaces,roads,collider)
@@ -237,7 +241,7 @@ async function start(){
   }
   mountMap(data)
   inputs=controls({canvas,player,ui,options,settings:update,map:()=>map})
-  teleport(clamp(Math.trunc(Number(params.get('place'))||0),0,places.length-1))
+  teleport(initialPlace(params.get('place')))
   await stage(.94,'Выставляем свет')
   if(params.has('time')){options.dayTime=clamp(Number(params.get('time'))||0,0,1);update('dayTime')}
   drawFrame()
@@ -246,7 +250,7 @@ async function start(){
   ready=true
   requestAnimationFrame(frame)
   if(params.has('diagnostics')){
-    window.walkTest={player,places,ui,options,collider,drawFrame,renderer,scene,camera,teleport,update,ready,env}
+    window.walkTest={player,places,ui,options,collider,drawFrame,renderer,scene,camera,teleport,jump,update,ready,env}
   }
 }
 window.addEventListener('resize',resize)

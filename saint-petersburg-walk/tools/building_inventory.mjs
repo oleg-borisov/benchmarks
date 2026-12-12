@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { segmentDistance2 } from '../src/geography.js'
 import { columnProfiles } from '../src/column-stereo-data.js'
-import { places } from '../src/places.js'
+import { places } from './inventory_stops.mjs'
 import { addFrontages } from '../src/frontages.js'
 
 const file = path => new URL('../' + path, import.meta.url)

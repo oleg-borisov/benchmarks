@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import * as T from 'three'
 import { places } from '../src/places.js'
+import { places as archivalPlaces } from '../tools/inventory_stops.mjs'
 import { project, Walkable, extent } from '../src/geography.js'
 import { addPalaceSquare } from '../src/landmarks.js'
 import { addAdmiralty } from '../src/admiralty.js'
@@ -35,7 +36,7 @@ test('Every local material has a matching source, license and SHA-256', () => {
 })
 
 test('All published starts are distinct, inside the city, and have a unique WebP still', () => {
-  assert.equal(places.length, 19)
+  assert.equal(readdirSync(url('public/gallery/')).filter(name => /^\d+\.webp$/.test(name)).length, places.length)
   assert.equal(new Set(places.map(p => p.name)).size, places.length)
   const hashes = new Set()
   const [x0, z0, x1, z1] = extent

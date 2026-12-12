@@ -180,3 +180,19 @@ test('Вид Victor 2016, 960 × 640: проверочные точки вне �
     assert.ok(nearest < (i >= 6 ? 0.55 : 0.86), 'absent landmark ' + i + ': ' + nearest)
   }
 })
+
+test('Западный вход: нижняя перекладина креста видна с обеих сторон и имеет наклон', () => {
+  const arch = group.children.find((m) => m.name.startsWith('Ворота · сквозные'))
+  for (const side of [-1, 1]) {
+    for (const offset of [-0.07, 0.07]) {
+      const [x, z] = gate.from(offset, side)
+      const [a, b] = gate.from(offset, 0)
+      const y = group.position.y + 5.611
+      const ray = new Raycaster(new Vector3(x, y + offset * 0.5, z), new Vector3(a - x, 0, b - z).normalize())
+      const hit = ray.intersectObject(arch, false)[0]
+      assert.ok(hit && Math.abs(hit.distance - 0.984) < 0.003)
+      ray.ray.origin.y = y - offset * 0.5
+      assert.equal(ray.intersectObject(arch, false).length, 0)
+    }
+  }
+})

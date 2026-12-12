@@ -41,6 +41,9 @@ def test(browser, url, mobile, folder):
     context = browser.new_context(
         viewport=size, is_mobile=mobile, has_touch=mobile, accept_downloads=True
     )
+    portable = url.startswith('file:')
+    if portable:
+        context.set_offline(True)
     p = context.new_page()
     p.set_default_timeout(60000)
     problems = []
@@ -71,10 +74,11 @@ def test(browser, url, mobile, folder):
     start = time.perf_counter()
     # The default bank view contains animated water. Check that the HUD
     # stays idle using the same stationary, lengthwise deck shot as v2.
-    p.goto(url + "?test&metrics&place=alexander", wait_until="domcontentloaded")
-    p.wait_for_function(
-        'document.querySelector("#loading").hidden || !document.querySelector("#retry").hidden',
-        timeout=90000,
+    p.goto(url + ("index.html" if portable else "") + "?test&metrics&place=alexander", wait_until="domcontentloaded")
+    # The loopback edition deliberately forbids unsafe-eval. Playwright's
+    # wait_for_function uses eval in the page; poll through locators instead.
+    p.locator("#loading[hidden], #retry:not([hidden])").first.wait_for(
+        state="attached", timeout=90000
     )
     assert p.locator("#loading").is_hidden(), problems
     s = snap()
@@ -177,7 +181,10 @@ def test(browser, url, mobile, folder):
         if snap()["mode"] == "walk":
             p.keyboard.press("Escape")
     p.locator("#panel").wait_for(state="visible")
-    p.wait_for_function("!window.oryolSnapshot().draw.moving")
+    deadline = time.monotonic() + 60
+    while snap()["draw"]["moving"]:
+        assert time.monotonic() < deadline, "render never settled after pause"
+        p.wait_for_timeout(80)
     assert snap()["draw"]["scale"] == 1
     shoot("panel")
     if not mobile:
@@ -199,7 +206,7 @@ def test(browser, url, mobile, folder):
         p.locator("#about").click()
         assert p.locator("#sources").is_visible()
         assert "COPERNICUS" in p.locator("#dem").inner_text()
-        for link in [
+        for link in [] if portable else [
             "data/map.json",
             "data/dem.json",
             "sources.html",
@@ -256,6 +263,9 @@ def evidence(browser, url, folder):
     """Visit real public pages, including their links under a non-root base."""
     for width in (1120, 390):
         p = browser.new_page(viewport={"width": width, "height": 850})
+        portable = url.startswith("file:")
+        if portable:
+            p.context.set_offline(True)
         problems = []
         p.on("pageerror", lambda exc: problems.append(str(exc)))
         p.on(
@@ -302,6 +312,8 @@ def evidence(browser, url, folder):
         assert p.locator("section[id$=-capture]").count() == 10
         assert "2020–2021" in p.locator("#cinema-capture").inner_text()
         assert "08:15" in p.locator("#cinema-validation").inner_text()
+        assert "03:06" in p.locator("#route-validation").inner_text()
+        assert p.locator("#route-validation video, #route-validation iframe").count() == 0
         assert p.locator("#cinema-validation video, #cinema-validation iframe").count() == 0
         assert p.locator("#photographic-coverage").count() == 1
         assert p.evaluate("document.body.scrollWidth <= innerWidth")
@@ -310,7 +322,16 @@ def evidence(browser, url, folder):
         assert not p.evaluate(
             """Array.from(document.links).filter(a=>a.getAttribute('href').startsWith('#')&&!document.getElementById(a.hash.slice(1))).map(a=>a.hash)"""
         )
-        if width == 1120:
+        if portable:
+            # Exercise the actual projected material via the separate evidence tab.
+            p.locator('a[href*="material.html?file="]').first.click()
+            # The placeholder can have a CSS size before its blob is decoded.
+            assert p.locator('img[src^="blob:"]').first.evaluate(
+                "async img => { await img.decode(); return img.naturalWidth > 0 }"
+            )
+            assert p.locator("#save").get_attribute("href").startswith("blob:")
+            assert p.locator("#save").get_attribute("download")
+        if not portable and width == 1120:
             hrefs = p.evaluate(
                 "Array.from(new Set(Array.from(document.links,a=>a.href.split('#')[0]).filter(url=>url.startsWith(location.origin))))"
             )

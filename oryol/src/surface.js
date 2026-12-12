@@ -21,6 +21,9 @@ export const medians = [
   [54, 72],
   [77, 97],
 ]
+// South of Georgievsky Lane the published June 2022 image at no. 15
+// shows longitudinal turf. Further up, separate raised beds line the sides.
+export const hasLawn = (land, z) => !land.captured || z > -115
 export function roadWidth(t) {
   const widths = {
     primary: 13,
@@ -132,7 +135,9 @@ function surfaceMask(map, land) {
         .sort((a, b) => roadWidth(a.t) - roadWidth(b.t))
       for (const { t, p, id } of lanes) {
         if (['w1137542464', 'w1137542465', 'w1132715210'].includes(id)) continue
-        const w = roadWidth(t)
+        // The clipped opening at 24/26 is wider than a generic footway.
+        // Do not leave strips of outdoor lawn inside the vault.
+        const w = land.captured && id === 'w1137582693' ? 4.12 : roadWidth(t)
         draw(p, ['footway', 'steps', 'path', 'pedestrian'].includes(t.highway) ? walk : paved, w)
       }
       const street = map.ways.find((o) => o.id === 'w33918328').p
@@ -350,6 +355,7 @@ function street(scene, land, tex) {
     band(sides, 9.2, 13.5, 0.129, 0.124, 2.1, 0xe6d9cd)
     band(edge, 13.5, 13.5, 0.124, -0.01, 1.2, 0xcac1b2)
     for (const [a, d] of medians) {
+      if (!hasLawn(land, a)) continue
       band(lawn, 0, 1.94, 0.183, 0.16, 2.2, 0x91ce8b, a, d)
       band(edge, 1.94, 2.08, 0.188, 0.186, 1.2, 0xfff9ec, a, d)
       band(edge, 2.08, 2.08, 0.186, 0.045, 1.2, 0xc4bda9, a, d)

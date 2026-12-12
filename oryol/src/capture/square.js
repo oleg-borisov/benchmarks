@@ -641,14 +641,27 @@ function theatre({p,edge,roof,shell,poly,print,tex,detail}) {
 
   // Glass panels hidden by the sign are completed from the neighbouring
   // dark panes. The entrance, its slab and the metal letters are separate.
-  const widths=[38,81,265,299,336,373,410,448,488,525,562,599,636,673,710,746,884,926]
+  // The atlas is a crop shot from one side. Its pixel widths are not
+  // ground-plan widths: a second, almost frontal view (theatre-9) shows
+  // the drums flank the portal rather than leaning to the right of it.
+  // Keep the source UVs and move just the surveyed glazing, entrance
+  // and drums. Forecourt and stair heights must remain on the nav profile.
+  const drumLeft=55,drumRight=220
+  const screen=x=>{
+    if(x<=82)return X(16+(x-16)*(drumLeft-16)/66)
+    if(x<=265)return X(drumLeft+(x-82)*(drumRight-drumLeft)/183)
+    if(x<=744)return X(drumRight+(x-265)*(943-2*drumRight)/479)
+    if(x<=883)return X(943-drumRight+(x-744)*(drumRight-drumLeft)/139)
+    return X(943-drumLeft+(x-883)*(drumLeft-16)/44)
+  }
+  const widths=[38,82,265,299,336,373,410,448,488,525,562,599,636,673,710,744,883,927]
   for(let i=1;i<widths.length;i++) {
     const a=widths[i-1],b=widths[i]
     if(b-a>55) {
-      f.wall(X(a),stage,X(b),ceiling,D,glass)
+      f.wall(screen(a),stage,screen(b),ceiling,D,glass)
       continue
     }
-    const l=i===1?.79:X(a),r=X(b)
+    const l=i===1?.79:screen(a),r=screen(b)
     f.skin('f',l,stage,r,ceiling-.34,[a,80,b,244],D,.93).patch(a,80,b,135)
     const source=i%2?[674,178,707,243]:[270,178,297,243]
     if(i===1||i===widths.length-1)f.skin('f',l,stage,r,8.69,[a,135,b,244],D).sheet()
@@ -661,8 +674,10 @@ function theatre({p,edge,roof,shell,poly,print,tex,detail}) {
   // Curved white flanking drums. UV follows the frontal projection, not the
   // length of the arc, so the relief does not stretch halfway around the rim.
   for(const [a,b] of [[82,265],[744,883]]) {
-    const cx=(X(a)+X(b))*.5, rx=(X(b)-X(a))*.5, n=detail?36:20
-    const depth=angle=>D+5.02*Math.sin(angle)
+    const cx=(screen(a)+screen(b))*.5, rx=(screen(b)-screen(a))*.5, n=detail?36:20
+    // The oblique view (theatre-8) shows a broad relief face and rounded
+    // returns. The section between the glass and front is an estimate.
+    const depth=angle=>D+5.02*Math.pow(1-Math.cos(angle)**4,.25)
     const v=(angle,y)=>f.at(cx-rx*Math.cos(angle),y,depth(angle))
     const u=angle=>a+1+(b-a-2)*(1-Math.cos(angle))*.5
     for(let i=0;i<n;i++) {
@@ -672,16 +687,19 @@ function theatre({p,edge,roof,shell,poly,print,tex,detail}) {
         [tex('f',u(t),texY(t)),tex('f',u(s),texY(s)),tex('f',u(s),242),tex('f',u(t),242)],.86+.12*Math.sin(t+.46))
     }
   }
-  f.rim(X(364),stage,X(628),4.97,D,-2.12,0xb0a595)
-  const door=f.skin('door',X(364),stage,X(628),4.98,[1,1,237,62],-2.12)
+  // The entry and projecting sign share the centreline; their differing
+  // apparent offsets in the source shot were caused by parallax.
+  const entry=x=>X(x-24.5),sign=x=>X(x-18)
+  f.rim(entry(364),stage,entry(628),4.97,D,-2.12,0xb0a595)
+  const door=f.skin('door',entry(364),stage,entry(628),4.98,[1,1,237,62],-2.12)
   door.sheet([[10,10,224,61,.19]],ivory)
   // Give door frames and pulls their own depth in a pedestrian view.
-  for(const x of [390,411,431,467,501,532,559,583,606])f.box(X(x)-.032,stage,X(x)+.032,4.52,-2.34,-2.11,0xd4cabb)
-  if(detail)for(const x of [406,415,578,587])f.box(X(x)-.025,stage+.77,X(x)+.025,stage+1.41,-2.33,-2.025,0xdccbb9)
-  f.box(X(310),5.58,X(669),7.07,D,-.16,0xd0c3b0,true)
-  f.skin('sign',X(310),5.6,X(669),7.03,[2,1,447,44],-.144).sheet()
-  f.box(X(312),5.48,X(667),5.62,D,-.19,0xa69680)
-  for(const x of [375,438,552,614])f.box(X(x)-.113,4.93,X(x)+.113,5.58,-3,-2.7,trim,true)
+  for(const x of [390,411,431,467,501,532,559,583,606])f.box(entry(x)-.032,stage,entry(x)+.032,4.52,-2.34,-2.11,0xd4cabb)
+  if(detail)for(const x of [406,415,578,587])f.box(entry(x)-.025,stage+.77,entry(x)+.025,stage+1.41,-2.33,-2.025,0xdccbb9)
+  f.box(sign(310),5.58,sign(669),7.07,D,-.16,0xd0c3b0,true)
+  f.skin('sign',sign(310),5.6,sign(669),7.03,[2,1,447,44],-.144).sheet()
+  f.box(sign(312),5.48,sign(667),5.62,D,-.19,0xa69680)
+  for(const x of [375,438,552,614])f.box(sign(x)-.113,4.93,sign(x)+.113,5.58,-3,-2.7,trim,true)
   for(let i=0;i<10;i++) {
     const y=stage*(1-i/10),d=.55+.47*i
     f.box(.12,-.055,f.w-.12,y,0,d,0x9b8973)
@@ -714,16 +732,114 @@ function theatre({p,edge,roof,shell,poly,print,tex,detail}) {
     w.box(0,stage-.31,w.w,stage,-.06,.38,0xc0ad95)
     w.box(0,H-.09,w.w,H+.04,0,.088,0x827b71)
   }
-  const towerLeft=11.54,towerRight=34.78
-  f.box(towerLeft,H,towerRight,24.37,-50.34,-32,0xc8bfae,true)
-  f.skin('tower',towerLeft,H,towerRight,24.35,[2,1,193,131],-31.98).sheet()
+  // The roof is far behind the proscenium. Joint estimate from the
+  // frontal and lateral silhouettes (theatre-7 to theatre-10).
+  const towerLeft=10.22,towerRight=32.22,top=27.08,front=-44.97,rear=-65
+  f.box(towerLeft,H,towerRight,top-.17,rear,front,0xc8bfae,true)
+  f.skin('tower',towerLeft,H,towerRight,top-.19,[2,1,193,131],front+.02).sheet()
   for(let i=0;i<16;i++) {
-    const a=15.76+i*1.04
-    f.box(a,H,a+.055,22.72,-32,-31.85,0xb7ad9e)
-    f.box(a,22.6,a+.078,24.34,-32,-31.78,0x7d786f)
+    const a=towerLeft+4+i*.99
+    f.box(a,H,a+.055,top-1.82,front,front+.15,0xb7ad9e)
+    f.box(a,top-1.94,a+.078,top-.20,front,front+.22,0x7d786f)
   }
-  f.box(towerLeft-.13,24.33,towerRight+.13,24.54,-50.49,-31.86,0x887f71,true)
-  if(detail)for(const x of [29.5,30.23])f.turn(x,-34,[[24.48,.06],[26.5,.04],[26.55,0]],0x625e56,8)
+  f.box(towerLeft-.13,top-.21,towerRight+.13,top,rear-.15,front+.14,0x887f71,true)
+  if(detail)for(const x of [towerRight-5,towerRight-4.27])f.turn(x,front-2,[[top-.06,.06],[top+1.96,.04],[top+2.01,0]],0x625e56,8)
+}
+
+// The long elevation facing the theatre was a solid 78 m wall. Rectify the
+// hotel's *other* public photograph for dimensions only. No pixels of that
+// reference are shipped: the strips below sample the licensed 2012 atlas.
+// Registration and limits of the observed slots are in square-capture.md.
+function theatreWing(w,H,detail) {
+  const scale=w.w/78
+  const concrete=0xb9a892, soffit=0x9f907c
+  // Horizontal positions of the visible joints. The end pair sits in its own
+  // deeper panel beyond the continuous ribbons, alongside the corner mural.
+  const cuts=[.42,2.38,5.08,8.18,10.63,13.61,16.53,19.41,22.30,25.24,28.13,
+    31.12,33.85,36.8,40.0,43.04,46.01,49.39,52.7,55.55,58.74,61.76,65.1,
+    68.32,71.5,74.46,77.24].map(x=>x*scale)
+  const gallery=37.91*scale
+  const curtain=cuts[14],last=cuts[24]
+  const crops=[[4,17,41,77],[52,19,91,76],[105,21,140,77],[155,21,191,69]]
+  function glass(a,b,t,h,i,depth,lum) {
+    w.skin('band',a,t,b,h,crops[i%4],depth,lum).sheet()
+  }
+  function windows(lo,hi,first,row) {
+    const start=cuts[first],end=cuts.at(-1)
+    if(first===0)w.wall(0,lo,start,hi,0,concrete)
+    w.wall(end,lo,w.w,hi,0,concrete)
+    for(let i=first;i<cuts.length-1;i++) {
+      const l=cuts[i],r=cuts[i+1]
+      const a=l+(i===24?.41:.145),b=r-(i===23?.27:.145)
+      const depth=i>=24?-.255:-.17
+      w.wall(l,lo,a,hi,0,concrete)
+      w.wall(b,lo,r,hi,0,concrete)
+      w.rim(a,lo,b,hi,0,depth,soffit)
+      glass(a,b,lo,hi,i+row,depth,.64+(i%3)*.048)
+      // Thin aluminium meeting stiles survive the low-res oblique atlas.
+      const mid=a+(b-a)*.53
+      w.wall(mid-.034,lo,mid+.034,hi,depth+.065,0xcac8bf)
+      if(detail)w.wall(a,lo,a+.045,hi,depth+.065,0xdddad3)
+    }
+    w.box(start,lo-.082,last,lo,0,.105,0xcabda6)
+    w.box(last+.23,lo-.088,end+.09,lo,0,.134,0xcabda6)
+  }
+  windows(15.52,17.04,0,4)
+  windows(12.69,14.18,0,3)
+  windows(9.84,11.31,0,2)
+  // Two lower rows stop where the staircase gallery begins. The seven
+  // short ventilation openings over that gallery must not become full bays.
+  windows(6.99,8.47,14,1)
+  windows(4.22,5.75,14,0)
+  for(const [a,b] of [[17.04,H],[14.18,15.52],[11.31,12.69],[8.47,9.84],
+                      [5.75,6.99],[3.77,4.22]]) {
+    w.wall(0,a,w.w,b,0,concrete)
+    if(detail&&a<17) {
+      for(const x of cuts.slice(1,24)) {
+        if(x<curtain&&a<9)continue
+        w.wall(x-.029,a,x+.029,b,.012,0x927c65)
+      }
+    }
+  }
+  let prev=0
+  for(const x of [2.83,8.69,13.74,19.79,25.34,31.43,37.57]) {
+    const a=scale*(x-.87),b=scale*(x+.87)
+    w.wall(prev,7.99,a,8.47,0,concrete)
+    w.wall(a,7.99,b,8.47,-.25,0x403e36)
+    w.rim(a,7.99,b,8.47,0,-.25,soffit)
+    prev=b
+  }
+  w.wall(prev,7.99,curtain,8.47,0,concrete)
+  w.wall(0,6.99,curtain,7.99,0,concrete)
+  w.wall(0,4.22,curtain,5.75,0,concrete)
+  w.box(0,17.96,last,18.32,0,.116,0x564f43)
+  w.box(0,H-.22,w.w,H+.025,-.03,.15,0xc5b6a3)
+  w.box(w.w-.36,3.8,w.w,H,0,.11,0xc7b198)
+
+  // Projecting outer glazing and the return to the inset shopfront below.
+  w.box(0,3.35,gallery,3.84,-.45,1.12,0xc5beb3,true)
+  w.box(0,7.08,gallery,7.31,0,1.12,0x948878,true)
+  w.rim(0,3.84,gallery,7.08,0,1.02,0xc9bdab)
+  for(let i=0;i<13;i++) {
+    const a=gallery*i/13,b=gallery*(i+1)/13
+    glass(a,b,3.84,7.08,i,.93,.84)
+    w.box(a,3.84,a+.102,7.08,.91,1.04,0xe3ddcf)
+    if(detail)w.wall((a+b)*.5-.036,3.84,(a+b)*.5+.036,7.08,.97,0xe3ddcf)
+  }
+  w.box(0,6.13,gallery,6.23,.9,1.04,0xe0dcd2)
+  w.box(gallery,2.74,w.w,3.78,-.77,1.3,0xc5bdb3,true)
+  w.box(0,2.72,gallery,3.41,-.77,1.11,0xb5ada3,true)
+  // The glass behind parked vehicles is not a survey of individual shops.
+  for(let i=0;i<13;i++) {
+    const a=i*w.w/13,b=(i+1)*w.w/13
+    if(i===3)w.skin('lobby',a,.23,b,2.76,[2,6,297,141],-.51,.87).sheet()
+    else if(i%2)w.skin('b',a,.23,b,2.76,[107,268,168,296],-.51,.81).sheet()
+    else w.skin('f',a,.23,b,2.76,[117,295,175,325],-.51,.86).sheet()
+    w.box(a,.12,b,.24,-.56,.09,0x68594d,true)
+    w.box(a,.23,a+.29,2.75,-.53,.1,soffit,true)
+    w.wall((a+b)*.5-.038,.24,(a+b)*.5+.038,2.72,-.44,0xd7d0c4)
+  }
+  w.wall(w.w-.33,.12,w.w,2.74,0,soffit)
 }
 
 // Hotel Salut: double bays divided by full-height structural fins; every
@@ -733,7 +849,8 @@ function salut({p,edge,roof,shell,detail}) {
   const H=20.12, base=3.64, top=17.36, stucco=0xbcab98
   const f=edge(3),r=edge(2)
   const X=x=>x*f.w/628
-  shell(H,[2,3],0xb8a890,.12,0x806f60)
+  shell(H,[2,3,4],0xb8a890,.12,0x806f60)
+  theatreWing(edge(4),H,detail)
   roof(p,H,0x83786c)
   f.skin('f',0,base,X(112),H,[3,6,109,270]).sheet()
   f.skin('f',X(112),top,f.w,H,[113,5,627,54]).sheet()
@@ -814,12 +931,12 @@ const models={
     missing:['Дворовые стены и кровля','Скульптурные группы и точный рельеф орнамента']},
   theatre:{id:'w96769886',edge:1,name:'Театр им. И. С. Тургенева · площадь Ленина, 2',construct:theatre,checks:['theatre-8','theatre-9'],
     observed:['Портал, две закруглённые опоры, остекление, вывеска и лестница','Обе боковые стены, окна лестниц и сценическая коробка'],
-    inferred:['Глубина портика и тамбура, кривизна опор, высота сцены','Стекло за вывеской по соседним секциям'],
+    inferred:['Глубина портика и тамбура, кривизна опор, высота сцены','Ширины опор и ось входа уточнены по отдельному фронтальному снимку','Стекло за вывеской по соседним секциям'],
     missing:['Тыльный фасад, технические помещения и рельеф кровли','Микрорельеф на закруглённых опорах передан в UV']},
   salut:{id:'w115951110',edge:3,name:'Гостиница «Салют» · Ленина, 36',construct:salut,checks:[],
-    observed:['Два вида 2012 года: главный фасад, пять пар лоджий, торцевое панно и навес','Фрагмент ленточного остекления со стороны улицы Ленина'],
-    inferred:['Глубина лоджий и боковые окна за деревьями','Витрины за припаркованными автомобилями по соседним пролётам'],
-    missing:['Крыло со стороны театра и двор','Современные вывески и возможные изменения после 2012 года']}
+    observed:['Два вида 2012 года: главный фасад, пять пар лоджий, торцевое панно и навес','Фрагмент ленточного остекления со стороны улицы Ленина','Крыло к театру: оконные полосы, галерея и семь коротких проёмов над ней'],
+    inferred:['Глубина лоджий и боковые окна за деревьями','Витрины за припаркованными автомобилями по соседним пролётам','Шаг дальних окон и вынос галереи оценены; фактура остекления с другого крыла той же гостиницы'],
+    missing:['Фасады во дворе, геометрия витрин за автомобилями','Современные вывески и возможные изменения после 2012 года']}
 }
 
 export function compileSquare({map,land,control,textures={},quality='balanced'}) {

@@ -370,3 +370,41 @@ test('Магистрат: 16 независимых отметок осей на
   assert.ok(Math.sqrt(square / 32) < 1.12)
   assert.ok(worst < 3.41)
 })
+
+test('Юбилейный: два встречных щита, торцы ограды и стыки настила с берегами', () => {
+  const ray = new Raycaster()
+  const down = new Vector3(0, -1, 0)
+  for (const distance of [0, 34, 120]) {
+    select(distance)
+    for (const end of [-1, 1]) {
+      // Both signs are seen walking from the cathedral (+Z), not mirror images.
+      const v = 1.05 + end * 20
+      const origin = world(0, 4.86, v + 3)
+      ray.set(origin, world(0, 4.86, v).sub(origin).normalize())
+      const sign = ray.intersectObject(supports, false)[0]
+      assert.ok(sign && Math.abs(sign.distance - 2.966) < 0.003)
+      const tint = supports.geometry.attributes.color
+      for (const i of [sign.face.a, sign.face.b, sign.face.c]) {
+        assert.ok(tint.getZ(i) > tint.getY(i) && tint.getY(i) > 2 * tint.getX(i))
+      }
+      for (const side of [-1, 1]) {
+        ray.set(world(side * 1.89, 2, end * (j.length / 2 - 0.3)), down)
+        const cap = ray.intersectObject(rail, false)[0]
+        assert.ok(cap && cap.distance > 0.8 && cap.distance < 1.05)
+      }
+      // Continue each track past the final asphalt vertex onto the apron.
+      for (const u of [-1.32, 0, 1.32]) {
+        let last = j.y + 0.04
+        for (let i = 0; i < 34; i++) {
+          const start = world(u, 2, end * (j.length / 2 + i * 0.05))
+          ray.set(start, down)
+          const hit = ray.intersectObjects([supports, deck], false)[0]
+          assert.ok(hit && Math.abs(hit.point.y - last) < 0.01)
+          const rise = hit.point.y - land.ground(start.x, start.z)
+          assert.ok(rise > 0 && rise < 0.06)
+          last = hit.point.y
+        }
+      }
+    }
+  }
+})

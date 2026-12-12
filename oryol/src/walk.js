@@ -13,7 +13,7 @@ import {
   smooth,
   rectangle,
 } from './land.js'
-import { medians } from './surface.js'
+import { medians, hasLawn } from './surface.js'
 
 export const stops = [
   { id: 'lenina', title: 'Улица Ленина', at: [-420.55, -72], aim: [-430.5, -125], tilt: 0.094 },
@@ -156,7 +156,7 @@ export function nav(land, solids, bridge, cathedral, otherSpans = [], map = null
         const clearance = Math.min(right - u, u - left)
         if (clearance < 0.43 && !stairs.some((s) => s.x * u > 0 && Math.abs(v - s.z) < s.landing - 0.13))
           return null
-        return { area: 'deck', y: clearance < sidewalkWidth ? sidewalkY : 0.004 }
+        return { area: 'deck', y: clearance < sidewalkWidth ? (land.captured ? 0.132 : sidewalkY) : 0.004 }
       }
     }
     if (onBridge && previous.area === 'deck' && v > -88.3 && v < 137) return null
@@ -183,7 +183,7 @@ export function nav(land, solids, bridge, cathedral, otherSpans = [], map = null
     if (z < 123 && z > -434) {
       const offset = Math.abs(x - land.center(z))
       if (offset < 13.5) {
-        const grass = offset < 2.08 && medians.some(([l, r]) => z >= l && z <= r)
+        const grass = hasLawn(land, z) && offset < 2.08 && medians.some(([l, r]) => z >= l && z <= r)
         return { area: grass ? 'grass' : 'street', y: y + (grass ? 0.183 : offset > 6.9 ? 0.128 : 0.049) }
       }
     }

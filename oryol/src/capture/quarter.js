@@ -46,13 +46,13 @@ function batch(parent,name,map=null) {
   return {face,finish}
 }
 
-function relief(parent,texture,a,b,base,height,W,H,level=0,land=null) {
+function relief(parent,texture,a,b,base,height,W,H,level=0,land=null,drop=v=>height*v/H) {
   const {face,finish}=batch(parent,texture.name,texture)
   const [x,z]=a,dx=b[0]-x,dz=b[1]-z,w=Math.hypot(dx,dz)
   function pt(u,v,d=0){
     const X=x+dx*u/W-dz*(d+level)/w,Z=z+dz*u/W+dx*(d+level)/w
     const fall=land?(land.ground(x+dx*u/W,z+dz*u/W)-base)*Math.max(0,(v/H-.66)/.34):0
-    return [X,base+height*(1-v/H)+fall,Z,u/W,1-v/H]
+    return [X,base+height-drop(v)+fall,Z,u/W,1-v/H]
   }
   const patch=(list,d,shade=1)=>face(list.map(([u,v])=>pt(u,v,d)),0xffffff,shade)
   const panel=(l,t,r,b,d=0,s=1)=>patch([[l,t],[l,b],[r,b],[r,t]],d,s)
@@ -171,12 +171,17 @@ function buildShop(parent,p,land,maps){
   for(const [l,r,b] of [[34,76,367],[94,126,334],[154,187,334],[230,263,338],[302,333,349],[374,407,356],[487,518,344],[542,575,349]]){
     windows.push([l,r,284,b,.205,17])
   }
-  const g=relief(parent,maps.street,p[3],end,base,13,900,367,.252,land)
-  g.wall(windows)
+  // Same continuous storey stringcourse as Lenina 24/26. Pin the two
+  // edges independently, retaining the corner UVs and the terrain datum.
+  const drop=v=>v<251?7.837*v/251:v<260?7.837+.26*(v-251)/9:8.097+(13-8.097)*(v-260)/107
+  const g=relief(parent,maps.street,p[3],end,base,13,900,367,.252,land,drop)
+  g.wall(windows.filter(row=>row[3]<=251),0,251)
+  g.wall([],251,260)
+  g.wall(windows.filter(row=>row[2]>=260),260,367)
   g.box(0,0,900,8,.27);g.box(0,8,900,23,.18)
-  g.box(0,27,900,32,.115);g.box(0,240,900,249,.134)
+  g.box(0,27,900,32,.115);g.box(0,251,900,260,.134)
   for(const [l,r] of [[186,218],[403,431],[800,827]]){
-    g.box(l,44,r,240,.075);g.box(l-2,38,r+2,46,.12)
+    g.box(l,44,r,251,.075);g.box(l-2,38,r+2,46,.12)
   }
   g.box(610,265,793,282,.54);g.box(821,126,894,133,.48)
   g.finish()
@@ -233,6 +238,15 @@ export async function build({map,land,baseURL='./quarter-capture/',quality='bala
     if(target===block)buildShop(parent,site.p,land,maps)
     else buildAnnex(parent,site.p,land,maps)
     group.add(parent)
+  }
+  // The left and right sides of 24/26 must make the same day/dusk transition.
+  const shades=[]
+  group.traverse(o=>{if(o.material?.isMeshBasicMaterial)shades.push([o.material,o.material.color.clone()])})
+  let lastDusk=false
+  group.userData.update=(_p,_q,_m,dusk=false)=>{
+    if(lastDusk===dusk)return
+    for(const [material,c] of shades)material.color.copy(c).multiplyScalar(dusk ? .23 : 1)
+    lastDusk=dusk
   }
   return {group,coverage:selected,replaces}
 }

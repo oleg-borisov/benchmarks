@@ -59,7 +59,8 @@ export const coverage = [
     ],
     inferred: [
       'Кровля со стороны двора и боковые окна флигеля за деревьями',
-      'Закрытые деревьями проёмы и отливы',
+      'Закрытые деревьями проёмы и отливы, детали ворот и решёток',
+      'Чистые участки кровель на разных скатах без повторной проекции слуховых окон',
       'Связи с задним корпусом и земляное основание',
     ],
     missing: ['Съёмка двора в круг', 'Интерьеры и невидимые стены'],
@@ -76,8 +77,11 @@ export const coverage = [
     id: ids[2],
     name: 'Правый Берег реки Орлик, 26',
     sources: refs(['rr-look', 'bc19', 'bc14', 'bc31']),
-    observed: ['Речная сторона и угловая грань', 'Угол карниза, ряды окон'],
-    inferred: ['Скаты и примыкания'],
+    observed: ['Речная сторона и угловая грань', 'Угол карниза, ряды окон, два фронтона со слуховыми окнами'],
+    inferred: [
+      'Скаты, примыкания и глубина ризалитов',
+      'Повтор открытых оконных секций вместо закрытых деревом, портал и цоколь',
+    ],
     missing: ['Задний фасад и зоны за листвой'],
   },
   {
@@ -128,7 +132,7 @@ class Survey {
     if (!this.batches.has(id)) this.batches.set(id, { xyz: [], uv: [], rgb: [], idx: [], low: [] })
     return this.batches.get(id)
   }
-  grid(key, n, m, point, shade = 1, explicit = null) {
+  grid(key, n, m, point, shade = 1, explicit = null, tint = null) {
     const B = this.batch(key),
       off = B.xyz.length / 3,
       base = new T.Color(typeof key === 'number' ? key : 0xffffff)
@@ -142,7 +146,8 @@ class Survey {
         const [a, b] = explicit ? explicit(u, v) : typeof key === 'string' ? project(key, p) : [0, 0]
         const q = typeof shade === 'function' ? shade(u, v, p) : shade
         const gain =
-          key === 'bc10' ? [1.1, 0.94, 0.86] : key === 'bc21' && n === 99 ? [1.08, 0.91, 0.86] : [1, 1, 1]
+          tint ??
+          (key === 'bc10' ? [1.1, 0.94, 0.86] : key === 'bc21' && n === 99 ? [1.08, 0.91, 0.86] : [1, 1, 1])
         B.xyz.push(...p)
         B.uv.push(clamp(a), clamp(b))
         B.rgb.push(base.r * q * gain[0], base.g * q * gain[1], base.b * q * gain[2])
@@ -216,14 +221,14 @@ class Survey {
     if (top != null) this.quad(top, ...b)
   }
   // A silhouette is triangulated rather than using transparency or a cutout.
-  profile(key, xy, placement, shade = 1) {
+  profile(key, xy, placement, shade = 1, explicit = null) {
     const poly = xy.map(([x, y]) => new T.Vector2(x, y)),
       B = this.batch(key),
       off = B.xyz.length / 3
     for (const [x, y] of xy) {
       const p = placement(x, y),
         c = new T.Color(typeof key === 'number' ? key : 0xffffff)
-      const [u, v] = typeof key === 'string' ? project(key, p) : [0, 0]
+      const [u, v] = explicit ? explicit(x, y) : typeof key === 'string' ? project(key, p) : [0, 0]
       B.xyz.push(...p)
       B.uv.push(clamp(u), clamp(v))
       B.rgb.push(c.r * shade, c.g * shade, c.b * shade)
@@ -411,34 +416,38 @@ function building(S) {
   for (const x of [29.04, 33.06]) S.rod(x, 1.23, 0.1, 3.8, 0.047)
   // The visible roof / split towers are triangulated from distinct photographed ridges.
   S.volume(10.14, 34.6, -21.24, 0.2, 12.94, 16.65, [null, null, tin, tin], tin, [13.9, 30.77, -13.1, -7.7])
-  roofFace(
-    S,
-    'bc14',
-    [10.14, 12.94, 0.2],
-    [34.6, 12.94, 0.2],
-    [30.77, 16.65, -7.7],
-    [13.9, 16.65, -7.7],
-    [
-      [343, 313],
-      [565, 310],
-      [574, 249],
-      [410, 251],
-    ],
-  )
-  roofFace(
-    S,
-    'bc14',
-    [34.6, 12.94, 0.2],
-    [34.6, 12.94, -21.24],
-    [30.77, 16.65, -13.1],
-    [30.77, 16.65, -7.7],
-    [
-      [671, 313],
-      [736, 341],
-      [686, 302],
-      [675, 292],
-    ],
-  )
+  // The actual dormers below move independently of the sheets. Isolate
+  // a clear run between them to avoid a second pair painted into the roof.
+  const sheet = (f, t) =>
+    blend(
+      blend([10.14, 12.94, 0.2], [34.6, 12.94, 0.2], f),
+      blend([13.9, 16.65, -7.7], [30.77, 16.65, -7.7], f),
+      t,
+    )
+  for (let i = 0; i < 4; i++)
+    roofFace(S, 'bc14', sheet(i / 4, 0), sheet((i + 1) / 4, 0), sheet((i + 1) / 4, 1), sheet(i / 4, 1), [
+      [420, 312],
+      [460, 312],
+      [495, 252],
+      [455, 252],
+    ])
+  // The return is very shallow from the bank camera. Use the clean upper
+  // seam run of bc20, not the spire behind it or the shadows of dormers.
+  const hip = (f, t) =>
+    blend(
+      blend([34.6, 12.94, 0.2], [34.6, 12.94, -21.24], f),
+      blend([30.77, 16.65, -7.7], [30.77, 16.65, -13.1], f),
+      t,
+    )
+  for (let i = 0; i < 3; i++)
+    S.grid(
+      'bc20',
+      6,
+      6,
+      (u, v) => hip((i + u) / 3, v),
+      0.53,
+      (u, v) => [linear(942, 1112, u) / 3200, 1 - linear(464, 417, v) / 1570],
+    )
   for (const [x, half, h, top] of [
     [13.72, 3.19, 20.05, 0.69],
     [31.4, 2.89, 20.52, 0.126],
@@ -530,7 +539,14 @@ function building(S) {
       [0.65, 14.57],
       [0.68, 13.68],
     ]
-    S.profile('bc20', xy, (a, y) => [x + a, y, -1.64])
+    const center = x < 23 ? 398 : 505
+    S.profile(
+      'bc14',
+      xy,
+      (a, y) => [x + a, y, -1.64],
+      1,
+      (a, y) => [(center + 15 * a) / 1200, 1 - (299 - (y - 13.68) * 21) / 800],
+    )
     for (let j = 1; j < xy.length; j++)
       S.quad(
         0x4b4343,
@@ -563,22 +579,87 @@ function wings(S) {
       [x, c - r],
       [c + r, X],
     ])
-      S.volume(a, b, -2.72, 0.03, -0.83, h, ['bc14', 'bc14', red, shaded], red)
+      S.volume(a, b, -2.72, 0.03, -0.83, h, [0x9b4436, red, red, shaded], red)
     const arch = (t) => [c - r * Math.cos(Math.PI * t), 2.28 + 1.06 * Math.sin(Math.PI * t)]
-    S.grid('bc14', 22, 2, (u, v) => {
+    S.grid(0x9b4436, 22, 2, (u, v) => {
       const [a, b] = arch(u)
       return [a, linear(b, h, v), 0.03]
     })
     S.grid(shaded, 22, 1, (u, v) => [...arch(u), 0.03 - 2.75 * v])
-    S.front('bc10', c - r, c + r, -0.1, 3.38, -0.3)
-    S.volume(x - 0.12, X + 0.12, -2.87, 0.15, h - 0.05, 7.37, ['bc14', 'bc14', tile, tile], tile, [
+    // The full gate projection carried a tree across the archivolt and a
+    // stripe of grass on the doors. Keep only the clean metal inset in bc10.
+    S.grid(
+      'bc10',
+      4,
+      4,
+      (u, v) => [linear(c - r, c + r, u), linear(-0.1, 3.38, v), -0.3],
+      0.95,
+      (u, v) => [linear(519, 562, u) / 757, 1 - linear(325, 294, v) / 423],
+    )
+    S.grid(
+      0x71322b,
+      22,
+      1,
+      (u, v) => {
+        const [a, b] = arch(u)
+        return [c + (a - c) * (1 + v * 0.21), b + v * 0.26 * Math.sin(Math.PI * u), 0.054]
+      },
+      (u, v) => 0.79 + 0.2 * v,
+    )
+    for (const sign of [-1, 1]) {
+      const x = c + sign * (r + 0.18)
+      S.volume(x - 0.18, x + 0.18, -0.13, 0.14, -0.27, 2.29, 0x88392d, shaded)
+      S.volume(x - 0.22, x + 0.22, -0.14, 0.18, 2.18, 2.29, red, shaded)
+    }
+    S.volume(x - 0.04, X + 0.04, -0.3, 0.21, h - 0.09, h - 0.03, red, shaded)
+    for (let i = 0; i < 5; i++) {
+      const offset = linear(x + 0.15, X - 0.15, (i + 0.5) / 5),
+        half = (X - x - 0.48) / 10
+      const peak = [
+        [-half, h - 0.05],
+        [-half, h + 0.13],
+        [0, h + 0.5],
+        [half, h + 0.13],
+        [half, h - 0.05],
+      ]
+      S.profile(0x8d3c2c, peak, (a, b) => [a + offset, b, 0.19])
+      for (let j = 1; j < peak.length; j++) {
+        const pt = (i, z) => [offset + peak[i][0], peak[i][1], z]
+        S.quad(tile, pt(j - 1, 0.19), pt(j, 0.19), pt(j, -0.1), pt(j - 1, -0.1))
+      }
+    }
+    S.volume(x - 0.12, X + 0.12, -2.87, 0.15, h - 0.05, 7.37, [null, tile, tile, tile], tile, [
       x + 0.91,
       X - 0.91,
       -2.07,
       -0.76,
     ])
+    // The projected right slope would otherwise include the rear building.
+    // Keep both knees inside the observed roofing, above the trees.
+    roofFace(
+      S,
+      'bc14',
+      [x - 0.12, h - 0.05, 0.15],
+      [X + 0.12, h - 0.05, 0.15],
+      [X - 0.91, 7.37, -0.76],
+      [x + 0.91, 7.37, -0.76],
+      [
+        [80, 467],
+        [154, 467],
+        [144, 422],
+        [94, 422],
+      ],
+    )
     for (const a of [x + 0.92, X - 0.94]) S.rod(a, -0.87, 7.31, 1.36, 0.055, tile, 0.018)
-    S.volume(x + 0.9, X - 0.9, -0.9, -0.84, 7.95, 8.01, tile, tile)
+    for (const y of [7.4, 8.01]) S.volume(x + 0.9, X - 0.9, -0.9, -0.84, y, y + 0.05, tile, tile)
+    for (let i = 0; i < 4; i++) {
+      const m = linear(x + 0.92, X - 0.94, (i + 0.5) / 4)
+      S.grid(0x37302f, 16, 1, (u, v) => [
+        m + (0.4 + 0.035 * v) * Math.cos(2 * Math.PI * u),
+        7.72 + (0.254 + 0.04 * v) * Math.sin(2 * Math.PI * u),
+        -0.85,
+      ])
+    }
   }
   // Leafless 2012 elevation: rail infill and brick piers stand forward
   // of the gatehouses. Rails stop each side of the two arches.
@@ -626,16 +707,16 @@ function wings(S) {
   S.volume(47.45, 55.53, -9.83, 0.24, 7.08, 9.12, ['bc14', null, tin, tin], tin, [51.18, 51.57, -7.17, -2.8])
   roofFace(
     S,
-    'bc11',
+    'bc14',
     [55.53, 7.08, 0.24],
     [55.53, 7.08, -9.83],
     [51.57, 9.12, -7.17],
     [51.57, 9.12, -2.8],
     [
-      [2002, 1415],
-      [2035, 1419],
-      [1912, 1351],
-      [1901, 1347],
+      [1032, 434],
+      [1089, 434],
+      [1029, 401],
+      [1020, 401],
     ],
   )
   for (const [x, X] of [
@@ -695,10 +776,10 @@ function wings(S) {
     [47.3, 16.77, -38.9],
     [34.64, 16.77, -38.9],
     [
-      [745, 310],
-      [938, 310],
-      [868, 294],
-      [796, 294],
+      [825, 307],
+      [917, 307],
+      [891, 297],
+      [821, 297],
     ],
   )
   S.volume(30.9, 47.68, -33.32, -32.95, 14.49, 14.77, ['bc14', 'bc14', red, red], 0x666064)
@@ -763,9 +844,9 @@ function wings(S) {
   S.volume(12.81, 26.27, -37.89, -28.95, -3, 10.38, red, tin)
 }
 
-// Photo points in the public Commons derivative scaled to 760px width.
+// Guest photo measured at 760px wide; House 26 measured in native crops.
 // Homographies for two distinct perpendicular planes of the corner building.
-function fit(quad) {
+function fit(quad, width = (760 * 1700) / 1920, height = (760 * 850) / 1920) {
   const [[a, b], [c, d], [e, f], [g, h]] = quad
   const x = c - e,
     y = d - f,
@@ -779,34 +860,240 @@ function fit(quad) {
     const w = 1 + m * u + n * v
     const px = (a + ((1 + m) * c - a) * u + ((1 + n) * g - a) * v) / w
     const py = (b + ((1 + m) * d - b) * u + ((1 + n) * h - b) * v) / w
-    return [(px * 1920) / (760 * 1700), 1 - (py * 1920) / (760 * 850)]
+    return [px / width, 1 - py / height]
+  }
+}
+// House 26 shares a boundary, not the bank's facade plane in the photographs.
+// Solve the front afresh between the two cornices. The two measured spans have
+// different camera scales. Values below are in the actual cropped WebPs.
+function whiteHouse(S) {
+  const plaster = 0xc3beba,
+    bright = 0xd7d3ce,
+    slate = 0x78818b,
+    base = 0x683e38
+  const x0 = -45.03,
+    x1 = -0.05
+  S.volume(x0, x1, -15.41, 0, -1.7, 12.25, [null, null, plaster, plaster], tin)
+  S.volume(x0, x1, -15.41, 0, -1.7, 0.64, [base, base, null, null], base)
+  const right = fit(
+    [
+      [182, 657],
+      [563, 654],
+      [570, 326],
+      [183, 335],
+    ],
+    1030,
+    1040,
+  )
+  const uv = (x, y) => right((x + 13.3) / 13.25, (y - 3.54) / 8.71)
+  // Only the face gets image coordinates. The returns and depth are inferred.
+  const panel = (x, X, y, Y, z, a = x, b = X, shade = 1) => {
+    S.grid(
+      'bc19',
+      Math.max(3, Math.ceil(X - x)),
+      Math.max(2, Math.ceil((Y - y) / 2)),
+      (u, v) => [linear(x, X, u), linear(y, Y, v), z],
+      shade,
+      (u, v) => uv(linear(a, b, u), linear(y, Y, v)),
+    )
+  }
+  S.front(0xb55245, x0, x1, 0.64, 3.54, 0)
+  S.side(0x935045, x1, 0.64, 3.54, -15.41, 0)
+  S.side(0xb9b0a7, x1, 3.54, 8.48, -15.41, 0)
+  for (const y of [4.57, 8.32]) S.volume(x1 - 0.02, x1 + 0.07, -15.41, 0.03, y, y + 0.11, 0xa69e95, plaster)
+  S.grid(
+    'bc19',
+    12,
+    4,
+    (u, v) => [x1, linear(8.48, 12.25, v), linear(0, -15.41, u)],
+    1,
+    fit(
+      [
+        [575, 465],
+        [879, 481],
+        [881, 355],
+        [577, 333],
+      ],
+      1030,
+      1040,
+    ),
+  )
+  // The winter check confirms the 3/1/6/1/3 axes. The left bays and plinth
+  // reuse clear windows of the same type; they are not independent captures.
+  panel(x0, -36.79, 3.54, 12.25, 0, -7.47, -0.08, 1.04)
+  // Six bays between the two porticoes. The first lower arch in rr-look
+  // is screened by a tree: use the one adjacent to it, not the branches.
+  const middle = (a, b, y, Y, quad) =>
+    S.grid(
+      'rr-look',
+      16,
+      5,
+      (u, v) => [linear(a, b, u), linear(y, Y, v), 0],
+      0.95,
+      fit(quad, 3020, 1580),
+      [1.05, 0.98, 0.83],
+    )
+  middle(-30.04, -13.3, 8.05, 12.25, [
+    [1296, 458],
+    [1541, 439],
+    [1542, 307],
+    [1298, 330],
+  ])
+  middle(-30.04, -27.25, 3.54, 8.05, [
+    [1332, 624],
+    [1367, 624],
+    [1371, 454],
+    [1336, 456],
+  ])
+  middle(-27.25, -13.3, 3.54, 8.05, [
+    [1332, 624],
+    [1541, 621],
+    [1544, 439],
+    [1336, 456],
+  ])
+  panel(-7.64, x1, 3.54, 12.25, 0, -7.64, x1, 1.04)
+  for (const [a, b] of [
+    [x0, -36.79],
+    [-30.04, -21.67],
+    [-21.67, -13.3],
+    [-7.64, x1],
+  ])
+    panel(a, b, 0.65, 3.54, 0.013, -7.53, -0.11, 0.98)
+  for (const [a, b] of [
+    [-36.79, -30.04],
+    [-13.3, -7.64],
+  ]) {
+    const c = (a + b) / 2
+    S.volume(a, b, -0.05, 0.26, 0.61, 12.43, [null, plaster, plaster, plaster], tin)
+    S.front(0xb55245, a, b, 0.61, 3.54, 0.26)
+    panel(a, b, 8.06, 12.25, 0.26, -13.1, -7.85, 1.05)
+    // An unoccluded light of the same pair supplies the missing left pane.
+    for (const [x, X] of [
+      [a, c],
+      [c, b],
+    ])
+      S.grid(
+        'bc19',
+        4,
+        4,
+        (u, v) => [linear(x, X, u), linear(3.54, 8.06, v), 0.26],
+        1.05,
+        (u, v) => [linear(268, 334, u) / 1030, 1 - linear(635, 500, v) / 1040],
+      )
+    S.volume(a - 0.08, b + 0.08, 0.22, 0.85, 3.45, 3.63, plaster, bright)
+    // Door under a rounded head. Do not copy the near tree trunk or cars.
+    S.front(0x462e2b, c - 1.11, c + 1.11, 0.015, 2.24, 0.274)
+    for (const sign of [-1, 1]) {
+      const x = c + sign * 1.22
+      S.volume(x - 0.1, x + 0.1, 0.24, 0.31, 0.52, 2.25, 0xd1beb1, plaster)
+    }
+    for (const y of [1.45, 2.05, 2.65]) {
+      S.volume(a, c - 1.32, 0.259, 0.283, y, y + 0.038, 0xd2a093, plaster)
+      S.volume(c + 1.32, b, 0.259, 0.283, y, y + 0.038, 0xd2a093, plaster)
+    }
+    const head = (t) => [c - 1.11 * Math.cos(Math.PI * t), 2.24 + 0.78 * Math.sin(Math.PI * t)]
+    S.grid(0x392824, 16, 1, (u, v) => {
+      const [x, y] = head(u)
+      return [x, linear(2.18, y, v), 0.275]
+    })
+    S.grid(0xd2c3ad, 16, 1, (u, v) => {
+      const [x, y] = head(u)
+      return [c + (x - c) * (1 + v * 0.19), y + 0.21 * v * Math.sin(Math.PI * u), 0.29]
+    })
+    for (const sign of [-1, 1]) {
+      const x = c + sign * 2.08
+      S.rod(x, 0.56, 3.59, 4.35, 0.17, plaster, 0.15)
+      for (const y of [3.61, 7.85]) S.volume(x - 0.25, x + 0.25, 0.22, 0.85, y, y + 0.16, bright, plaster)
+    }
+    S.volume(a - 0.08, b + 0.08, 0.23, 0.89, 7.91, 8.065, plaster, bright)
+    S.profile(
+      'bc19',
+      [
+        [a, 8.07],
+        [c, 8.77],
+        [b, 8.07],
+      ],
+      (x, y) => [x, y, 0.87],
+      1,
+      (x, y) => uv(linear(-12.98, -8.04, (x - a) / (b - a)), y),
+    )
+    for (const sign of [-1, 1]) {
+      const X = c + sign * (b - a) * 0.5
+      S.quad(slate, [X, 8.06, 0.9], [c, 8.78, 0.9], [c, 8.78, 0.23], [X, 8.06, 0.23])
+    }
+    S.volume(a - 0.14, b + 0.14, 0.01, 0.58, 12.02, 12.34, plaster, bright)
+    // The pair of gables and their round vents stand *in front* of the roof.
+    // These are two transverse ridges, not a crop of the sky on a flat slope.
+    const half = 1.5
+    const cap = [
+      [-half, 12.32],
+      [-half, 12.95],
+      [-1.16, 12.97],
+      [0, 14.48],
+      [1.16, 12.97],
+      [half, 12.95],
+      [half, 12.32],
+    ]
+    S.profile(
+      'bc19',
+      cap,
+      (x, y) => [c + x, y, 0.41],
+      1.07,
+      (x, y) => [(271 + 31 * x) / 1030, 1 - (323 - (y - 12.32) * 34) / 1040],
+    )
+    for (let i = 1; i < cap.length; i++) {
+      const front = ([x, y], z) => [c + x, y, z]
+      const k = i === 3 || i === 4 ? slate : plaster
+      S.quad(k, front(cap[i - 1], 0.41), front(cap[i], 0.41), front(cap[i], -7.4), front(cap[i - 1], -7.4))
+    }
+    for (const x of [a, b]) S.rod(x, 0.33, 0.32, 11.86, 0.058, 0xb7afac)
+  }
+  for (const [y, h] of [
+    [3.46, 0.13],
+    [3.75, 0.07],
+    [11.96, 0.14],
+    [12.18, 0.1],
+  ]) {
+    S.volume(x0 - 0.08, x1 + 0.11, -0.08, 0.14, y, y + h, plaster, bright)
+    S.volume(x1 - 0.07, x1 + 0.1, -15.42, 0.09, y, y + h, plaster, bright)
+    for (const [a, b] of [
+      [-36.79, -30.04],
+      [-13.3, -7.64],
+    ])
+      S.volume(a - 0.06, b + 0.06, 0.125, 0.43, y, y + h, plaster, bright)
+  }
+  S.volume(x0 - 0.1, 0.1, -15.55, 0.14, 12.25, 14.61, [null, slate, tin, tin], slate, [-40, -4.7, -8.4, -7.3])
+  // A thin eave guard and capped roof vents.
+  for (let i = 0; i < 5; i++) {
+    const along = (f, t) =>
+      blend(
+        blend([x0 - 0.1, 12.25, 0.14], [0.1, 12.25, 0.14], f),
+        blend([-40, 14.61, -7.3], [-4.7, 14.61, -7.3], f),
+        t,
+      )
+    S.grid(
+      'rr-look',
+      3,
+      2,
+      (u, v) => along((u + i) / 5, v),
+      0.82,
+      (u, v) => [linear(1650, 1710, u) / 3020, 1 - linear(206, 184, v) / 1580],
+    )
+  }
+  for (const v of [0.18, 0.52]) {
+    S.volume(x0, x1, -0.11, -0.07, 12.25 + v, 12.288 + v, 0x53565a, tin)
+    S.volume(-0.16, -0.12, -15.4, 0, 12.25 + v, 12.29 + v, 0x53565a, tin)
+  }
+  for (let i = 0; i < 32; i++) S.rod(linear(x0, x1, i / 31), -0.09, 12.25, 0.55, 0.019, 0x4c5052)
+  for (let i = 1; i <= 11; i++) S.rod(-0.14, (-15.4 * i) / 11, 12.25, 0.55, 0.019, 0x4c5052)
+  for (const x of [-21.2, -5.7]) {
+    S.rod(x, -7.5, 14.47, 0.73, 0.23, tin)
+    S.rod(x, -7.5, 15.08, 0.85, 0.53, slate)
+    S.volume(x - 0.5, x + 0.5, -7.99, -7.01, 15.88, 15.94, tin, slate)
   }
 }
 function neighbours(S) {
-  const plaster = 0xb9ac9f
-  S.volume(-45.03, -0.05, -15.41, 0, -1.7, 12.25, [null, null, plaster, plaster], tin)
-  S.front('rr-look', -45.03, -18.48, -0.16, 12.25, 0, 0.91)
-  S.front('bc19', -18.48, -0.05, -0.16, 12.25, 0, 1.04)
-  S.side('bc19', -0.05, -0.16, 12.25, -15.41, 0)
-  S.volume(-45.13, 0.14, -15.55, 0.14, 12.25, 14.61, [tin, 'bc19', tin, tin], tin, [-40, -4.7, -8.4, -7.3])
-  for (const y of [2.4, 3.54, 11.9]) {
-    S.volume(-45.08, -18.48, -0.09, 0.21, y, y + 0.12, ['rr-look', 'rr-look', tin, tin], plaster)
-    S.volume(-18.48, 0.04, -0.09, 0.21, y, y + 0.12, ['bc19', 'bc19', tin, tin], plaster)
-    S.volume(-0.12, 0.1, -15.42, 0.12, y, y + 0.12, [null, 'bc19', tin, tin], plaster)
-  }
-  S.volume(-16.15, -11.89, -0.06, 0.53, 2.52, 12.35, ['bc19', 'bc19', plaster, plaster], 0x8c817c)
-  S.profile(
-    'bc19',
-    [
-      [-16.15, 12.26],
-      [-14.28, 13.07],
-      [-11.9, 12.26],
-    ],
-    (x, y) => [x, y, 0.54],
-  )
-  S.volume(-16.29, -11.7, 0.0, 1.01, 7.17, 7.35, ['bc19', 'bc19', plaster, plaster], tin)
-  for (const x of [-15.91, -12.49]) S.rod(x, 0.8, 2.58, 4.59, 0.18, 0xbfb5ac)
-  for (const x of [-34.6, -21, -14.13, -6.8]) S.rod(x, -6.4, 13.41, 2.4, 0.15, tin)
+  whiteHouse(S)
   // Gagárina 2: the blue works fence is not part of the building; crop
   // at the exposed heads of the arches. The plinth remains explicitly inferred.
   const butter = 0xd4b689,

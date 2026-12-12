@@ -794,6 +794,10 @@ function archway(out, photo, uv) {
   box(gate, 0, 5.4, 0, 0.039, 0.693, 0.039, gold)
   box(gate, 0, 5.844, 0, 0.419, 0.038, 0.038, gold)
   box(gate, 0, 5.999, 0, 0.215, 0.025, 0.025, gold)
+  // Photo 76: the short lower footrest rises to the right as seen
+  // from outside the enclosure. Extrude it so the reverse view flips.
+  const foot = (x, y, z) => gate(x * cos(0.47) - y * sin(0.47), 5.611 + x * sin(0.47) + y * cos(0.47), z)
+  box(foot, 0, -0.017, 0, 0.199, 0.034, 0.032, gold)
   const west = (x, y, z) => nave(-23.8 - z, y, x)
   // Thin projecting frames and sill shadows, independent of the relief
   // mesh. Plates are kept close to the back wall between the columns.

@@ -198,6 +198,9 @@ export function createLand(map, dem, captured = false) {
     if (o.t.building === 'roof' || SKIP.has(o.id) || (captured && o.id === 'w1133013144')) continue
     buildingIndex.add(o, bounds(o.p), 4)
   }
+  // 24/26: use the surveyed OSM segment, not a cut through the whole
+  // block. Only the reconstructed building has a three-dimensional opening.
+  const passage = captured && map.ways.find((way) => way.id === 'w1137582693')?.p
   function inHouse(x, z, r = 0.25) {
     return buildingIndex.get(x, z).some(
       (o) =>
@@ -208,6 +211,12 @@ export function createLand(map, dem, captured = false) {
           captured &&
           o.id === 'w181023085' &&
           Math.abs(-0.709 * (x + 61.69) + 0.706 * (z - 98.01)) < 1.65 - r
+        ) &&
+        !(
+          passage &&
+          o.id === 'w115951072' &&
+          r < 1.5 &&
+          distance2(x, z, passage[0], passage[1]) < (1.5 - r) ** 2
         ) &&
         !o.holes?.some((ring) => inside(x, z, ring) && !nearEdge(x, z, ring, r)),
     )

@@ -98,7 +98,7 @@ const metal = rect(iron, 573, 1387, 20, 10)
 const ceramic = rect(iron, 466, 1418, 10, 9)
 const plinth = rect(stone, 917, 246, 38, 46)
 const ochre = rect(stone, 921, 563, 32, 31)
-// One neutral texel, tinted below with the average colour of the 2012
+// One neutral texel, tinted below for each visible face of the
 // display. Low resolution does not justify inventing a sign or lettering.
 const plaque = () => stone(323.5, 570.5)
 const slabs = (u, v) => stone(mix(211 + 21 * v, 538 - 48 * v, u), 634 - 52 * v)
@@ -430,13 +430,21 @@ function pier(sheet, x, z, detail) {
 function portal(sheet, z, detail) {
   for (const s of ends) pier(sheet, s * 1.95, z, detail)
   sheet.box(0, 6.442, z, 3.62, 0.297, 0.309, ochre)
-  // 2012 picture: suspended rectangular display. Preserve its outline and
-  // clearance without imagining text or pasting an unrelated photograph.
+  // The 2023 walk from the cathedral shows the +Z side of BOTH
+  // panels (02:04 and 03:56). Only the blue field and its falloff
+  // are distinguishable. Keep the 2012 neutral estimate on the back.
   const first = sheet.color.length
   sheet.box(0, 4.889, z, 2.95, 1.91, 0.068, plaque, 1.64)
   for (let i = first; i < sheet.color.length; i += 3) {
-    sheet.color[i] *= 0.94
-    sheet.color[i + 2] *= 1.28
+    if (sheet.p[i + 2] > z) {
+      const t = (sheet.p[i + 1] - 3.934) / 1.91
+      sheet.color[i] *= mix(0.255, 0.034, t)
+      sheet.color[i + 1] *= mix(0.839, 0.34, t)
+      sheet.color[i + 2] *= mix(1.122, 0.875, t)
+    } else {
+      sheet.color[i] *= 0.94
+      sheet.color[i + 2] *= 1.28
+    }
   }
   for (const q of ends) {
     sheet.box(0, 4.889 + q * 0.96, z, 3.02, 0.054, 0.096, shade, 2.12)
@@ -579,7 +587,10 @@ function structure(ground, detail) {
     }
     for (const a of ends) {
       concrete.box(s * 1.905, -0.351, a * (H - 0.31), 0.597, 1.42, 0.624, plinth, 0.91)
-      steel.box(s * 1.945, 0.341, a * (H - 0.31), 0.335, 0.183, 0.5, metal, 0.68)
+      // Solid red cheek above the anchor, not a low exposed metal pad.
+      // Keep the 3.1 m clear passage; carry the round rail over the cap.
+      const cheek = (u, v) => red(90 + 273 * u, 0.25 + 0.35 * v)
+      steel.box(s * 1.833, 0.536, a * (H - 0.635), 0.558, 1.069, 1.266, cheek, 0.98)
     }
   }
   if (ground) banks(concrete, ground, detail)

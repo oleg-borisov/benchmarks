@@ -546,8 +546,21 @@ export const deckCoverage = {
     sources[0],
     sources[1],
     sources[4],
+    {
+      url: 'https://www.youtube.com/watch?v=xcrPtSZnHgA&t=85s',
+      author: 'Природа и культура · 24.06.2022 · 01:25–01:35',
+      license: 'Публичный просмотр, кадры не использованы',
+      role: 'validation',
+    },
+    {
+      url: 'https://www.youtube.com/watch?v=VErqjmBVbJM&t=37s',
+      author: 'Природа и культура · съёмка 21.04.2024, опубликовано 22.04.2024 · 00:37–00:41',
+      license: 'Публичный просмотр, кадры не использованы',
+      role: 'validation',
+    },
   ],
   observed: [
+    'Светлая плитка и бордовый пояс со стороны дороги видны на видеосъёмках 2022 и 2024 годов.',
     'Северный подход: светлый продольный след, пятна износа и тёмное мокрое пятно у восточного борта.',
     'У западного борта на пролёте: кромка покрытия по снимку со свадебными замками.',
   ],
@@ -646,8 +659,8 @@ function deckSurface(images) {
     const [end, farX, farZ] = side < 0 ? [95.6, -6, 141] : [81, 18.3, 137.7]
     const band =
       side < 0
-        ? [4, 299, 674, 899, 377, 591, 758, 3.12, [6.7, 4.3, 3.5]]
-        : [5, 500, 714, 568, 541, 647, 450, 4.64, [4.7, 3.1, 2.65]]
+        ? [4, 299, 674, 899, 377, 591, 758, 3.12, [29.5, 17.1, 12.5]]
+        : [5, 500, 714, 568, 541, 647, 450, 4.64, [22.8, 13.8, 10.1]]
     const [index, x1, x2, y1, x3, x4, y2, length, tint] = band
     let order = 0
     for (const [start, finish] of [
@@ -657,21 +670,27 @@ function deckSurface(images) {
       const n = Math.round((finish - start) / length)
       for (let i = 0; i < n; ++i) {
         const reverse = order++ % 2 === 1
-        sheet.grid(3, 12, (a, b) => {
-          const v = lerp(start, finish, (i + b) / n)
-          const u =
-            side * (8.046 - lerp(0.109, 2.051, a)) +
-            (farX - side * 8.2) * Math.max(0, (v - end) / (farZ - end))
-          const t = reverse ? 1 - b : b,
-            k = (x2 - x1) / (x4 - x3)
-          const f = (k * t) / lerp(1, k, t)
-          const s = side < 0 ? a : 1 - a
-          const px = lerp(lerp(x1, x2, s), lerp(x3, x4, s), f)
-          const py = lerp(y1, y2, f)
-          // The one measured wet area remains visible at its actual site.
-          const dry = side > 0 ? 1 : ramp((Math.abs(v - 46) - 5) / 5)
-          return point(index, u, base + 0.003, v, px, py, tint, 0.72 * dry)
-        })
+        // The curb-side course is a different colour, with a sharp joint.
+        // Scale the photographed shadowed pavers, never import video pixels.
+        for (const stripe of [false, true]) {
+          const tone = stripe ? [tint[0] * 0.79, tint[1] * 0.236, tint[2] * 0.25] : tint
+          sheet.grid(stripe ? 1 : 3, 9, (x, b) => {
+            const a = stripe ? lerp(0.866, 1, x) : x * 0.866
+            const v = lerp(start, finish, (i + b) / n)
+            const u =
+              side * (8.046 - lerp(0.109, 2.051, a)) +
+              (farX - side * 8.2) * Math.max(0, (v - end) / (farZ - end))
+            const t = reverse ? 1 - b : b,
+              k = (x2 - x1) / (x4 - x3)
+            const f = (k * t) / lerp(1, k, t)
+            const s = side < 0 ? a : 1 - a
+            const px = lerp(lerp(x1, x2, s), lerp(x3, x4, s), f)
+            const py = lerp(y1, y2, f)
+            // The one measured wet area remains visible at its actual site.
+            const dry = side > 0 ? 1 : ramp((Math.abs(v - 46) - 5) / 5)
+            return point(index, u, base + 0.003, v, px, py, tone, stripe ? 0.97 : 0.925 * dry)
+          })
+        }
       }
     }
   }

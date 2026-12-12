@@ -1251,7 +1251,6 @@ const controls = {
         [0.079, 0.137, 0.175, 0.239, 0.28, 0.35, 0.662, 0.795, 0.844, 0.91, 0.962],
         -0.263,
       ],
-      [9.27, 12.84, 3.82, [0.566], -1.026],
     ],
     solid: [
       [0.533, 0.615, 2.76, 3.55, 0.669],
@@ -1582,7 +1581,31 @@ class Surface {
   }
 }
 
+// Lenina 24/26. OSM w1137582693 gives independent through points on both
+// walls. Tie the two photographed jambs to them without moving the corners.
+function courtyardArc(p) {
+  const l = 0.527,
+    r = 0.6
+  const reach = (i, j) => intersect(p[i], p[j], 2.03 / length(p[i], p[j]))
+  const front = [reach(2, 3), reach(2, 1)]
+  const back = [reach(5, 4), reach(5, 6)]
+  function at(s, a, b) {
+    if (s < l) return intersect(a, front[0], s / l)
+    if (s > r) return intersect(front[1], b, (s - r) / (1 - r))
+    return intersect(front[0], front[1], (s - l) / (r - l))
+  }
+  const spring = 9.978
+  const slices = 24
+  const arc = (i) => [
+    l + (r - l) * (0.5 - 0.5 * Math.cos((i * Math.PI) / slices)),
+    spring - 1.032 * Math.sin((i * Math.PI) / slices),
+  ]
+  const rear = (s) => intersect(back[0], back[1], (s - l) / (r - l))
+  return { l, r, y: 8.91, back, at, arc, rear, spring, slices }
+}
+
 function wall(photo, cut, material, base, finish, top, land) {
+  const opening = material.arcade
   const [x0, z0] = base,
     w = length(base, finish)
   const dx = (finish[0] - x0) / w,
@@ -1606,6 +1629,11 @@ function wall(photo, cut, material, base, finish, top, land) {
     }
     const [u, v, q] = map(tx, ty)
     const result = [x0 + w * dx * s - dz * d, top - y, z0 + w * dz * s + dx * d, u / 710, q - v / height, q]
+    if (opening) {
+      const [x, z] = opening.at(s, base, finish)
+      result[0] = x - dz * d
+      result[2] = z + dx * d
+    }
     if (opposite) {
       const [u2, v2, q2] = opposite(tx, ty)
       result.push(u2 / 710, q2 - (v2 * otherSize[3]) / (710 * otherSize[4]), q2, tx)
@@ -1640,6 +1668,8 @@ function wall(photo, cut, material, base, finish, top, land) {
       if (depth < 0) pts.push([l, r, b, b + 0.084, 0.091])
     }
   pts.push(...(cut?.solid || []))
+  const hole = Symbol('passage')
+  if (opening) pts.push([opening.l, opening.r, opening.y, 100, hole])
   const unique = (a) =>
     [...new Set(a)].sort((x, y) => x - y).filter((v, i, s) => !i || v - s[i - 1] > 0.00025)
   const xs = unique([0, 1, ...pts.flatMap((r) => r.slice(0, 2))])
@@ -1676,11 +1706,18 @@ function wall(photo, cut, material, base, finish, top, land) {
       const a = ys[j],
         b = ys[j + 1],
         d = z(i, j)
+      if (d === hole) continue
       if (!seen[j * nx + i]) {
         let end = i + 1,
           above = j + 1
         const sloped = photo.foot && b > photo.foot[0]
-        while (end < nx && !seen[j * nx + end] && z(end, j) === d && (!sloped || xs[end + 1] - l < 0.06))
+        while (
+          end < nx &&
+          (!opening || (xs[end] !== opening.l && xs[end] !== opening.r)) &&
+          !seen[j * nx + end] &&
+          z(end, j) === d &&
+          (!sloped || xs[end + 1] - l < 0.06)
+        )
           end++
         if (!sloped) {
           rows: while (above < ny && (!photo.foot || ys[above + 1] <= photo.foot[0])) {
@@ -1693,15 +1730,49 @@ function wall(photo, cut, material, base, finish, top, land) {
       }
       const left = z(i - 1, j),
         up = z(i, j - 1)
-      if (left !== d) sheet.poly([pt(l, a, left), pt(l, b, left), pt(l, b, d), pt(l, a, d)], 0.61)
-      if (up !== d) sheet.poly([pt(l, a, up), pt(l, a, d), pt(r, a, d), pt(r, a, up)], up > d ? 0.54 : 0.9)
+      if (d !== 0 && left === hole) sheet.poly([pt(l, a), pt(l, b), pt(l, b, d), pt(l, a, d)], 0.61)
+      if (d !== 0 && z(i + 1, j) === hole) sheet.poly([pt(r, a), pt(r, b), pt(r, b, d), pt(r, a, d)], 0.61)
+      if (left !== d && left !== hole)
+        sheet.poly([pt(l, a, left), pt(l, b, left), pt(l, b, d), pt(l, a, d)], 0.61)
+      if (up !== d && up !== hole)
+        sheet.poly([pt(l, a, up), pt(l, a, d), pt(r, a, d), pt(r, a, up)], up > d ? 0.54 : 0.9)
       if (i === xs.length - 2 && d !== 0) sheet.poly([pt(r, a, d), pt(r, b, d), pt(r, b), pt(r, a)], 0.53)
     }
   }
   // A neutral foundation, not a smear of pavement, continues down past the sampled terrain.
   const under = Math.max(gl, gr) + 3
 
-  sheet.poly([masked(0, low), masked(0, under), masked(1, under), masked(1, low)], 0.54)
+  if (opening) {
+    const { l, r, y, arc, rear, spring, slices } = opening
+    for (const [a, b] of [
+      [0, l],
+      [r, 1],
+    ])
+      sheet.poly([masked(a, low), masked(a, under), masked(b, under), masked(b, low)], 0.54)
+    // Only the street spandrels are surveyed pixels. The intrados, jambs
+    // and rear face are neutral. There is deliberately no artificial floor.
+    const lining = (a, ha, b, hb, shade) => {
+      const rim = (s, fall, t) => {
+        const [x, z] = intersect(opening.at(s, base, finish), rear(s), t)
+        return [x, top - fall, z, -1, -1, 1]
+      }
+      // Ambient exposure from both open ends, not projected street pixels.
+      const light = (t) => shade * (0.18 + 0.82 * (2 * t - 1) ** 4)
+      for (let i = 0; i < 8; i++) {
+        const t = i / 8,
+          u = (i + 1) / 8
+        sheet.poly([rim(a, ha, t), rim(b, hb, t), rim(b, hb, u), rim(a, ha, u)], light(t))
+        sheet.colour.fill(light(u), sheet.colour.length - 6)
+      }
+    }
+    for (let i = 0; i < slices; i++) {
+      const [a, ha] = arc(i),
+        [b, hb] = arc(i + 1)
+      sheet.poly([pt(a, y), pt(a, ha), pt(b, hb), pt(b, y)])
+      lining(a, ha, b, hb, 0.29 + 0.15 * Math.cos(((i + 0.5) * Math.PI) / slices) ** 2)
+    }
+    for (const s of [l, r]) lining(s, spring, s, under, 0.48)
+  } else sheet.poly([masked(0, low), masked(0, under), masked(1, under), masked(1, low)], 0.54)
   for (const [l, r, peak, h] of cut?.gables || []) {
     const a = pt(l, 0, 0.045),
       b = pt(r, 0, 0.045),
@@ -1785,13 +1856,29 @@ function buildBody(p, h, segments, tint, top, land, group, number) {
       0.67,
     )
   }
+  const opening = number === '24/26' ? courtyardArc(p) : null
+  const rear = opening?.back
+  if (opening) {
+    // Match the infill above the exit to the actual rear shell material.
+    const corner = (s, drop) => {
+      const [x, z] = opening.rear(s)
+      return [x, top - drop, z]
+    }
+    for (let i = 0; i < opening.slices; i++) {
+      const [a, ha] = opening.arc(i),
+        [b, hb] = opening.arc(i + 1)
+      f.poly([corner(a, 0), corner(b, 0), corner(b, hb), corner(a, ha)], 0.67)
+    }
+  }
   // The courtyard wing is lower than both street cornices (25a).
   const annex = number === '23/25' ? top + segments[2].height - h : top
   const bottom = Math.min(...p.map((v) => land.ground(...v))) - 2.5
   for (let i = 0; i < p.length; i++) {
     if (hidden.has(i)) continue
     const level = i >= 5 && i <= 17 ? annex : top
-    quad(p[i], p[(i + p.length - 1) % p.length], level, level, bottom)
+    if (rear && i === 5) quad(rear[0], p[4], level, level, bottom)
+    else if (rear && i === 6) quad(p[6], rear[1], level, level, bottom)
+    else quad(p[i], p[(i + p.length - 1) % p.length], level, level, bottom)
   }
   for (const s of segments) {
     if (s.angle) continue
@@ -2104,7 +2191,13 @@ export async function build({
                         ? '11-side'
                         : seg.src)
         ],
-        { group: model, map: textures[seg.src], fallback: tint, opposite: textures[seg.opposite?.src] },
+        {
+          group: model,
+          map: textures[seg.src],
+          fallback: tint,
+          opposite: textures[seg.opposite?.src],
+          arcade: number === '24/26' ? courtyardArc(p) : null,
+        },
         start,
         end,
         elevation + (seg.height || h),

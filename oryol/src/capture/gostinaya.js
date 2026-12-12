@@ -124,6 +124,7 @@ function batch(name) {
         if (i && j) {
           const d = k + j * (n + 1) + i
           idx.push(d - n - 2, d - n - 1, d, d - n - 2, d, d - 1)
+          if (structural) shell.push(d - n - 2, d - n - 1, d, d - n - 2, d, d - 1)
         }
       }
   }
@@ -727,6 +728,9 @@ export async function build({ map, land, baseURL = './gostinaya-capture/', quali
   }
   // Actual lower fourth footprint. No guess at a shopfront, use or even date.
   solid(shed, -2.24, 3.85, rgb(0xb1b5b1), roof)
+  // Retain the whole gate when switching to the distant moving LOD:
+  // a photographic vault cannot hang unsupported between the two wings.
+  stone.structural(true)
   // OSM node pairs for the passage are slightly skewed relative to the arcades.
   const f = edge(path[1], path[5], 1),
     depth = f.lengthM
@@ -770,6 +774,7 @@ export async function build({ map, land, baseURL = './gostinaya-capture/', quali
     }
     for (const y of [6.9, 9.44]) block(face, -sign * 1.47, y, 0.128, 13.61, 0.177, 0.309, light)
   }
+  stone.structural(false)
   const atlas =
     typeof document === 'undefined'
       ? new T.Texture()
@@ -802,16 +807,17 @@ export async function build({ map, land, baseURL = './gostinaya-capture/', quali
       }
     }
   }
-  group.add(
-    stoneMesh,
-    skin.finish(
-      new T.MeshBasicMaterial({ map: atlas, vertexColors: true, side: T.DoubleSide, toneMapped: false }),
-    ),
-    closeMesh,
-  )
+  const photoMaterial = new T.MeshBasicMaterial({
+    map: atlas,
+    vertexColors: true,
+    side: T.DoubleSide,
+    toneMapped: false,
+  })
+  group.add(stoneMesh, skin.finish(photoMaterial), closeMesh)
   closeMesh.castShadow = false
   const mid = xy(102, 8)
-  group.userData.update = (p, q, moving = false) => {
+  group.userData.update = (p, q, moving = false, dusk = false) => {
+    photoMaterial.color.setScalar(dusk ? 0.23 : 1)
     const a = p.x ?? p[0],
       b = p.z ?? p[1]
     const distance = Math.hypot(a - mid[0], b - mid[1])

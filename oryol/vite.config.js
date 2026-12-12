@@ -7,6 +7,7 @@ import { marked } from 'marked'
 const sourceTree = 'https://github.com/oleg-borisov/benchmarks/blob/feat/oryol-walkable-center/oryol/'
 const slugs = [
   'photographic-coverage',
+  'route-validation',
   'bank-capture',
   'rail-capture',
   'lenina-capture',
@@ -91,6 +92,7 @@ export default defineConfig({
           'data/coverage.csv',
           'data/bank-check.json',
           'data/capture-bench.json',
+          'data/route-check.json',
         ])
           this.emitFile({ type: 'asset', fileName, source: readFileSync(fileName) })
       },

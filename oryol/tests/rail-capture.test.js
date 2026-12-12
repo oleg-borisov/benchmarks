@@ -188,3 +188,32 @@ test('Настил: проекции ограничены видимыми уч�
   assert.ok(wire.geometry.attributes.cable.array.every(Number.isFinite))
   assert.ok(!wire.material.depthWrite && wire.material.transparent)
 })
+
+test('Александровский: a separate narrow curb course on both sides, without video textures', async () => {
+  const group = await addRail()
+  const coverage = group.userData.coverage.find((x) => x.id === 'w1132715237')
+  assert.equal(
+    coverage.sources.filter((s) => s.url.includes('youtube.com') && s.role === 'validation').length,
+    2,
+  )
+  const surface = group.getObjectByName('Участки покрытия · фотопроекция')
+  const { color, position } = surface.geometry.attributes
+  for (const side of [-1, 1]) {
+    let min = Infinity,
+      max = -Infinity
+    for (let i = 0; i < position.count; i++) {
+      const [u, v] = ALEX.to(position.getX(i), position.getZ(i))
+      if (
+        v < -70 ||
+        v > 70 ||
+        Math.sign(u) !== side ||
+        position.getY(i) < 0.1 ||
+        color.getX(i) < 3 * color.getY(i)
+      )
+        continue
+      min = Math.min(min, Math.abs(u))
+      max = Math.max(max, Math.abs(u))
+    }
+    assert.ok(Math.abs(min - 5.995) < 0.001 && Math.abs(max - min - 0.26) < 0.002)
+  }
+})

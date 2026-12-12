@@ -6,7 +6,8 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { Faces, Parts, paint } from './batch.js'
 import { ALEX, JUBILEE, Index, random, inside, bounds, nearEdge, span, clamp } from './land.js'
-import { roadWidth, medians } from './surface.js'
+import { gardenRows } from './planters.js'
+import { roadWidth, medians, hasLawn } from './surface.js'
 import { itinerary } from './walk.js'
 import { buildTrees } from './trees.js'
 
@@ -190,6 +191,12 @@ export function buildLife(scene, map, land, solids, tex, view) {
       const direction = rand() * 6.28,
         dx = 0.016 * Math.cos(direction),
         dz = 0.016 * Math.sin(direction)
+      // Keep the remaining seeded park population identical.
+      if (!hasLawn(land, z)) {
+        rand()
+        rand()
+        continue
+      }
       fallen.tri(
         [x - dx, y, z - dz],
         [x + dx, y, z + dz],
@@ -292,6 +299,7 @@ export function buildLife(scene, map, land, solids, tex, view) {
     solids.circle(x, z, 0.24)
   }
   const plants = new Faces()
+  if (land.captured) gardenRows(land, solids, plants, shade, fallen)
   for (const [a, b, n] of [
     [[-516, -475], [-471, -437], 8],
     [[-460, -434], [-431, -469], 6],

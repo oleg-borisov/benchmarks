@@ -55,6 +55,9 @@ export const registration = {
 const line = ([x, z], [X, Z], t) => lerp(z, Z, (t - x) / (X - x))
 export const bankEdge = (x) => line(a, b, x)
 export const roadEdge = (x) => line(registration.zolLocal[3], registration.zolLocal[0], x)
+// OSM w640329169 fronting the bank, 3 m between paver edges. The
+// stone cap and the turf break are distinct from the OSM shoreline.
+export const bankWalk = (x) => (x < 63.2 ? 22.29 + 0.00694 * (x + 75.17) : 23.25 + 0.06345 * (x - 63.2))
 export const parkEdge = (x) =>
   x < -11.5097
     ? 51.4426 - 0.00763 * (x + 11.5097)
@@ -74,14 +77,19 @@ export function surveyY(x, z, bare) {
     // Right bank: street crown, upper walk, photographed turf break and
     // concrete toe. Widths are horizontal distances, heights are approximate.
     const blend = smooth((u + 99) / 31) * smooth((93 - u) / 22) * smooth((v + 51) / 34) * smooth((38 - v) / 9)
+    // Continue the path height across the entire paved width; preserve a
+    // sloped bed under the steps rather than pushing grass through the treads.
     const top = high + 1.35
+    const toe = Math.min(shoreline - 0.5, bankWalk(u) - 1.48)
+    const stair = smooth((3.73 - Math.abs(u - 63.1)) / 1.34)
+    const foot = lerp(toe, 23.25, stair)
     const y =
       v < high
         ? -4.1 - 0.007 * Math.max(0, v)
         : v < top
           ? -4.1 - 0.007 * high
-          : v < shoreline - 0.67
-            ? lerp(-4.1 - 0.007 * high, -5.75, clamp((v - top) / (shoreline - 0.67 - top)))
+          : v < foot
+            ? lerp(-4.1 - 0.007 * high, -5.75, clamp((v - top) / (foot - top)))
             : -5.75
     return lerp(bare, y, blend)
   }
@@ -95,7 +103,9 @@ export function surveyY(x, z, bare) {
       : v < crest - 1.08
         ? lerp(-5.76, -4.31, clamp((v - edge) / (crest - 1.08 - edge)))
         : -4.31 + 0.007 * Math.max(0, v - crest)
-  return lerp(bare, y, weight)
+  const stair = smooth((3.8 - Math.abs(u - 41.1)) / 1.48)
+  const bedding = lerp(-5.77, -4.31, clamp((v - 56.05) / (63.76 - 56.05)))
+  return lerp(bare, lerp(y, bedding, stair), weight)
 }
 // Each marked 4 m terrain cell receives a conforming 4×4 subdivision.
 // Unrefined neighbours share linearly interpolated edge elevations.

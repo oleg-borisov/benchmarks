@@ -213,3 +213,73 @@ test('Победа: actual footways, seven steps, cross-terrace returns and wall
   for (const u of [3, 2 * mid - 3]) assert.equal(route.locate(...court.at(u, 9)), null)
   assert.equal(route.locate(...court.at(mid, 1.2)), null)
 })
+
+test('Ленина 24/26: follow the actual tunnel centreline into the yard and back, not through the walls', () => {
+  const way = map.ways.find((o) => o.id === 'w1137582693')
+  assert.equal(way.t.tunnel, 'building_passage')
+  const [[x, z], [X, Z]] = way.p
+  const d = Math.hypot(X - x, Z - z),
+    dx = (X - x) / d,
+    dz = (Z - z) / d
+  const at = (u, v = 0) => [x + u * dx - v * dz, z + u * dz + v * dx]
+  const classic = createLand(map, dem, false)
+  assert.ok(d > 14.79 && d < 14.8)
+  for (const forward of [true, false]) {
+    const a = forward ? -1 : d + 1,
+      b = forward ? d + 1 : -1
+    const player = route.start({ id: way.id, at: at(a), aim: at(b), tilt: 0 })
+    for (let i = 1; i <= 350; ++i) {
+      const [x, z] = at(a + ((b - a) * i) / 350)
+      route.move(player, x - player.x, z - player.z)
+      assert.ok(Math.hypot(player.x - x, player.z - z) < 0.001, 'Passage blocked at ' + [x, z])
+    }
+  }
+  for (let u = 0.5; u < d - 0.5; u += 0.2) {
+    assert.ok(classic.inHouse(...at(u)))
+    assert.ok(land.inHouse(...at(u), 1.51))
+    for (const side of [-1, 1]) {
+      assert.ok(route.locate(...at(u, 1.19 * side)))
+      assert.equal(route.locate(...at(u, 1.32 * side)), null)
+    }
+  }
+})
+
+test('Орлик: mapped handrail, clear treads, toe path and the actual pavement height', () => {
+  const f = flights(map, land)
+  const byBank = f.find((s) => s.id === 'w640329173'),
+    byPark = f.find((s) => s.id === 'w640329162')
+  assert.equal(byBank.half, 1.5)
+  assert.equal(byBank.handrail, false)
+  assert.equal(byPark.steps, 10)
+  assert.ok(byPark.asphalt && byPark.handrail)
+  for (const s of f) {
+    for (let i = 0; i < 1000; i++)
+      for (const j of [-0.97, -0.8, 0, 0.8, 0.97]) {
+        const [x, z] = s.at((s.d * i) / 1000, s.half * j)
+        const tread = s.height(Math.floor((s.steps * i) / 1000)) + 0.052
+        assert.ok(land.ground(x, z) < tread - 0.018, 'Tread occluded at ' + [x, z])
+      }
+  }
+  for (const sign of [-1, 1])
+    for (const v of [-10.4, 14.4, 39.4, 69.4]) {
+      const p = route.locate(...ALEX.from(sign * 6.67, v))
+      assert.ok(p && Math.abs(p.y - 0.132) < 0.0001)
+    }
+})
+
+test('Raised beds leave a through lane, cross-street and approach to the rebuilt cinema', () => {
+  for (let z = -414; z < -118; z += 0.4) {
+    for (const d of [-3.8, 0, 3.8])
+      assert.equal(route.locate(land.center(z) + d, z)?.area, 'street', 'Through lane blocked at ' + [d, z])
+  }
+  for (const [z, d] of [
+    [-408, 5.27],
+    [-207.9, 5.27],
+    [-143.7, -5.27],
+  ])
+    assert.equal(route.locate(land.center(z) + d, z), null)
+  for (const z of [-201, -116.6, -149])
+    for (let d = -3.9; d < 6.4; d += 0.1)
+      assert.ok(route.locate(land.center(z) + d, z), 'Crossing blocked at ' + [d, z])
+  assert.equal(route.locate(land.center(-56), -56)?.area, 'grass')
+})

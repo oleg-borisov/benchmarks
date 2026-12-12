@@ -146,3 +146,65 @@ test('Дом Советов: косая проекция на фото sov-11, 2
   assert.ok(rms(errors)<6)
   assert.ok(rms(lateral)<7)
 })
+
+test('«Салют»: на протяжённом фасаде к театру не глухая стена, а окна, галерея и семь коротких проёмов',()=>{
+  const wing=edge('w115951110',4)
+  const d=(x,y)=>wing.depth(x*wing.w/78,y)
+  for(const x of [2.83,8.69,13.74,19.79,25.34,31.43,37.57]) {
+    assert.ok(Math.abs(d(x,8.23)+.25)<.01)
+    assert.ok(Math.abs(d(x,7.8))<.01)
+  }
+  assert.ok(Math.abs(d(5,8.23))<.01)
+  assert.ok(d(10,4.87)>.87)
+  for(const y of [16.3,13.6,10.66,7.8,4.81]) {
+    assert.ok(d(60.2,y)<-.06)
+    assert.ok(d(75.2,y)<-.22)
+  }
+  assert.ok(d(10,1.74)<-.4)
+})
+
+// This frontal shot is a modelling reference, not a held-out benchmark.
+// The corner fit is separate from the observed silhouettes at the steps.
+test('Театр: проекция опор на theatre-9 и положение надписи относительно тамбура',t=>{
+  const front=edge('w96769886',1)
+  const [x,y,z,yaw,pitch,roll,f]=[14.683018,.402981,100.833772,-.065143,.093927,-.001468,1461.4766]
+  const M=new Matrix4().makeRotationZ(roll).multiply(new Matrix4().makeRotationX(-pitch)).multiply(new Matrix4().makeRotationY(-yaw))
+  const observed=[218,322,660,776]
+  const projected=[]
+  for(const right of [false,true]) {
+    const u=[]
+    for(let i=0;i<85;i++) {
+      const q=1.5+i*.125
+      const a=right?front.w-q:q
+      const depth=front.depth(a,1.71)
+      if(depth< -5.6)continue
+      const r=new Vector3(a-x,1.71-y,depth-z).applyMatrix4(M)
+      u.push(481.985874-f*r.x/r.z)
+    }
+    projected.push(Math.min(...u),Math.max(...u))
+  }
+  t.diagnostic('960 × 594, границы рельефов по X: '+projected.map(d=>d.toFixed(1)).join(', '))
+  projected.forEach((v,i)=>assert.ok(Math.abs(v-observed[i])<12))
+  for(const a of [14.55,front.w-14.55]) assert.ok(front.depth(a,6.25)>-.25)
+  for(const a of [16.8,front.w-16.8]) assert.ok(front.depth(a,3.2)>-2.55)
+})
+
+// Oblique roof silhouette, theatre-7. The image is a modelling source;
+// sample the three visible roof corners in the mesh, not control.json UVs.
+test('Театр: положение сценической коробки по трём углам кровли на theatre-7',t=>{
+  const front=edge('w96769886',1)
+  const mesh=model('w96769886')
+  const pos=mesh.geometry.attributes.position
+  const M=new Matrix4().makeRotationZ(.001).multiply(new Matrix4().makeRotationX(-.026)).multiply(new Matrix4().makeRotationY(-.864))
+  const projected=[]
+  for(let i=0;i<pos.count;i++) {
+    if(pos.getY(i)<26 || pos.getY(i)>28)continue
+    const d=new Vector3().fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld).sub(front.origin)
+    const r=new Vector3(d.dot(front.across)-135.637,d.y-.008,d.dot(front.out)-74.345).applyMatrix4(M)
+    projected.push([432.824-1365.857*r.x/r.z,294.531+1365.857*r.y/r.z])
+  }
+  const errors=[[504,121],[636,99],[744,118]].map(([u,v])=>
+    Math.min(...projected.map(([a,b])=>Math.hypot(a-u,b-v))))
+  t.diagnostic('960 × 443, ближайшие вершины карниза, пикс.: '+errors.map(d=>d.toFixed(1)).join(', '))
+  assert.ok(errors.every(d=>d<10))
+})

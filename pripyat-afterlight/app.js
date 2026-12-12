@@ -5,6 +5,14 @@
  // Inspect the 3D meshes from street level. These are live camera positions,
  // never the fixed photographic mode. The same links also work offline.
  const details=[
+  {id:'cinema',name:'Кинотеатр «Прометей»',view:[313.849,-187.89,300.172,3.8,-195.501],text:'Вывеска, вход и объёмный барельеф воссозданы по историческим снимкам и фотографиям разных лет. Зал внутри не моделировался.'},
+  {id:'boats',name:'Качели-лодочки',view:[-126.871,-204.976,-135.296,2.699,-203.858],text:'На снимках 2013 года под стальными цветками видны пустые крепления. Жёлтые корпуса лежат среди сломанных досок. Подойти можно со стороны торца.'},
+  {id:'crest',name:'Дом с гербом',view:[-254,-37,-302,19,3],text:'Одна из шестнадцатиэтажных башен: характерный рельеф, сдвоенные лоджии, наружные пролёты. Фасадная геометрия сверена с фотографией этого адреса.'},
+  {id:'lazareva',name:'Дом с буквами',view:[-167,66,-211,16,96],text:'Улица Лазарева. На кровле видны отдельные металлические буквы на раме, внизу — выступы и лоджии из снимков конкретного дома.'},
+  {id:'cafe',name:'Кафе «Припять»',view:[517.33,-195.36,529.46,3.43,-205.05],text:'Наклонные окна и вывеска восстановлены по фотографиям. Изгиб террасы взят с карты. Рисунок витражей условный.'},
+  {id:'chamomile',name:'Карусель «Ромашка»',view:[-133.2,-215.36,-133.2,2.44,-224.5],text:'По фотографиям 2013 и 2016 годов. Можно подняться на настил и рассмотреть изогнутые подвесы и парные сиденья. Размеры оценочные.'},
+  {id:'dodgems',name:'Внутри автодрома',view:[-152.44,-163.182,-157.268,.183,-171.516],text:'Профили машинок и фермы павильона восстановлены по фотографиям 2006–2018 годов. Эмаль и мох взяты со снимков Hnapel, расстановка машин условная.'},
+  {id:'school5',name:'Школа № 5',view:[-247.71,-672.4,-232.5,4.78,-680.18],text:'Школа 1985 года: дворовый корпус, открытый первый ярус и ажурный фасад по проекту 222-1-278 и фото 2021 года. Можно пройти под галереей.'},
   {id:'wheel-booth',name:'Будка у колеса',view:[-102.65,-248.35,-106.14,1.24,-249.69],text:'Конструкция и детали будки восстановлены по наземной фотографии Hnapel 2018 года. Это модель, не точный фотоскан.'},
   {id:'booth',name:'Таксофон',view:[66.21,75.38,67.43,1.21,73.02],text:'Детали и краска будки восстановлены по фото 2016 года. Телефон внутри показан условно.'},
   {id:'bench',name:'Скамейка',view:[66.87,79.48,64.7,.58,80.8],text:'Фотоскан похожей скамьи по 35 снимкам. Это пример уличной мебели, не обмер конкретного места.'},
@@ -176,7 +184,7 @@
    if(toPhoto<mapState.width*.027&&(!hit||toPhoto<dist(x,z,...landmark(hit))))return openSphere('square');
    if(hit)return selectStop(hit);
    if(!ready)return toast('Трёхмерная прогулка требует WebGL 2.');
-   if(Math.abs(x)>1180||Math.abs(z)>1180)return toast('Это за краем модели. Выберите точку ближе к центру.');
+   if(Math.abs(x)>1199||Math.abs(z)>1199)return toast('Это за краем модели. Выберите точку ближе к центру.');
    relocate({name:'На улицах Припяти',view:[x,z,x-40*Math.sin(player.yaw),2,z-40*Math.cos(player.yaw)]});
  }
  function selectStop(stop){
@@ -288,6 +296,14 @@
   if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
   $('panel').querySelectorAll('input').forEach(input=>input.oninput=apply);
   $('quality').onchange=resize;
+  const relief=$('surveyTerrain');
+  relief.checked=new URLSearchParams(location.search).get('terrain')==='survey';
+  relief.onchange=()=>{
+   const uri=new URL(location.href);
+   if(relief.checked)uri.searchParams.set('terrain','survey');else uri.searchParams.delete('terrain');
+   if(current?.id)uri.hash=current.id;
+   location.assign(uri);
+  };
   addEventListener('resize',resize);
   addEventListener('keydown',e=>{
     if(!ready||mode==='panorama'||e.metaKey||e.altKey||e.ctrlKey)return;

@@ -416,7 +416,7 @@ window.createUndergrowth = function createUndergrowth(w, breeze, pix) {
       const soft=natural(s);
       const borders=edge(x,z,.61,s);
       const drift=noise(x*.29+z*.13,z*.66-x*.18);
-      const depression=soft?Math.max(0,-surfaceY(x,z,s))*9:0;
+      const depression=soft?Math.max(0,-(surfaceY(x,z,s)-field.groundY(x,z)))*9:0;
       const volume=(borders?1.16:soft?.39:s==='road'?.09:.21)+depression+drift*drift*.89;
       if(r()>volume)continue;
       const sy=surfaceY(x,z,s);

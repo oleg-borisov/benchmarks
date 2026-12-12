@@ -7,6 +7,7 @@ Object.assign(Zone, (()=>{
   return rect((a[0]+b[0])/2,(a[1]+b[1])/2,w,n+extra,Math.atan2(b[0]-a[0],b[1]-a[1]));
  }
  function cityGround(w,map){
+   if(new URLSearchParams(location.search).get('terrain')==='survey')w.field.elevation=window.cityElevation;
    w.layer='terrain';
    // An underlay extends beyond the walkable district so the outer tree line meets the fog.
    for(let x=-1440;x<1440;x+=240)for(let z=-1440;z<1440;z+=240){
@@ -64,6 +65,7 @@ Object.assign(Zone, (()=>{
   
   for(const a of map.buildings){
     if(skip.has(a.landmark))continue;
+    if(a.id==='r3864267'){window.buildSchoolFive(w,a);continue;}
     if(a.id==='w769145670'){
       window.buildWheelBooth(w);continue;
     }
@@ -74,6 +76,8 @@ Object.assign(Zone, (()=>{
     const p=a.points,detail=Math.hypot(o.x,o.z)<670;
     const tint=sample([0xf4eee2,0xe3e6e2,0xf2eee6,0xe2dfd3,0xe5e4d8,0xe0dcd1,0xe3d3bb]);
     const accent=sample([0x9b6244,0x986552,0x7d6953,0xc0b091,0x9e9a80]);
+    if(a.landmark==='cafe'&&window.buildRiverCafe){window.buildRiverCafe(w,a);continue;}
+    if(a.landmark==='cinema'&&window.buildPrometey){window.buildPrometey(w,a);continue;}
     if(a.landmark!=='rainbow')w.field.register(p,'wall',a.holes);
     w.parcel(p,h+.12,'road',0x847966,4,a.holes);
     if(a.landmark==='rainbow'){
@@ -156,6 +160,7 @@ Object.assign(Zone, (()=>{
         }
       }
     }
+    if(apartment)window.buildResidenceSkyline?.(w,a,h);
     if(apartment||civic){w.flush();w=townWorld}
   }
   w.flush();w.layer='detail';w.cell=170;
@@ -163,11 +168,12 @@ Object.assign(Zone, (()=>{
   build('buildEnergetik',-68.887,-65.433,.600);
   build('buildPolissya',66.815,-106.89,-.968);
   build('buildRestaurant',53.075,-81.068,.6);
-  build('buildColonnade',0,0,0);build('buildSports',0,0,0);build('buildMarketSign',0,0,0);
+  build('buildColonnade',0,0,0);if(window.buildSports)window.buildSports(w.builder(),w);build('buildMarketSign',0,0,0);
   build('buildWheel',-113.7,-254.7,.564);
-  build('buildCarousel',-133.2,-224.5,0);
-  build('buildDodgems',-156.5,-170.8,-1.0604);
-  build('buildSwing',-138.5,-201.8,.634);
+  const ride=(name,...p)=>window[name](w.builder(...p),w,...p);
+  ride('buildCarousel',-133.2,-224.5,0);
+  ride('buildDodgems',-156.5,-170.8,-1.0604);
+  ride('buildSwing',-138.5,-201.8,.634);
   for(const k of ['fountainSouth','fountainNorth']){
     const {x,z}=map.landmarks[k],b=w.builder(x,z,.6);
     b.box(0,.13,0,8.7,.26,7.1,0x807d65,'stone');

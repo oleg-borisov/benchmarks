@@ -48,7 +48,7 @@
       for(const s of [-1,1]) b.plane(.914*s,y+.025,0,.62,1.067,0x966f4d,'contact',0,-Math.PI/2);
     }
     const node=new T.Mesh(scan.geometry,scan.material);
-    node.position.set(x,y-.009,z);
+    node.position.set(x,y-.009+w.field.groundY(x,z),z);
     node.rotation.y=yaw;
     node.updateMatrix();
     node.matrixAutoUpdate=false;

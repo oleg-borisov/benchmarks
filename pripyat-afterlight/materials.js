@@ -264,6 +264,23 @@ Object.assign(Zone, (()=>{
     m[name]=mat;
   }
   wall('concrete',pix['concrete-color'],3.8,4.7,pix['concrete-normal'],pix['concrete-roughness']);
+  // The school is white precast cladding, not a repeating map of
+  // giant structural cracks. Keep its relief low and the normal map fine.
+  m.schoolPanel=new T.MeshStandardMaterial({map:pix['concrete-color'],
+    normalMap:pix['concrete-normal'],normalScale:new T.Vector2(.11,.11),roughness:.82});
+  m.schoolPanel.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+      #ifdef USE_INSTANCING
+        vec3 dims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        vec2 faceDim=abs(normal.x)>.8?dims.zy:(abs(normal.y)>.8?dims.xz:dims.xy);
+        vMapUv=uv*faceDim*1.6+instanceMatrix[3].xz*.261;
+        vNormalMapUv=vMapUv;
+      #endif`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      vec3 ct=texture2D(map,vMapUv).rgb;
+      float grain=dot(ct,vec3(.30,.58,.12));
+      diffuseColor.rgb*=clamp(.79+.54*(grain-.28),.60,.95);`);
+  };
   wall('plaster',pix['cracked_concrete-color'],5,4.8);
   wall('stone',pix['concrete_moss-color'],3.3,5.3);
   for(const name of ['metal','rust','wood','brick','tile'])wall(name,finish(name),name==='brick'?2.7:1.6,name==='rust'?1.55:1);
@@ -347,8 +364,12 @@ Object.assign(Zone, (()=>{
   }
   m.contact=new T.MeshBasicMaterial({map:floorDetail(true),transparent:true,opacity:.67,depthWrite:false,side:T.DoubleSide});
   m.water=new T.MeshPhongMaterial({color:0x56676a,specular:0xbcc0be,shininess:32,side:T.DoubleSide,vertexColors:true});
+  window.riverSurface?.(m.water,pix,breeze);
   if(window.whiteHouseMaterials) window.whiteHouseMaterials(m,pix);
   window.civicMaterials(m,pix);
+  window.parkRideMaterials(m,pix);
+  window.parkBoatMaterials(m,pix);
+  window.centreMaterials(m,pix);
   window.wheelBoothMaterials(m,pix);
   return {m,pix,breeze};
  }

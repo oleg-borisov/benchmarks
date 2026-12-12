@@ -1,0 +1,5 @@
+# Рельеф всего городского участка
+
+Источник: [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), [AWS Open Data](https://registry.opendata.aws/copernicus-dem/), тайл `Copernicus_DSM_COG_10_N51_00_E030_00_DEM`. Исходник в приложение не входит. Contains modified Copernicus DEM data, 2021 release. © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. [Условия](https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf).
+
+Это общегородской рельеф, а не лазерный обмер улиц. Исходная DSM содержит высоты листвы и кровель. Воспроизводимая обработка в `tools/elevation.py`: выделение локального нижнего диапазона и сглаживание, сетка 24 м в локальных координатах, выровненные площадки отдельных больших комплексов. Отметки в браузере относительные к центру. Реконструкция грунта между площадками приблизительна. На основание исторической панорамы ЧАЭС эти данные не распространяются.

@@ -64,6 +64,7 @@
   }
 
   window.buildResidence = function buildResidence(w, a) {
+    if (window.buildSurveyResidence?.(w, a, contour, random, shade)) return;
     const R = random(a.id), pick = a => a[Math.floor(R() * a.length)];
     const n = Math.max(1, a.levels || 5), H = n * 2.92 + .46;
     const high = n >= 9, tower = n >= 15, dorm = a.type === 'dormitory';

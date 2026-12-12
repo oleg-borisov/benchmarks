@@ -7,8 +7,8 @@ Object.assign(Zone, (()=>{
    {id:'square',name:'Центральная площадь',view:[-22,-19,-47,8,-61],text:'Перед вами дворец культуры «Энергетик». Справа от него открытая галерея изгибается к гостинице.'},
    {id:'hotel',name:'Гостиница «Полесье»',view:[5,-24,67,13,-104],text:'Наверху читается «ГОТЕЛЬ ПОЛІССЯ». Верхняя галерея с тремя проёмами показана по снимкам 2009 года.'},
    {id:'cars',name:'Автодром',view:[-166,-160,-154,1.75,-174],text:'Ржавые фермы, выцветшие машинки и открытая площадка. Можно пройти между машинами.'},
-   {id:'pool',name:'Бассейн «Лазурный»',view:[-534.09,-112.19,-547.85,5.8,-89.75],text:'На внешней стене остались часы. Форма здания восстановлена по карте, фасад и переплёты окон по фотографиям.'},
-   {id:'stadium',name:'Стадион «Авангард»',view:[-174,-489,-175,5,-539],text:'За парком расположена трибуна старого стадиона. Над длинными рядами скамеек возвышается застеклённая ложа.'},
+   {id:'pool',name:'Бассейн «Лазурный»',view:[-563.2543,-126.8735,-568.1637,6.5,-96.1506],text:'Квадратные часы на углу крыши. Вход под козырьком со стороны пожарной лестницы. Поднимитесь, чтобы осмотреть чашу. Внутренний маршрут реконструирован приблизительно.'},
+   {id:'stadium',name:'Стадион «Авангард»',view:[-178,-517,-178,4.3,-535],text:'За парком расположена трибуна старого стадиона. Над рядами скамеек видны кирпичная ложа и широкий навес. Нижний проход открыт до ограждения.'},
    {id:'homes',name:'Жилой квартал',view:[21,106,108,10,64],text:'Девятиэтажный «Белый дом» у площади. Контуры и этажность домов взяты с карты, отделка и повреждения воссозданы приблизительно.'},
    {id:'raduga',name:'Магазин «Радуга»',view:[89.18,39.17,93.72,1.68,43.08],text:'Углублённый вход со следами утраченной облицовки. Детали восстановлены по фотографиям разных лет. За порогом можно осмотреть тамбур, дальше прохода нет.'},
    {id:'courtyard',name:'Одноэтажный корпус',view:[-7.34,291.88,-6.02,2.10,288.23],text:'Пример типовой застройки. Оконные откосы, остатки остекления и фрагменты помещений видны вблизи. Разрушения условны.'},
@@ -23,7 +23,7 @@ Object.assign(Zone, (()=>{
   clear(){this.held.clear();this.jx=this.jy=0;this.crouch=false}
   free(x,z,r=.32){
     return this.shore ? Math.abs(x)<627&&z>273.2&&z<396&&this.shoreField.free(x,z,r)
-                      : Math.abs(x)<1180&&Math.abs(z)<1180&&this.field.free(x,z,r);
+                      : Math.abs(x)<1199&&Math.abs(z)<1199&&this.field.free(x,z,r);
   }
   safe(x,z){
     if(this.free(x,z,.5))return [x,z];
@@ -39,8 +39,8 @@ Object.assign(Zone, (()=>{
     const [x,z,a,y,b]=stop.view,spot=this.safe(x,z);
     if(!spot){this.shore=wasShore;return false}
     this.clear();[this.x,this.z]=spot;
-    this.y=1.77;this.roll=this.phase=this.stepDist=0;this.yaw=Math.atan2(this.x-a,this.z-b);
-    this.pitch=Math.atan2(y-this.y,dist(this.x,this.z,a,b));
+    this.y=1.77+(this.shore?0:this.field.groundY(this.x,this.z));this.roll=this.phase=this.stepDist=0;this.yaw=Math.atan2(this.x-a,this.z-b);
+    this.pitch=Math.atan2(y+(this.shore?0:this.field.groundY(a,b))-this.y,dist(this.x,this.z,a,b));
     return true;
   }
   look(dx,dy){
@@ -66,7 +66,7 @@ Object.assign(Zone, (()=>{
     this.stepDist+=moved;this.phase+=moved*Math.PI/stride;
     const motion=this.motion*Math.min(1,moved/(dt*2+.0001))*(fast?1.35:1);
     const kSmooth=1-Math.exp(-dt*12);
-    this.y+=((slow?1.09:1.77)+(this.shore?0:(this.field.stepAt?.(this.x,this.z)||0))+motion*.045*Math.sin(this.phase*2)-this.y)*kSmooth;
+    this.y+=((slow?1.09:1.77)+(this.shore?0:this.field.groundY(this.x,this.z)+(this.field.stepAt?.(this.x,this.z)||0))+motion*.045*Math.sin(this.phase*2)-this.y)*kSmooth;
     this.roll+=(Math.sin(this.phase)*.011*motion-this.roll)*kSmooth;
     if(this.stepDist>=stride){this.stepDist%=stride;return true}
     return false;

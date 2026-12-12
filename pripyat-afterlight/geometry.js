@@ -48,7 +48,9 @@ window.Zone = (() => {
     }
     return kind;
   }
-  surfaceY(x,z,kind){
+  groundY(x,z){return this.elevation?this.elevation(x,z):0}
+  surfaceY(x,z,kind){return this.groundY(x,z)+this.surfaceOffset(x,z,kind)}
+  surfaceOffset(x,z,kind){
     if(kind==='soil')return .009*Math.sin(x*1.93+z*.70)+.007*Math.sin(z*1.66-x*.41)+.0035*Math.sin(5.1*x+1.6*z)*Math.cos(3.2*z);
     if(kind==='trail')return .045;
     if(kind==='road')return .071;
@@ -87,7 +89,8 @@ window.Zone = (() => {
     const e=matrix.elements, x=e[12],z=e[14],k=shape+'|'+material+'|'+Math.floor(x/this.cell+.5)+'|'+Math.floor(z/this.cell+.5)+'|'+this.layer;
     let group=this.groups.get(k);
     if(!group){group={shape,material,matrices:[],colors:[],layer:this.layer};this.groups.set(k,group)}
-    group.matrices.push(...e);
+    const dy=this.field.groundY(x,z);
+    group.matrices.push(...e);group.matrices[group.matrices.length-3]+=dy;
     col.set(color);group.colors.push(col.r,col.g,col.b);
   }
   builder(x0=0,z0=0,yaw=0) {
@@ -120,7 +123,7 @@ window.Zone = (() => {
        const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
        const mat=new T.MeshLambertMaterial({map:texture,alphaTest:.32,side:T.DoubleSide});
        const node=new T.Mesh(kinds.plane,mat);
-       node.position.set(x0+c*x+s*z,y,z0-s*x+c*z);node.rotation.y=yaw+ry;node.scale.set(w,h,1);
+       node.position.set(x0+c*x+s*z,y+world.field.groundY(x0+c*x+s*z,z0-s*x+c*z),z0-s*x+c*z);node.rotation.y=yaw+ry;node.scale.set(w,h,1);
        node.castShadow=true;node.receiveShadow=true;world.root.add(node);world.labels.push(node);
      },
      block(x,z,w,d,ry=0){world.field.register(rect(x0+c*x+s*z,z0-s*x+c*z,w,d,ry+yaw))}
@@ -132,7 +135,8 @@ window.Zone = (() => {
     const key=material+'|'+tx+'|'+tz+'|'+this.layer;
     let group=this.tri.get(key);
     if(!group){group={material,vertices:[],uv:[],colors:[],layer:this.layer};this.tri.set(key,group)}
-    group.vertices.push(...a,...b,...c); group.uv.push(...uvA,...uvB,...uvC);
+    for(const v of [a,b,c])group.vertices.push(v[0],v[1]+this.field.groundY(v[0],v[2]),v[2]);
+    group.uv.push(...uvA,...uvB,...uvC);
     col.set(color);for(let i=0;i<3;i++)group.colors.push(col.r,col.g,col.b);
   }
   parcel(points,y,material,tint=0xffffff,scale=5,holes=[]){
@@ -140,7 +144,18 @@ window.Zone = (() => {
     const shape=points.map(p=>new T.Vector2(...p)),cut=holes.map(h=>h.map(p=>new T.Vector2(...p)));
     const faces=T.ShapeUtils.triangulateShape(shape,cut);
     const coords=shape.concat(...cut).map(p=>[p.x,y,p.y]),uv=coords.map(p=>[p[0]/scale,p[2]/scale]);
-    for(const [a,b,c] of faces)this.triangle(material,coords[a],coords[c],coords[b],uv[a],uv[c],uv[b],tint);
+    const ground=this.field.elevation&&y<.10&&material!=='water';
+    const edges=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[2]-b[2]));
+    const mid=(a,b)=>a.map((v,i)=>(v+b[i])/2);
+    const tri=(a,b,c,u,v,w)=>{
+      const ab=edges(a,b),bc=edges(b,c),ca=edges(c,a);
+      if(ground&&Math.max(ab,bc,ca)>21){
+        if(ab>=bc&&ab>=ca){const p=mid(a,b),q=mid(u,v);tri(a,p,c,u,q,w);tri(p,b,c,q,v,w);}
+        else if(bc>=ca){const p=mid(b,c),q=mid(v,w);tri(a,b,p,u,v,q);tri(a,p,c,u,q,w);}
+        else{const p=mid(c,a),q=mid(w,u);tri(a,b,p,u,v,q);tri(p,b,c,q,v,w);}
+      }else this.triangle(material,a,b,c,u,v,w,tint);
+    };
+    for(const [a,b,c] of faces)tri(coords[a],coords[c],coords[b],uv[a],uv[c],uv[b]);
   }
   bind(node,layer,mat){
     const matName=mat.toLowerCase(), low=/grass|debris|litter|contact/.test(matName);

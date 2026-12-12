@@ -125,13 +125,13 @@ Object.assign(Zone, (()=>{
     void main(){
      vec2 xy=coord*2.-1.;float rad=dot(xy,xy);
      vec2 u=(xy*(1.+lens*(rad-2.)*.064))*.5+.5;
-     vec3 mid=texture2D(frame,u).rgb;
+     vec4 frameSample=texture2D(frame,u);vec3 mid=frameSample.rgb;
      vec2 t=texel,dx=vec2(t.x,0.),dy=vec2(0.,t.y);
      vec3 near4=(texture2D(frame,u+dx).rgb+texture2D(frame,u-dx).rgb+texture2D(frame,u+dy).rgb+texture2D(frame,u-dy).rgb)*.25;
      vec3 c=mid+clamp(mid-near4,vec3(-.035),vec3(.038))*sharp;
      vec2 ch=xy*lens*rad*t*.64;
      c.r+=texture2D(frame,u+ch).r-mid.r;c.b+=texture2D(frame,u-ch).b-mid.b;
-     if(ao)c*=occlusion(u);
+     if(ao&&frameSample.a>.05)c*=occlusion(u);
      if(shafts&&front>0.){
        float scatter=0.;vec2 toSun=lightPos-u;
        for(int i=1;i<=9;i++) {

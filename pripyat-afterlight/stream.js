@@ -121,7 +121,7 @@ Object.assign(Zone, (()=>{
      const u=h/14;
      this.color.setRGB(shade*1.03,shade,shade*(.91+.1*tree.variant));
      for(let j=0;j<(lod===3?2:1);j++){
-       o.position.set(x,lod===3?h*.5:-.04,z);
+       o.position.set(x,(lod===3?h*.5:-.04)+this.w.field.groundY(x,z),z);
        o.rotation.set(0,yaw+j*Math.PI*.5,0);
        if(lod===3)o.scale.set(h*(type===2?.52:1.),h,1);
        else o.scale.set(u*(.93+.065*tree.variant),u,u);
@@ -221,7 +221,7 @@ Object.assign(Zone, (()=>{
       if(draw) count++;
     }
     this.publicCount=count;
-    this.hasGlass=(units[0]?.d<15)||edgeDistance(w.rainbowBounds,x,z)<25;
+    this.hasGlass=(units[0]?.d<15)||edgeDistance(w.rainbowBounds,x,z)<25||edgeDistance(w.schoolFiveBounds,x,z)<18||window.nearCentreGlass(x,z)||((quality==="native"||quality==="ultra")&&w.apartments?.[0]?.d<6&&window.residentialProfile?.(w.apartments[0].a)!=null);
   }
   sync(x,z,quality,cam){
     const changed=this.quality!==quality||(this.cx-x)**2+(this.cz-z)**2>5;

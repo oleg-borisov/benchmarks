@@ -53,6 +53,7 @@
     <label>Рассеянный свет <input id="bounce" type="checkbox" checked></label>
     <label>Лучи солнца <input id="shafts" type="checkbox" checked></label>
     <label>Отражение на воде у ЧАЭС <input id="reflections" type="checkbox" checked></label>
+    <label title="Потребуется перезагрузка сцены">Рельеф по спутнику (тест) <input id="surveyTerrain" type="checkbox"></label>
     <label>Звуки прогулки <input id="sound" type="checkbox" checked></label>
     <p class="notes desktop">WASD · идти &nbsp; Мышь или стрелки · осмотр<br>Shift · бег &nbsp; С · присесть &nbsp; Esc · пауза<br>F · фонарь &nbsp; G · свет &nbsp; Shift + F · весь экран<br>M · карта &nbsp; P · снимок &nbsp; H · скрыть кнопки<br>V · фото 360° &nbsp; Колесо · приблизить &nbsp; 0 · сброс</p>
     <p class="notes handheld">Левый стик для ходьбы. У края стика скорость увеличивается. Ведите пальцем справа, чтобы осмотреться. Двумя пальцами меняйте масштаб.</p>
@@ -75,7 +76,7 @@
     </div>
     <nav id="studies" aria-label="Осмотреть объекты с близкого расстояния"><span>Вблизи</span></nav>
     <p class="notes" id="description"></p>
-    <footer>Город по <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL 1.0. Облик осени 2010 года воссоздан по фотографиям. Берег у ЧАЭС показан отдельной художественной панорамой.<br>Фактуры фасадов: <a href="https://commons.wikimedia.org/wiki/File:Pripyat_appartment_complex_exterior_with_balconies_2018.jpg" target="_blank" rel="noopener noreferrer">Joël van der Loo, 2018</a> (обработанные фрагменты), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+    <footer>Город по <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL 1.0. Историческая реконструкция с ориентирами на осень 2010 года. Часть зданий привязана к архивным фото и чертежам, часть остаётся приближённой. Берег у ЧАЭС показан отдельно.<br>Фактуры фасадов: <a href="https://commons.wikimedia.org/wiki/File:Pripyat_appartment_complex_exterior_with_balconies_2018.jpg" target="_blank" rel="noopener noreferrer">Joël van der Loo, 2018</a> (обработанные фрагменты), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
       <br>Кладка и терраццо: <a href="https://commons.wikimedia.org/wiki/File:Chornobyl_DSC_0379_17.JPG" target="_blank" rel="noopener noreferrer">Antanana</a>, <a href="https://commons.wikimedia.org/wiki/File:Chornobyl_DSC_0379_18.JPG" target="_blank" rel="noopener noreferrer">2013</a>, обработанные фрагменты, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Скамья: <a href="https://sketchfab.com/3d-models/old-bench-3d-scan-free-73fbd872c8594b48ab2f2a2503763767" target="_blank" rel="noopener noreferrer">MrUnity</a>, адаптированный скан аналога, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</footer>
   </section>
   <section id="panorama" hidden role="dialog" aria-modal="true" aria-labelledby="sphereTitle">
@@ -109,6 +110,7 @@
   <noscript>Для просмотра включите JavaScript в браузере.</noscript>
   <script src="vendor/three.min.js"></script>
   <script src="pripyat-map.js"></script>
+  <script src="project-matches.js"></script>
   <script src="textures/concrete-color.js"></script>
   <script src="textures/cracked_concrete-color.js"></script>
   <script src="textures/asphalt_02-color.js"></script>
@@ -123,10 +125,19 @@
   <script src="textures/pavement.js"></script>
   <script src="textures/pavement-relief.js"></script>
   <script src="textures/wheel-booth.js"></script>
+  <script src="elevation-grid.js"></script>
+  <script src="terrain.js"></script>
+  <script src="textures/civic-centre.js"></script>
   <script src="geometry.js"></script>
   <script src="materials.js"></script>
   <script src="monuments.js"></script>
+  <script src="prometey.js"></script>
   <script src="park.js"></script>
+  <script src="textures/ride-patina.js"></script>
+  <script src="textures/ride-moss.js"></script>
+  <script src="park-rides.js"></script>
+  <script src="textures/boat-yellow.js"></script>
+  <script src="park-boats.js"></script>
   <script src="sport.js"></script>
   <script src="vista.js"></script>
   <script src="objects/bench-0.js"></script>
@@ -134,9 +145,12 @@
   <script src="objects/bench.js"></script>
   <script src="objects/phone.js"></script>
   <script src="wheel-booth.js"></script>
+  <script src="school5.js"></script>
+  <script src="river-cafe.js"></script>
   <script src="city.js"></script>
   <script src="raduga.js"></script>
   <script src="whitehouse.js"></script>
+  <script src="survey-homes.js"></script>
   <script src="residences.js"></script>
   <script src="trees.js"></script>
   <script src="undergrowth.js"></script>

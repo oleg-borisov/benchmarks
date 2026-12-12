@@ -32,6 +32,8 @@ def bundle():
                      'Shop: Wendelin Jacober 2016, CC0; Antanana 2013, CC BY-SA 3.0 (rectified crops).\n'
                      'Wheel booth: Hnapel 2018, CC BY-SA 4.0, perspective-rectified and compressed crops.\n'
                      'https://commons.wikimedia.org/wiki/File:Pripyat_ferris_wheel_hnapel_02.jpg\n'
+                     'Civic architecture: Taras r and Hebrides, CC BY-SA 3.0; Alexander Blecher, CC BY-SA 4.0.\n'
+                     'See SOURCES.md and tools/CIVIC.md for photo source links.\n'
                      'Bench scan: MrUnity, CC BY 4.0, converted, scaled, packed. Objaverse, ODC-By 1.0.\n'
                      'Source links and individual license notices accompany the embedded resources.\n-->')
     return text.replace('<head>', '<head>\n'+license_block, 1)

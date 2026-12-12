@@ -362,7 +362,7 @@
      const margin=clamp((.55-rim)*6+(.5-hv)*.46,0,1);
      const height=y-.029+margin*fade*(.019+hv*.098);
      const q=f.p(x+dx*Math.cos(placement)+dz*Math.sin(placement),height,z-dx*Math.sin(placement)+dz*Math.cos(placement));
-     p.setXYZ(j,...q);const t=.48+hv*.56;
+     p.setXYZ(j,q[0],q[1]+f.w.field.groundY(q[0],q[2]),q[2]);const t=.48+hv*.56;
      colors.set([t,t*.97,t*.87],3*j);
    }
    geo.setAttribute('color',new T.BufferAttribute(colors,3));geo.computeVertexNormals();

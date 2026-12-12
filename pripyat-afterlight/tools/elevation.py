@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Public Copernicus GLO-30 DSM -> compact Pripyat terrain change.
+DSM includes roofs/crowns. Smoothing and a low local percentile estimate
+a terrain surface, not a bare-earth height survey. See TERRAIN.md.
+"""
+import base64, json, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter, percentile_filter
+src=Image.open(sys.argv[1])
+origin=[51.4061,30.0574]; M=111195
+xscale=2400/(M*np.cos(np.deg2rad(origin[0]))); zscale=3600/M
+u0=(origin[1]-30)*2400-.5;v0=(52-origin[0])*3600-.5
+n=80;i,j=round(u0),round(v0)
+a=np.asarray(src.crop((i-n,j-n,i+n+1,j+n+1))).astype(float)
+f=gaussian_filter(percentile_filter(a,28,size=3),1.9)
+def bilinear(x,z):
+ u=u0+x*xscale-(i-n);v=v0+z*zscale-(j-n)
+ i0=np.floor(u).astype(int);j0=np.floor(v).astype(int)
+ dx=u-i0;dz=v-j0
+ return f[j0,i0]*(1-dx)*(1-dz)+f[j0,i0+1]*dx*(1-dz)+f[j0+1,i0]*(1-dx)*dz+f[j0+1,i0+1]*dx*dz
+spacing=24; radius=1536
+axis=np.arange(-radius,radius+1,spacing)
+x,z=np.meshgrid(axis,axis)
+h=bilinear(x,z)
+datum=float(bilinear(0,0))
+# Keep facilities with walkable floors/bridges level by deriving a smooth pad
+# from the same coarse model. The level is from its center, not guessed per
+# facade. Broad, documented public sites only. Other locations are unchanged.
+sites=[(-552,-98,50,45),(-204,-701,53,43),(-156,-479,59,86),
+       (-115,-215,64,69),(-33,-56,121,96),(92,59,40,52),(534,-216,29,44)]
+for a,b,rx,rz in sites:
+ d=np.sqrt(((x-a)/rx)**2+((z-b)/rz)**2)
+ t=np.clip((1.68-d)/.63,0,1);t=t*t*(3-2*t)
+ h=(1-t)*h+t*float(bilinear(a,b))
+enc=np.round((h-datum)*100).astype('<i2').tobytes()
+d={'radius':radius,'step':spacing,'size':len(axis),'datum':round(datum,3),'samples':base64.b64encode(enc).decode()}
+p=Path(__file__).resolve().parents[1]/'elevation-grid.js'
+p.write_text('// Copernicus DEM GLO-30, terrain estimate, attribution in TERRAIN.md.\nwindow.ZONE_ELEVATION='+json.dumps(d,separators=(',',':'))+';\n')
+print(datum,float(h.min()),float(h.max()),len(enc))

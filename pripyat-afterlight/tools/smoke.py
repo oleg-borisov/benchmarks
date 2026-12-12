@@ -86,8 +86,10 @@ def main(pw):
     print('JPEG:',download.suggested_filename,len(content),flush=True)
     if out: download.save_as(str(out/'photo.jpg'))
     ids=desktop.locator('#locations button').evaluate_all('xs=>xs.map(x=>x.dataset.stop)')
-    assert len(ids)==10
-    for detail in ['booth','bench','whitehouse']:
+    assert len(ids)>=10
+    details=desktop.locator('#studies button').evaluate_all('xs=>xs.map(x=>x.dataset.inspect)')
+    assert {'booth','bench','whitehouse','wheel-booth','school5'}.issubset(details)
+    for detail in details:
         desktop.keyboard.press('m')
         desktop.locator('#atlas').wait_for()
         desktop.locator('[data-inspect="'+detail+'"]').click()
@@ -158,12 +160,12 @@ def main(pw):
     simple=create(width=900,height=680,fallback=True)
     assert 'WebGL 2' in simple.locator('#mapHelp').inner_text()
     simple.locator('[data-stop="pool"]').click()
-    assert 'часы' in simple.locator('#description').inner_text()
+    assert 'часы' in simple.locator('#description').inner_text().lower()
     inspect(simple,'fallback')
     simple.close()
     b.close()
     print('Network:',requests[:5], 'Errors:',errors[:8],flush=True)
     assert not errors and not requests
-    print('PASS: offline desktop, touch, 10 stops, 3 closeups, arbitrary map jump, JPEG, settings, collision, fallback.')
+    print(f'PASS: offline desktop, touch, {len(ids)} stops, {len(details)} closeups, arbitrary map jump, JPEG, settings, collision, fallback.')
 if __name__=='__main__':
     with sync_playwright() as pw:main(pw)

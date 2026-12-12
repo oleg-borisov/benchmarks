@@ -21,6 +21,8 @@
 - [Часы «Лазурного»](https://commons.wikimedia.org/wiki/File:Swimming_Pool_Clock_(outdoor)_Pripyat.jpg), [фасад](https://commons.wikimedia.org/wiki/File:Swimming_Pool_Building_2_(out)-Pripyat.jpg), [трибуна «Авангарда»](https://commons.wikimedia.org/wiki/File:Avanhard_Stadium_(Pripyat)_terrace.jpg).
 - [Вид станции, 2009](https://commons.wikimedia.org/wiki/File:Chernobyl_NPP_01-2009.jpg), [вид 2011 года](https://commons.wikimedia.org/wiki/File:Chernobyl_Nuclear_Power_Plant_2011.jpg), [силуэт укрытия](https://commons.wikimedia.org/wiki/File:Chernobylreactor.jpg). Станция — отдельная художественная декорация: пропорции панорамы сжаты, расположение и расстояния до берега изменены. Это не план объекта.
 
+- [Школа № 5](https://photobuildings.com/object/298467/): [проект 222-1-278, опубликованные фасад и план](https://marhi.ru/AMIT/2025/3kvart25/PDF/11_reznikov.pdf#page=6) (рис. 2а) и [фото Artemco 2021](https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%B8%D0%BF%27%D1%8F%D1%82%D1%8C%2C_%D1%88%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%96_5.jpg), CC BY-SA 4.0. Использованы как ориентиры; исходники не встроены.
+
 Фотографии из этого раздела служат ориентирами и не включены в приложение. Другие фотографии, встроенные как материалы и сферические панорамы, перечислены ниже. Дополнительные ориентиры перечислены в заголовках отдельных файлов моделей. Форму за пределами видимых ракурсов, блики, повреждения, растительность, ширины дорожек и малые формы авторы модели интерпретировали самостоятельно. Деревья и детали покрытий расставлены процедурно, а не по исторической аэрофотосъёмке.
 
 ## Ресурсы, включённые в приложение
@@ -37,6 +39,16 @@
 - [Будка оператора и основание колеса обозрения](https://commons.wikimedia.org/wiki/File:Pripyat_ferris_wheel_hnapel_02.jpg), Hnapel, 25.07.2018, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Шесть производных фрагментов: коррекция перспективы, кадрирование и WebP, [wheel-booth.js](textures/wheel-booth.js), под CC BY-SA 4.0. Модель собрана по наблюдаемой конструкции и контуру OSM; невидимые элементы и размеры не являются обмером. См. [степень реконструкции](RECONSTRUCTION.md).
 - Городская база ODbL 1.0 указана выше. Текст лицензии Three.js и ссылки на атрибуцию данных также сохраняются при сборке в один HTML. Звуки синтезируются Web Audio, локальных или удалённых записей нет.
 
+## Реконструкция отдельных участков
+
+- [Привязка проектов и архивных карт к контурам](PROJECT-MATCHES.md). Это каталог доказательств, не перечень готовых моделей.
+
+- [Дворец культуры, гостиница и ресторан](tools/CIVIC.md).
+- [Кинотеатр «Прометей»](tools/PROMETEY.md).
+- [Бассейн и стадион](tools/SPORT.md).
+- [Кафе и набережная](tools/RIVER-CAFE.md).
+- [Жилые корпуса](tools/RESIDENTIAL-SURVEY.md): адресные фотографии, схемы и модели по типовым сериям разделены.
+
 ## Сферические фотографии 2019 года
 
 Обе работы — © Omar David Sandoval Sida, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
@@ -49,3 +61,8 @@
 ## Как извлечь материалы
 
 В каталоге textures хранятся 34 карты как локальные data URL. В это число не входят фотографии 360° и текстуры скамейки. Для извлечения JPEG и WebP без перекодирования выполните `python tools/textures.py unpack ./materials`. Обратная команда `python tools/textures.py pack ./materials` обновляет существующие группы в `textures/` с сохранением их заголовков. При замене исходников укажите новую атрибуцию и условия распространения.
+
+## Парк: два аттракциона
+Снимки Hnapel от 25 июля 2018: [настил](https://commons.wikimedia.org/wiki/File:Pripyat_Cars_hnapel_01.jpg) и [эмаль кузова](https://commons.wikimedia.org/wiki/File:Pripyat_Cars_hnapel_03.jpg). Кадрирование, WebP, UV-развёртка, изменение тона в материале. Оригиналы и производные текстуры: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Все источники реконструкции и привязка фрагментов](tools/PARK-RIDES.md).
+
+Качели-лодочки: [фото Antanana, 24 мая 2013](https://commons.wikimedia.org/wiki/File:Chornobyl_DSC_0278_37.JPG). Жёлтая обшивка: кадрирование, WebP и привязка к поверхности. Оригинал и производная текстура: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Источники и оговорки](tools/PARK-BOATS.md).

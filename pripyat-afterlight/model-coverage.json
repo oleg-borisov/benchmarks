@@ -1,0 +1,153 @@
+{
+  "scope": "OSM building footprints of the current navigable city scene; individual models here cover external architecture, never signify matched interiors or a scan.",
+  "models": [
+    {
+      "osm": "w769145670",
+      "label": "Будка у колеса",
+      "evidence": "one facade photograph / ground-level view, plan contour",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Pripyat_ferris_wheel_hnapel_02.jpg",
+        "https://www.openstreetmap.org/way/769145670"
+      ],
+      "unknown": [
+        "back side, measured height, 2010 condition"
+      ]
+    },
+    {
+      "osm": "r3864267",
+      "label": "Школа № 5",
+      "evidence": "standard plan and elevation, local photo, footprint",
+      "source": [
+        "https://marhi.ru/AMIT/2025/3kvart25/PDF/11_reznikov.pdf#page=6",
+        "https://photobuildings.com/object/298467/",
+        "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%B8%D0%BF%27%D1%8F%D1%82%D1%8C%2C_%D1%88%D0%BA%D0%BE%D0%BB%D0%B0_%E2%84%96_5.jpg"
+      ],
+      "unknown": [
+        "hidden facades, precise relief rows obscured by trees, interiors"
+      ]
+    },
+    {
+      "osm": "w209650390",
+      "label": "Радуга",
+      "evidence": "street photograph crops and source-derived entrance geometry plus OSM",
+      "source": [
+        "https://commons.wikimedia.org/wiki/Category:Raduga_shop_in_Pripyat"
+      ],
+      "unknown": [
+        "other elevations, precise dates and unobserved parts of interiors"
+      ]
+    },
+    {
+      "osm": "w84141610",
+      "label": "Белый дом",
+      "evidence": "facade photo and OSM, measured ratios for panels and balconies",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Pripyat_appartment_complex_exterior_with_balconies_2018.jpg"
+      ],
+      "unknown": [
+        "complete other elevations and as-built interior"
+      ]
+    },
+    {
+      "osm": "r9198635",
+      "label": "Энергетик",
+      "evidence": "multiple historical photographs, independently modeled elevations and reveals",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Chernobyl_Exclusion_Zone_(2015)_61.JPG"
+      ],
+      "unknown": [
+        "original working drawings, unobserved facades and interiors"
+      ]
+    },
+    {
+      "osm": "w357266685",
+      "label": "Гостиница «Полісся»",
+      "evidence": "multiple historical photographs, independently modeled elevations and reveals",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Hotel_Polissya.JPG"
+      ],
+      "unknown": [
+        "original working drawings, unobserved facades and interiors"
+      ]
+    },
+    {
+      "osm": "w205936235",
+      "label": "Ресторан «Полесье»",
+      "evidence": "multiple historical photographs, independently modeled elevations and reveals",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Pripyat_-_Restaurant.jpg"
+      ],
+      "unknown": [
+        "original working drawings, unobserved facades and interiors"
+      ]
+    },
+    {
+      "osm": "w84141808",
+      "label": "Лазурный",
+      "evidence": "multiple historical photographs, independently modeled geometry and accessible passage",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Swimming_Pool_Building_3_(out)-Pripyat.jpg"
+      ],
+      "unknown": [
+        "original working drawings, unobserved facades and interiors"
+      ]
+    },
+    {
+      "osm": "w84141566",
+      "label": "Трибуна Авангарда",
+      "evidence": "multiple historical photographs, independently modeled geometry and accessible passage",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:Avanhard_Stadium_(Pripyat)_terrace.jpg"
+      ],
+      "unknown": [
+        "original working drawings, unobserved facades and interiors"
+      ]
+    },
+    {
+      "osm": "w209878496",
+      "label": "Кафе Припять",
+      "evidence": "multiple dated photographs, contours, authored glass and terrace geometry",
+      "source": [
+        "https://commons.wikimedia.org/wiki/Category:Caf%C3%A9_Prypiat",
+        "https://www.openstreetmap.org/way/209878496"
+      ],
+      "unknown": [
+        "original working drawings, unknown glass panels and unobserved internals"
+      ]
+    },
+    {
+      "osm": "w84141486",
+      "label": "Прометей",
+      "evidence": "front and corner photographs and footprint; hand-built relief geometry",
+      "source": [
+        "https://pastvu.com/p/2056641",
+        "https://www.artsy.net/artwork/yhonnie-scarce-prometheus-cinema-pripyat-2019"
+      ],
+      "unknown": [
+        "original working drawings, unobserved facades and interiors"
+      ]
+    }
+  ],
+  "otherObjects": [
+    {
+      "osm": "w205936308",
+      "label": "Колесо обозрения",
+      "evidence": "photography and OSM; not laser survey"
+    },
+    {
+      "osm": "w205936759",
+      "label": "Карусель Ромашка",
+      "evidence": "photography and OSM; not laser survey or exact placement"
+    },
+    {
+      "osm": "w278811221",
+      "label": "Автодром",
+      "evidence": "photography and OSM; not laser survey or exact placement"
+    },
+    {
+      "osm": "r10830285",
+      "label": "Качели-лодочки",
+      "evidence": "four archival views, OSM, authored empty forks and boats lying on ground; not laser survey"
+    }
+  ]
+}

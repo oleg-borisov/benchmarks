@@ -18,12 +18,15 @@ export function elevation(scene,b,left,right,label,stats) {
   for(let i=right;i!==left;i=(i+1)%loop.length)b.cityFacadeEdges.add(i)
   const body=new Batch(),finish=new Batch(),detail=new Batch(),lights=new Batch(),storefront=new Batch(),bulbs=new Batch()
   let P=([s,y,d])=>[x+dx*s-dz*d,y,z+dz*s+dx*d]
+  function requireEmpty(){
+    if(body.xyz.length||finish.xyz.length||detail.xyz.length||lights.xyz.length||
+      storefront.xyz.length||bulbs.xyz.length)throw Error('Choose the contour before drawing')
+  }
   // Opt in before emitting geometry. Preserve the plan's intermediate points
   // on a rounded corner instead of running a straight wall across its chord.
   // Cache a local frame every ~12 cm, shared by masonry, panes and collisions.
   function followContour(){
-    if(body.xyz.length||finish.xyz.length||detail.xyz.length||lights.xyz.length||
-      storefront.xyz.length||bulbs.xyz.length)throw Error('Choose the contour before drawing')
+    requireEmpty()
     const points=[]
     for(let i=left;i!==right;i=(i+loop.length-1)%loop.length)
       points.push(new T.Vector3(loop[i][0],0,loop[i][1]))
@@ -42,6 +45,14 @@ export function elevation(scene,b,left,right,label,stats) {
       return [a.x+w*(c.x-a.x)-d*(m.z+w*(q.z-m.z)),y,
         a.z+w*(c.z-a.z)+d*(m.x+w*(q.x-m.x))]
     }
+  }
+  // A measured station chain can differ from both an OSM chord and its
+  // interpolation. Apply one coordinate frame to every material and collision.
+  function followProfile(length,frame){
+    requireEmpty()
+    if(!(Number.isFinite(length)&&length>0)||typeof frame!=='function')throw Error('Invalid elevation profile')
+    L=length
+    P=frame
   }
   function post(s,d,r){
     const [px,,pz]=P([s,0,d])
@@ -250,6 +261,6 @@ export function elevation(scene,b,left,right,label,stats) {
     }
     stats.elevations++
   }
-  return {get L(){return L},followContour,post,H,wall,body,finish,detail,lights,bulbs,quad,panel,block,beam,band,cornice,
+  return {get L(){return L},followContour,followProfile,post,H,wall,body,finish,detail,lights,bulbs,quad,panel,block,beam,band,cornice,
     pediment,rosette,column,balcony,opening,build}
 }

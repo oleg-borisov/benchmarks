@@ -18,14 +18,11 @@ import { addAdmiralty } from './admiralty.js'
 import { controls } from './motion.js'
 import { ambience } from './audio.js'
 import { places } from './places.js'
-import buildings from '../data/buildings.json'
-import areas from '../data/areas.json'
-import props from '../data/props.json'
-import roads from '../data/roads.json'
+import { cityDataLoader } from './cityData.js'
 
 const canvas=document.querySelector('#world')
 const params=new URLSearchParams(location.search)
-const data={buildings,areas,props,roads}
+const loadCityData=cityDataLoader()
 const defaults={
   dayTime:.72,exposure:0,motion:matchMedia('(prefers-reduced-motion: reduce)').matches?0:.35,
   lens:.24,quality:'balanced',sharpness:.52,flashlight:false,bounce:true,sunshafts:true,
@@ -162,12 +159,22 @@ async function stage(percent,label){
   ui.onProgress(percent,label)
   await yieldToPage()
 }
-function mountMap(){
+function mountMap(data){
   map=setupMap({data,places,player,ui,
     onOpen(){inputs?.stop();audio.state(false)},
     onClose(){if(ui.isPlaying()&&!fallback){audio.state(true);inputs?.lock()}dirty=true},
     onTravel:jump,
   })
+}
+async function openGalleryMap(){
+  try {
+    const data=await loadCityData()
+    if(!map)mountMap(data)
+    map.open()
+  }catch(e){
+    console.error(e)
+    ui.toast('Не удалось загрузить карту. Попробуйте ещё раз.')
+  }
 }
 async function start(){
   await stage(.08,'Читаем план города')
@@ -175,10 +182,11 @@ async function start(){
   if(!gl){
     fallback=true
     const {openGallery}=await import('./gallery.js')
-    panels=openGallery({canvas,places,ui,openMap:()=>map?.open(),goTo:teleport})
-    Object.assign(player,places[panels.getIndex()]); mountMap(); ui.ready()
+    panels=openGallery({canvas,places,ui,openMap:openGalleryMap,goTo:teleport})
+    Object.assign(player,places[panels.getIndex()]); ui.ready()
     return
   }
+  const inputsReady=Promise.all([loadCityData(),surfaceData()])
   queue=frameQueue(gl)
   renderer=new T.WebGLRenderer({canvas,context:gl,alpha:false,antialias:false})
   renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -195,7 +203,8 @@ async function start(){
   env=createEnvironment(scene,camera,options)
   optics=makeOptics(renderer,camera,scene,env,options)
   resize()
-  const surfaces=await surfaceData()
+  const [data,surfaces]=await inputsReady
+  const {buildings,areas,roads}=data
   await stage(.21,'Мостовые, реки и мосты')
   const level=new T.Group();scene.add(level)
   scene.userData.pavingDetail=addGround(level,surfaces,roads,collider)
@@ -226,7 +235,7 @@ async function start(){
     if(!spawn)throw Error('Unreachable location: '+p.name)
     ;[p.x,p.z]=spawn
   }
-  mountMap()
+  mountMap(data)
   inputs=controls({canvas,player,ui,options,settings:update,map:()=>map})
   teleport(clamp(Math.trunc(Number(params.get('place'))||0),0,places.length-1))
   await stage(.94,'Выставляем свет')

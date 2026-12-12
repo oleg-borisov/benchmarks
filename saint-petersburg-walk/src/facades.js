@@ -82,7 +82,7 @@ export function addBlocks(scene, buildings, reserved, collider) {
     if(!open&&y0<1.9)for(const rings of b.cityCollisionRings || [b.rings])collider.obstacle(rings)
     for(const [x,z,r] of b.cityFacadeObstacles||[])collider.post(x,z,r)
     if(rise)stats.pitched++;else stats.flat++
-    roofForm(t,b.rings,eave,roof,rise,b.roof)
+    roofForm(t,b.cityRoofRings||b.rings,eave,roof,rise,b.roof)
     if(open){stats.shelters++;continue}
     for(const loop of b.rings) {
       for(let i=0,j=loop.length-1;i<loop.length;j=i++) {

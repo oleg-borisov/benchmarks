@@ -33,6 +33,9 @@ def bundle():
                      'Wheel booth: Hnapel 2018, CC BY-SA 4.0, perspective-rectified and compressed crops.\n'
                      'https://commons.wikimedia.org/wiki/File:Pripyat_ferris_wheel_hnapel_02.jpg\n'
                      'Civic architecture: Taras r and Hebrides, CC BY-SA 3.0; Alexander Blecher, CC BY-SA 4.0.\n'
+                     'Yubileyny panel: Jurg3n, 15 October 2016, CC BY-SA 3.0. Rectified/corrected crop.\n'
+                     'https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_vulytsia_Lazareva,_11_-_Consumer_services_centre_Yubileyny_WMID7212680.jpg\n'
+                     'https://creativecommons.org/licenses/by-sa/3.0/\n'
                      'See SOURCES.md and tools/CIVIC.md for photo source links.\n'
                      'Bench scan: MrUnity, CC BY 4.0, converted, scaled, packed. Objaverse, ODC-By 1.0.\n'
                      'Source links and individual license notices accompany the embedded resources.\n-->')

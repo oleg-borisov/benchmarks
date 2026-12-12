@@ -67,6 +67,12 @@
       <button id="atlasPanorama" class="secondary" title="Фотопанорама · V"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Фото 360° · 2019</button>
     </div>
     <p class="notes" id="mapHelp">Нажмите на место в списке или выберите свободную точку на плане.</p>
+    <label class="evidenceSwitch"><input type="checkbox" id="evidenceToggle" aria-controls="evidenceLegend"> Показать, что подтверждено источниками</label>
+    <ul class="evidenceLegend" id="evidenceLegend" hidden aria-label="Источники реконструкции">
+      <li data-tier="individual">Фото здания или адресный чертёж</li>
+      <li data-tier="series">Типовой проект, фото другой постройки или данные исследования</li>
+      <li data-tier="uncertain">Контур и приближённый или неустановленный фасад</li>
+    </ul>
     <div class="plan">
       <div id="mapBox">
         <canvas id="map" width="1040" height="1040" aria-label="Карта города"></canvas>
@@ -128,12 +134,14 @@
   <script src="elevation-grid.js"></script>
   <script src="terrain.js"></script>
   <script src="textures/civic-centre.js"></script>
+  <script src="textures/yubileyny.js"></script>
   <script src="geometry.js"></script>
   <script src="materials.js"></script>
   <script src="monuments.js"></script>
   <script src="prometey.js"></script>
   <script src="objects/communications-medallion.js"></script>
   <script src="municipal.js"></script>
+  <script src="market.js"></script>
   <script src="park.js"></script>
   <script src="street-forms.js"></script>
   <script src="textures/ride-patina.js"></script>
@@ -148,15 +156,22 @@
   <script src="objects/bench.js"></script>
   <script src="objects/phone.js"></script>
   <script src="wheel-booth.js"></script>
+  <script src="school2.js"></script>
   <script src="school3.js"></script>
   <script src="school5.js"></script>
+  <script src="kindergarten.js"></script>
   <script src="river-cafe.js"></script>
   <script src="river-terminal.js"></script>
+  <script src="bus-station.js"></script>
   <script src="hospital.js"></script>
+  <script src="hospital-east.js"></script>
+  <script src="yubileyny.js"></script>
   <script src="city.js"></script>
   <script src="raduga.js"></script>
   <script src="whitehouse.js"></script>
   <script src="survey-homes.js"></script>
+  <script src="evidence-data.js"></script>
+  <script src="evidence.js"></script>
   <script src="residences.js"></script>
   <script src="trees.js"></script>
   <script src="undergrowth.js"></script>

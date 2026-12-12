@@ -5,6 +5,16 @@
  // Inspect the 3D meshes from street level. These are live camera positions,
  // never the fixed photographic mode. The same links also work offline.
  const details=[
+  {id:'bus-station',name:'Автовокзал',view:[593.7897,543.0525,610.8015,2.52,547.8192],text:'Улица Энтузиастов, 2. Под низким навесом видна надпись на стекле. Наклонный фасад из двадцати секций восстановлен по архивным снимкам. Задняя часть здания показана условно.'},
+  {id:'kindergarten',name:'ДС № 4 · панно',view:[20.292, 527.637, 13.186, 3.349, 520.959],text:'Воссозданный объёмный мотив петушка на стене. Узоры и утраты плитки опираются на фото 2015 года, но раскладка условная.'},
+  {id:'kindergarten-door',name:'Вход в детсад № 4',view:[20.0, 513.315, 16.837, 3.254, 503.433],text:'Можно подняться по наружной лестнице к дверям. Вестибюль не реконструировался.'},
+  {id:'playground',name:'Площадка детсада № 4',view:[12.083, 545.479, 11.016, 1.254, 539.184],text:'Горки, навес, качели и дуга воссозданы по фотографиям. Их расположение внутри площадки приблизительное.'},
+  {id:'maternity',name:'МСЧ-126 · роддом',view:[759, -60.4, 765, 3.83, -46.5],text:'Отдельный длинный корпус: козырьки, остекление и ступени сверены по старым и новым кадрам. Осмотр снаружи.'},
+  {id:'infectious',name:'МСЧ-126 · кирпичный корпус',view:[680.8, -49, 668, 3.7, -58],text:'Подход к рампе, кирпичные стены и отдельные оконные переплёты. Интерьеры не моделировались.'},
+  {id:'market',name:'Центральный универмаг',view:[-64.883, 56.535, -74.327, 2.78, 65.855],text:'Проёмы витрины открыты, за ними видны стойки, ограда и синие указатели. Вход и наружный угол ресторана восстановлены по старым и новым снимкам.'},
+  {id:'market-porch',name:'Под навесом универмага',view:[-70.043,64.153,-83.437,1.83,69.085],text:'Свет сквозь открытые витрины, ограда и вид на первый зал. Глубокие служебные помещения не моделировались.'},
+  {id:'market-restaurant',name:'Угол ресторана',view:[-59.443, 29.138, -88.188, 5.63, 21.712],text:'Часть общего здания универмага: отдельные проёмы, мощение и надстройка. Точные отметки и служебные помещения не установлены.'},
+  {id:'yubileyny',name:'Дом быта «Юбилейный»',view:[-382.85,-229.38,-405.4,9.3,-213.88],text:'Ленточные окна, два узких вертикальных ряда и входной навес воссозданы по архивной фотографии. У южного угла видны открытые опоры по снимку 2016 года. Осмотр снаружи.'},
   {id:'cityhall',name:'Горисполком',view:[126.771,-103.738,128.546,5.1,-118.874],text:'Главный вход и обшивка разрушенного козырька восстановлены по старым и новым снимкам. Осмотр снаружи.'},
   {id:'communications',name:'Городской узел связи',view:[-159.312,72.961,-166.227,6,53.539],text:'Цвета панно восстановлены по снимку МАГАТЭ 10 октября 2010 года. У панно отдельные объёмные грани, а не плоская фотография. Осмотр снаружи.'},
   {id:'terminal',name:'Речной вокзал',view:[488.56,-215.47,484.84,3.98,-230.12],text:'За залом ожидания поднимается застеклённая диспетчерская. На площади уцелела будка «Квас». Формы сверены со снимками 2008 и 2014 годов, положение будки примерное.'},
@@ -20,6 +30,8 @@
   {id:'cafe',name:'Кафе «Припять»',view:[517.33,-195.36,529.46,3.43,-205.05],text:'Наклонные окна и вывеска восстановлены по фотографиям. Изгиб террасы взят с карты. Рисунок витражей условный.'},
   {id:'chamomile',name:'Карусель «Ромашка»',view:[-133.2,-215.36,-133.2,2.44,-224.5],text:'По фотографиям 2013 и 2016 годов. Можно подняться на настил и рассмотреть изогнутые подвесы и парные сиденья. Размеры оценочные.'},
   {id:'dodgems',name:'Внутри автодрома',view:[-152.44,-163.182,-157.268,.183,-171.516],text:'Профили машинок и фермы павильона восстановлены по фотографиям 2006–2018 годов. Эмаль и мох взяты со снимков Hnapel, расстановка машин условная.'},
+  {id:'school2',name:'Школа № 2',view:[-112.638,394.68,-120.932,4.377,383.298],text:'Курчатова, 29. Под козырьком открыта правая дверь. Пройдите в вестибюль, поверните направо вдоль двора. Вход в кабинет у голубой перегородки. Размещение помещений приблизительное.'},
+  {id:'lab2',name:'Кабинет химии · школа № 2',view:[-114.888,374.685,-116.039,1.825,374.773],text:'На столе учебные модели кристаллических решёток. Предметы и занавески восстановлены по фотографиям chernobylzone, а место кабинета в здании выбрано условно.'},
   {id:'school3',name:'Школа № 3',view:[-498.104,-122.689,-492.129,3.825,-104.989],text:'Спортивная, 14. Прямо через вестибюль во двор. Справа в застеклённом коридоре первая открытая дверь ведёт в класс. Расположение комнат приблизительное.'},
   {id:'classroom',name:'Класс школы № 3',view:[-502.67,-84.452,-500.093,1.305,-77.007],text:'Парты, скамьи и открытые шкафы воссозданы по фотографии Shanomag 2011 года. Из класса можно выйти в коридор, к вестибюлю и во двор.'},
   {id:'school5',name:'Школа № 5',view:[-247.71,-672.4,-232.5,4.78,-680.18],text:'Школа 1985 года: дворовый корпус, открытый первый ярус и ажурный фасад по проекту 222-1-278 и фото 2021 года. Можно пройти под галереей.'},
@@ -29,6 +41,11 @@
   {id:'whitehouse',name:'Балконы',view:[76.85,97.47,97.75,20.5,85.5],text:'Стены и ограждения юго-западного фасада «Белого дома» частично восстановлены по фотографии 2018 года.'}
  ];
  const canvas=$('frame'),map=$('map'),ctx=map.getContext('2d'),data=window.PRIPYAT_MAP;
+ const evidenceGroups={documentedLandmark:'individual',photo:'individual',diagram:'individual',pair:'series',seriesModel:'series',studyModel:'series'};
+ const evidenceColors={individual:'#9cd8c7',series:'#e9be78',uncertain:'#757d87'};
+ const evidenceGroup=b=>evidenceGroups[window.siteEvidence(b)]||'uncertain';
+ const evidenceCounts={individual:0,series:0,uncertain:0};
+ for(const b of data.buildings)evidenceCounts[evidenceGroup(b)]++;
  const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  const audio=new Zone.Soundscape();
  const photos=window.createPhotoSphere(), photoMark=[6.9,26.2];
@@ -156,10 +173,12 @@
     path(r.points);ctx.lineWidth=Math.max(1,(Zone.streetWidth[r.type]||3)*k);
     ctx.strokeStyle=ctx.lineWidth>=4?'#686860':'#414c45';ctx.stroke();
    }
+   const evidence=$('evidenceToggle').checked;
    for(const house of data.buildings){
-    path(house.points);ctx.fillStyle=house.landmark?'#c5b99d':'#898c80';ctx.fill();
+    path(house.points);ctx.fillStyle=evidence?evidenceColors[evidenceGroup(house)]:house.landmark?'#c5b99d':'#898c80';ctx.fill();
     for(const hole of house.holes||[]){path(hole);ctx.fillStyle='#212824';ctx.fill()}
    }
+   map.dataset.layer=evidence?'evidence':'street';
    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 27px Arial';
    for(let i=0;i<stops.length;i++){
     const s=stops[i];if(s.shore)continue;
@@ -226,6 +245,8 @@
    b.onmouseenter=b.onfocus=()=>{$('description').textContent=s.text};
    $('studies').append(b);
   }
+  for(const item of $('evidenceLegend').children)item.append(' · '+evidenceCounts[item.dataset.tier]);
+  $('evidenceToggle').onchange=()=>{show('evidenceLegend',$('evidenceToggle').checked);drawMap()};
   $('more').onclick=()=>changeZoom(.64);$('less').onclick=()=>changeZoom(1/.64);
   $('center').onclick=()=>{
    if(player.shore)return resetMap();

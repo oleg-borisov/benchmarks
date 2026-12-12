@@ -65,8 +65,11 @@ Object.assign(Zone, (()=>{
   
   for(const a of map.buildings){
     if(skip.has(a.landmark))continue;
+    if(a.id==='r7618286'){window.buildSchoolTwo(w,a);continue;}
     if(a.id==='r2815251'){window.buildSchoolThree(w,a);continue;}
     if(window.buildHospital126?.(w,a))continue;
+    if(window.buildHospitalEast?.(w,a))continue;
+    if(window.buildYubileyny?.(w,a))continue;
     if(a.id==='r3864267'){window.buildSchoolFive(w,a);continue;}
     if(a.id==='w769145670'){
       window.buildWheelBooth(w);continue;
@@ -78,8 +81,11 @@ Object.assign(Zone, (()=>{
     const p=a.points,detail=Math.hypot(o.x,o.z)<670;
     const tint=sample([0xf4eee2,0xe3e6e2,0xf2eee6,0xe2dfd3,0xe5e4d8,0xe0dcd1,0xe3d3bb]);
     const accent=sample([0x9b6244,0x986552,0x7d6953,0xc0b091,0x9e9a80]);
+    if(a.id==='w84141949'&&window.buildBusStation){window.buildBusStation(w,a);continue;}
     if(a.id==='w531017927'&&window.buildRiverTerminal){window.buildRiverTerminal(w,a);continue;}
     if(a.landmark==='cafe'&&window.buildRiverCafe){window.buildRiverCafe(w,a);continue;}
+    if(window.buildKindergartenFour?.(w,a))continue;
+    if(window.buildMarket?.(w,a))continue;
     if(window.buildMunicipal?.(w,a))continue;
     if(a.landmark==='cinema'&&window.buildPrometey){window.buildPrometey(w,a);continue;}
     if(a.landmark!=='rainbow')w.field.register(p,'wall',a.holes);
@@ -172,7 +178,7 @@ Object.assign(Zone, (()=>{
   build('buildEnergetik',-68.887,-65.433,.600);
   build('buildPolissya',66.815,-106.89,-.968);
   build('buildRestaurant',53.075,-81.068,.6);
-  build('buildColonnade',0,0,0);if(window.buildSports)window.buildSports(w.builder(),w);build('buildMarketSign',0,0,0);
+  build('buildColonnade',0,0,0);if(window.buildSports)window.buildSports(w.builder(),w);if(!window.buildMarket)build('buildMarketSign',0,0,0);
   build('buildWheel',-113.7,-254.7,.564);
   const ride=(name,...p)=>window[name](w.builder(...p),w,...p);
   ride('buildCarousel',-133.2,-224.5,0);
@@ -205,7 +211,7 @@ Object.assign(Zone, (()=>{
  const protectedViews=[
   [-87,-232,-114,-255,9],[-95,-226,-114,-255,8],[-82,-242,-113,-255,5],[-95,-230,-133,-224,5],
   [-13,4,-42,-52,11],[-13,4,64,-104,9],[9,-14,61,-101,10],[4,-33,54,-109,6],
-  [-144,-151,-157,-170,6],[-534,-112,-548,-90,12],[-169,-468,-170,-541,24],[21,106,108,64,5],[-6,204,-36,204,3],[4,190,-60,190,3]];
+  [-144,-151,-157,-170,6],[-534,-112,-548,-90,12],[-169,-468,-170,-541,24],[21,106,108,64,5],[-6,204,-36,204,3],[4,190,-60,190,3],[-382.85,-229.38,-405.4,-213.88,2.6]];
  function heroView(x,z){
    for(const [a,b,c,d,w] of protectedViews){
     const dx=c-a,dz=d-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1);

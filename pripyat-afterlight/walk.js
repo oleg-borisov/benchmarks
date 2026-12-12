@@ -33,13 +33,16 @@ Object.assign(Zone, (()=>{
     }
     return null;
   }
+  floor(x,z){
+    return this.shore?0:this.field.groundY(x,z)+(this.field.stepAt?.(x,z)||0);
+  }
   go(stop){
     const wasShore=this.shore;
     this.shore=!!stop.shore;
     const [x,z,a,y,b]=stop.view,spot=this.safe(x,z);
     if(!spot){this.shore=wasShore;return false}
     this.clear();[this.x,this.z]=spot;
-    this.y=1.77+(this.shore?0:this.field.groundY(this.x,this.z));this.roll=this.phase=this.stepDist=0;this.yaw=Math.atan2(this.x-a,this.z-b);
+    this.y=1.77+this.floor(this.x,this.z);this.roll=this.phase=this.stepDist=0;this.yaw=Math.atan2(this.x-a,this.z-b);
     this.pitch=Math.atan2(y+(this.shore?0:this.field.groundY(a,b))-this.y,dist(this.x,this.z,a,b));
     return true;
   }
@@ -66,7 +69,7 @@ Object.assign(Zone, (()=>{
     this.stepDist+=moved;this.phase+=moved*Math.PI/stride;
     const motion=this.motion*Math.min(1,moved/(dt*2+.0001))*(fast?1.35:1);
     const kSmooth=1-Math.exp(-dt*12);
-    this.y+=((slow?1.09:1.77)+(this.shore?0:this.field.groundY(this.x,this.z)+(this.field.stepAt?.(this.x,this.z)||0))+motion*.045*Math.sin(this.phase*2)-this.y)*kSmooth;
+    this.y+=((slow?1.09:1.77)+this.floor(this.x,this.z)+motion*.045*Math.sin(this.phase*2)-this.y)*kSmooth;
     this.roll+=(Math.sin(this.phase)*.011*motion-this.roll)*kSmooth;
     if(this.stepDist>=stride){this.stepDist%=stride;return true}
     return false;

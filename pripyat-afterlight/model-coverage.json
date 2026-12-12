@@ -212,6 +212,114 @@
       "unknown": [
         "precise condition of hidden exterior and interiors"
       ]
+    },
+    {
+      "osm": "w84141431",
+      "label": "Дом быта «Юбилейный»",
+      "evidence": "archive photograph plus an authenticated 2016 ground view, exact map outline, documented design-series registry",
+      "source": [
+        "https://domophoto.ru/photo/251119/",
+        "https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_vulytsia_Lazareva,_11_-_Consumer_services_centre_Yubileyny_WMID7212680.jpg",
+        "https://www.openstreetmap.org/way/84141431"
+      ],
+      "unknown": [
+        "exact levels and sign preservation in 2010",
+        "unseen rear elevation and interior",
+        "colonnade member sections and blind facade colours"
+      ]
+    },
+    {
+      "osm": "r4122139",
+      "label": "Торговый центр и ресторан, ул. Сержанта Лазарева, 2",
+      "evidence": "Exact 20-vertex OSM outer ring and 4-vertex void, archival centre view, rooftop registration using 16 spherical-photo controls, street photographs of the restaurant, open shop and signed threshold",
+      "source": [
+        "https://www.openstreetmap.org/relation/4122139",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/303308/",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/photo/353273/",
+        "https://commons.wikimedia.org/wiki/File:PripyatLow.jpg",
+        "https://commons.wikimedia.org/wiki/File:An_overview_of_Pripyat_(02710149).jpg",
+        "https://commons.wikimedia.org/wiki/File:Pripyat_-_Restaurant.jpg",
+        "https://commons.wikimedia.org/wiki/File:Pripyat_Central_Square_(38464376986).jpg",
+        "https://commons.wikimedia.org/wiki/File:Pripyat_supermarket_(37746771745).jpg",
+        "https://commons.wikimedia.org/wiki/File:Pripyat_supermarket_photographed_from_the_outside_in_2018.jpg"
+      ],
+      "unknown": [
+        "actual heights and hidden service elevations, exact changes by year, vegetation and movable objects, room layouts beyond the open threshold"
+      ]
+    },
+    {
+      "osm": "r7618286",
+      "label": "Школа № 2",
+      "evidence": "222-1-29 front elevation, Korensky courtyard photo, street and interior photographs by chernobylzone, OSM outer ring and court",
+      "source": [
+        "https://www.openstreetmap.org/relation/7618286",
+        "https://tipdoc.ru/catalog/14067/1634636/",
+        "https://habr.com/ru/companies/timeweb/articles/1029190/",
+        "https://habrastorage.org/r/w1560/getpro/habr/upload_files/662/bb4/109/662bb41094d316aa25d4b1f1d02715b9.png",
+        "https://inside-ua.com/places/prypiat-serednia-shkola-2"
+      ],
+      "unknown": [
+        "precise room locations and floor, doorway state, hidden elevations, height offsets and date of damage; photographs and standard elevation show four storeys despite the OSM count of five"
+      ]
+    },
+    {
+      "osm": "w84141654",
+      "label": "Детский сад № 4 «Золотой петушок»",
+      "evidence": "20-edge OSM plan, 2015 mural, 2016 entrance, 2018 partial glazing from inside; see tools/KINDERGARTEN.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141654",
+        "https://adamxphotos.com/2016/02/21/chernobyl-pripyat-2-the-schools-of-pripyat-kindergartens-13-goldfish-4-golden-cockerel-15-elementary-schools-1-3-2-and-5-april-2015/",
+        "https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_vulytsia_Lesi_Ukrainky,_15%D0%B0_-_Kindergarten_%E2%84%964_Zolotoj_Petushok_WMID5753743.jpg"
+      ],
+      "unknown": [
+        "azimuth of mural and entry block",
+        "unseen elevations and window counts",
+        "room layout and individual damage"
+      ]
+    },
+    {
+      "osm": "w84141285",
+      "label": "МСЧ‑126 · роддом",
+      "evidence": "mapped outline and 4 storeys, paired facade openings, two oblique roof views with measured porch positions, ground views of both sides; a published 2017 frame, not a capture date",
+      "source": [
+        "HOSPITAL-EAST.md",
+        "https://www.openstreetmap.org/way/84141285",
+        "https://pripyat.fandom.com/ru/wiki/МСЧ-126,_роддом",
+        "https://www.youtube.com/watch?v=n3lFjXfsvu8",
+        "https://www.chernobylgallery.com/wp-content/gallery/pripyat-hospital-sub-gallery/Pripyat-Hopsital-3339.jpg"
+      ],
+      "unknown": [
+        "measured height, hidden openings, exact dates of aerial photos and 2010 condition"
+      ]
+    },
+    {
+      "osm": "w84141660",
+      "label": "МСЧ‑126 · инфекционное отделение",
+      "evidence": "mapped identity, footprint and 2 storeys; exterior photo series of brick walls, gallery, doors, railings and canopy",
+      "source": [
+        "HOSPITAL-EAST.md",
+        "https://www.openstreetmap.org/way/84141660",
+        "https://pripyat.fandom.com/ru/wiki/МСЧ-126,_инфекционное"
+      ],
+      "unknown": [
+        "photo dates, precise facade orientation, measured heights, reverse facade, number of gallery bays, 2010 condition"
+      ]
+    },
+    {
+      "osm": "w84141949",
+      "label": "Автовокзал «Припять»",
+      "evidence": "main footprint + separate open roof w291267894; 1986 frontal photograph, 2005/06 oblique and interior, 2014 glass inscription",
+      "source": [
+        "https://www.openstreetmap.org/way/84141949",
+        "https://www.openstreetmap.org/way/291267894",
+        "https://etoretro.ru/pic99036.htm",
+        "https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_vulytsia_Entuziastiv,_2_-_Bus_station_WMID1768067972288.jpg",
+        "https://commons.wikimedia.org/wiki/File:Ukraine,_Kyyivska,_Prypyat,_Prypiat,_vulytsia_Entuziastiv,_2_-_Bus_station_WMID5751850.jpg",
+        "https://www.chernobylgallery.com/galleries/bus-station/"
+      ],
+      "unknown": [
+        "measured height, precise glass rake, rear facade, complete interior, individual post and sign remnants, condition on any single date"
+      ]
     }
   ],
   "otherObjects": [
@@ -244,6 +352,11 @@
       "osm": "w298037770",
       "label": "Северная чаша перед ДК",
       "evidence": "OSM footprint; pre-1986 and 2018 plaza photographs; inferred slab dimensions, orientation and depth. See tools/STREET-FORMS.md."
+    },
+    {
+      "osm": "w775421317",
+      "label": "Площадка у детского сада № 4",
+      "evidence": "Nearby mapped playground; two slides, swing, shelter and curved ladder based on photographs dated 2015-04-10. Assignment and placement within the polygon inferred."
     }
   ]
 }

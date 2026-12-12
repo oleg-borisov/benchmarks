@@ -46,6 +46,21 @@ t=np.clip((1.66-d)/.625,0,1);t=t*t*(3-2*t)
 # Do not pull broad low river pixels up into the embankment.
 dry=np.clip((bilinear(x,z)-106.0)/1.4,0,1)
 h=(1-t*dry)*h+t*dry*float(bilinear(534,-216))
+# w84141949. Local origin is the NW station canopy; x follows the facade.
+# Include the support of the bilinear interpolation kernel. A sample affects
+# the landing iff its 2*spacing square overlaps that rotated rectangle.
+# The same footprint works for flat and survey; there is no walk-time warp.
+theta=-.9864864151732025
+c,s=np.cos(theta),np.sin(theta)
+cx,cz=603.23+c*19.2-s*5.25,540.25-s*19.2-c*5.25
+u,v=x-cx,z-cz
+rx,rz=21.5,13.5
+kernel=spacing*(abs(c)+abs(s))
+d=np.maximum.reduce([abs(c*u-s*v)-rx-kernel,abs(s*u+c*v)-rz-kernel,
+                     abs(u)-rx*abs(c)-rz*abs(s)-spacing,
+                     abs(v)-rz*abs(c)-rx*abs(s)-spacing])
+t=np.clip(1-d/36,0,1);t=t*t*(3-2*t)
+h=(1-t)*h+t*float(bilinear(cx,cz))
 enc=np.round((h-datum)*100).astype('<i2').tobytes()
 d={'radius':radius,'step':spacing,'size':len(axis),'datum':round(datum,3),'samples':base64.b64encode(enc).decode()}
 p=Path(__file__).resolve().parents[1]/'elevation-grid.js'

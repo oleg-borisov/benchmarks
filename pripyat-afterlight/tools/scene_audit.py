@@ -4,12 +4,14 @@ Coarse path samples complement, not replace, manual street-level review.
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json, os, sys
-p=Path(sys.argv[1]).resolve(); temp=p.with_name('city-audit.html')
+import json, os, sys, tempfile
+p=Path(sys.argv[1]).resolve()
 hook="ready=true;panel('intro');requestAnimationFrame(animate);"
 source=p.read_text(encoding='utf-8')
 assert hook in source
-temp.write_text(source.replace(hook,'window.cityAudit={renderer,player};'+hook,1))
+with tempfile.NamedTemporaryFile(prefix='city-audit-',suffix='.html',dir=p.parent,delete=False) as copy:
+ copy.write(source.replace(hook,'window.cityAudit={renderer,player,details};'+hook,1).encode('utf-8'))
+ temp=Path(copy.name)
 try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM'),
@@ -51,12 +53,13 @@ try:
      }return null;
     }
     const checks=Object.fromEntries(Zone.stops.filter(s=>!s.shore).map(s=>[s.id,distance(s.view[0],s.view[1])]));
+    const closeups=Object.fromEntries(cityAudit.details.filter(s=>!s.shore).map(s=>[s.id,{nearby:distance(s.view[0],s.view[1]),exact: f.free(s.view[0],s.view[1],.5)}]));
     const all=PRIPYAT_MAP.buildings,exteriors=all.map(b=>[b.id,b.points.some(([x,z])=>distance(x,z,2)!==null)]);
     const toCheck=exteriors.filter(x=>!x[1]).map(x=>x[0]);
     const cellArea=G*G;
     const whole=walkable.reduce((a,b)=>a+b,0);
     return {cellMetres:G,landmarks:checks,landmarkAccessNearestMetres:checks,walkableGridCells:whole,
-      connectedGridCells:end,approxReachableAreaSqKm:+(end*cellArea/1e6).toFixed(3),
+      connectedGridCells:end,closeupCameras:closeups,approxReachableAreaSqKm:+(end*cellArea/1e6).toFixed(3),
       buildingsWithNearbyPath:all.length-toCheck.length,buildingsWithoutPathAtCoarseResolution:toCheck,
       terrain:!!f.elevation};
   }""")

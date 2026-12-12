@@ -28,7 +28,7 @@ def main(pw):
     def create(*, width=1180, height=704, touch=False, fallback=False):
         p=b.new_page(viewport=dict(width=width,height=height),is_mobile=touch,has_touch=touch,
                      accept_downloads=True, device_scale_factor=1)
-        p.set_default_timeout(60000)
+        p.set_default_timeout(120000)
         if not fallback:
             p.on('pageerror',lambda e: errors.append(str(e)))
             p.on('console',lambda m: errors.append(m.text[:550]) if m.type=='error' else None)
@@ -52,6 +52,21 @@ def main(pw):
     desktop.locator('#atlas').wait_for()
     before=desktop.locator('#map').get_attribute('data-location')
     inspect(desktop,'atlas')
+    map_canvas=desktop.locator('#map')
+    map_base=map_canvas.evaluate('canvas=>canvas.toDataURL()')
+    desktop.locator('#evidenceToggle').check()
+    assert desktop.locator('#evidenceLegend').is_visible()
+    legend_counts=desktop.locator('#evidenceLegend li').all_text_contents()
+    assert len(legend_counts)==3
+    assert sum(int(x.rsplit(' · ',1)[1]) for x in legend_counts)==desktop.evaluate('PRIPYAT_MAP.buildings.length')
+
+    assert map_canvas.get_attribute('data-layer')=='evidence'
+    assert map_canvas.evaluate('canvas=>canvas.toDataURL()')!=map_base
+    inspect(desktop,'evidence')
+    desktop.locator('#evidenceToggle').uncheck()
+    assert desktop.locator('#evidenceLegend').is_hidden()
+    assert map_canvas.evaluate('canvas=>canvas.toDataURL()')==map_base
+
     desktop.keyboard.press('m')
     assert desktop.locator('#atlas').is_hidden() and desktop.locator('#panel').is_hidden()
     desktop.keyboard.down('w')

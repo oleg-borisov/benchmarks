@@ -282,6 +282,7 @@ Object.assign(Zone, (()=>{
       diffuseColor.rgb*=clamp(.79+.54*(grain-.28),.60,.95);`);
   };
   wall('plaster',pix['cracked_concrete-color'],5,4.8);
+  if(pix['yubileyny-panel'])wall('yubileynyPanel',pix['yubileyny-panel'],2.3,2.38,pix['concrete-normal']);
   wall('stone',pix['concrete_moss-color'],3.3,5.3);
   for(const name of ['metal','rust','wood','brick','tile'])wall(name,finish(name),name==='brick'?2.7:1.6,name==='rust'?1.55:1);
   m.paint=m.plaster;m.plain=new T.MeshLambertMaterial();m.dark=new T.MeshLambertMaterial({color:0xbab9ad});

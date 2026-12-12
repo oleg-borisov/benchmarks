@@ -7,7 +7,93 @@
 (() => {
   'use strict';
   // Curated overrides are *per way*, not per street or neighbourhood.
+  // See tools/RESIDENTIAL-ENVELOPES.md. An ordinal in "runs" is an
+  // *actual exterior edge* of this way, in contour() order. Unknown sides
+  // are not treated as surveyed. A study map verifies a building but does
+  // not identify its facade; an outline match does not assert a project.
+  const secondSurvey={
+    // The address covers two projects in one stepped outline, not four
+    // unattached towers. Both catalogue pins fall inside the same polygon.
+    w84141453:{family:'joint121',evidence:'photo',refs:[298080,298081],study:202,
+      wall:0xd9d3c5,band:0xa58373,flank:0xb79884,fascia:0xb09686,pitch:2.7},
+    w84141894:{family:'fold84',evidence:'photo',refs:[298410],wall:0xe0dcd2,band:0xa89b8a,
+      runs:{0:'ww',2:'wSwW',4:'wWWw',6:'WwSwW',8:'GgWwGgGgWwGgWw'}},
+    w84141407:{family:'fold84',evidence:'photo',refs:[298411],wall:0xccc6b5,band:0x8c857c,
+      runs:{1:'wwSww',3:'wWWw',5:'wSwW',7:'wWWw',9:'WwSwW',11:'wWw',13:'wSwW',15:'ww',16:'__ww',17:'GgWwwGg'.repeat(4)}},
+    w84141237:{family:'court60',evidence:'photo',refs:[303029],wall:0xe0dacd,band:0x8e8172,blue:0x485153,
+      runs:{1:'wWwSwwRwwRwwSwWw',3:'wRwwSwwRRwwSwwRw'},masts:true},
+    // 121: twin service recesses, unlike the offset 121-60-25 point blocks.
+    w84141629:{family:'double121',evidence:'series',refs:[298407],wall:0xdedacc,band:0xab8b72,
+      runs:{0:'Ww',2:'wLw',4:'WwwW',6:'wLw',8:'wW',9:'_Gg_',10:'GgWwWGGWwWgG',11:'_gG_'}},
+    w84141865:{family:'double121',evidence:'series',refs:[298657],wall:0xdbd6c6,band:0x97755d,
+      runs:{0:'wW',2:'wLw',4:'WwwW',6:'wLw',8:'Ww',9:'_Gg_',10:'GgGwwwGgGwwwGg',11:'_gG_'}},
+    w84141469:{family:'double121',evidence:'series',refs:[298662],wall:0xddd8cd,band:0x71808b,
+      runs:{1:'Ww',3:'wLw',5:'wwww',7:'s',8:'wLw',10:'wW',12:'GgwwwGgGgwwwGg'}},
+    w84141887:{family:'tower',evidence:'series',refs:[235665],study:191,wall:0xd3cdbf,pitch:2.8,main:2.17},
+    // Projects 84 and 85. Follow each change in direction, especially
+    // the oblique junction between the two stair ranges on the long corner.
+    w84141853:{family:'fold84',evidence:'series',refs:[335163],study:186,wall:0xd5ccbc,band:0x986955,
+      runs:{1:'WwGgw',3:'wSw',5:'wgGwW',7:'GgWwGgWwGgWwGg'}},
+    w84141940:{family:'fold84',evidence:'series',refs:[335174],wall:0xe0d9c9,band:0x927c6c,
+      runs:{1:'wgGwW',3:'wSw',5:'WwGgw',7:'GgWwGgWwGgWwGg'}},
+    w84141265:{family:'fold84',evidence:'series',refs:[307232,335213],study:189,wall:0xddd4c6,band:0x998474,
+      runs:{0:'wW',2:'wwSww',4:'Ww',5:'GG',6:'ww',8:'wwSww',10:'W',12:'Ww',14:'wwSwW',16:'ggG',18:'wwSww',
+        20:'Ggg',22:'wwSww',24:'ggG',26:'WwSwW',28:'GgWwwGg'.repeat(4),31:'W',32:'w',34:'GgWwWGg',35:'GgWwwGg'}},
+    w84141677:{family:'fold84',evidence:'series',refs:[307272],study:190,wall:0xc9c5b6,band:0x92725e,
+      runs:{1:'wSw',3:'wGgww',5:'wSw',7:'wwGgw',9:'wW',11:'GGWwwGg'.repeat(3),13:'WwSww'}},
+    w84141330:{family:'fold84',evidence:'series',refs:[298087],wall:0xd6cdb9,band:0x948271,
+      runs:{1:'Ww',3:'wwSww',5:'wW',7:'GgWwWGg'}},
+    w84141713:{family:'brick85',evidence:'series',refs:[106761],wall:0xcfbfa8,band:0x945f49,skin:'exposed',
+      runs:{1:'w',3:'W',5:'WGgW',7:'WwGgwwW',9:'ww',11:'Ww',12:'W',13:'gG',14:'W',18:'wSw',20:'WWw',22:'wS',
+        23:'w',28:'Ww',30:'Ww'}},
+    w84141632:{family:'pair94',evidence:'series',refs:[334896],wall:0xddd7c8,band:0xad7062,
+      runs:{1:'W',3:'wLww',5:'G',7:'wwLw',9:'W',11:'GgwwGgwwGg'}},
+    w84141669:{family:'low84',evidence:'series',refs:[335206],wall:0xdac6a7,band:0x966d50,
+      runs:{1:'wSwWwGg'.repeat(4),3:'GgWWwGg'.repeat(4)},masts:true},
+    w84141370:{family:'low125',evidence:'series',refs:[335205],wall:0xd6cdb9,band:0x948677,
+      runs:{0:'wWswW',2:'ww',4:'WwwSww',6:'wSw',8:'wwSwwW',10:'ww',12:'WwsWw',13:'_R__',14:'wRwwRww'.repeat(4),15:'__R_'}},
+    // Two addresses can share a single footprint; the nearer address pin,
+    // not the duplicated house number, assigns the long run of 121 modules.
+    w84141474:{family:'pinwheel',evidence:'series',refs:[256986,256987],wall:0xe1dbcd,band:0xa87666,approach:true},
+    w84141825:{family:'pinwheel',evidence:'series',refs:[298084],wall:0xe2dece,band:0xab806e,approach:true},
+    w84141522:{family:'slab',evidence:'series',refs:[298664],wall:0xe3dccf,end:0xb38774,n:4,main:-2.53,air:true,canopy:true},
+    // Six EMRAS plan matches without a reliable facade survey. The visible
+    // joints are taken from the OSM map; material and bay rhythms are analogues.
+    w84141915:{family:'fold84',evidence:'study',study:193,analog:'w84141853',wall:0xccc8b9,band:0x867c6f,
+      runs:{1:'WwGgw',3:'wSw',5:'wgGwW',7:'GgWwGgWwGgWwGg'}},
+    w245757484:{family:'fold84',evidence:'study',study:194,analog:'w84141677',wall:0xd2cabb,band:0x967965,
+      runs:{0:'GgWwwGg'.repeat(2),2:'GgWwwGg',4:'wWwSw',6:'ww',8:'WW',10:'wwSw',12:'Ggg',14:'wWSwWw'}},
+    w84141487:{family:'low125',evidence:'study',study:210,analog:'w84141370',wall:0xd4cbbc,band:0x887968,
+      runs:{0:'_R__',1:'WwwSw',3:'ww',5:'wwSwW',7:'wWwW',9:'WwSww',11:'ww',13:'wSwwW',14:'__R_',15:'wRwwRww'.repeat(4)}},
+    w84141554:{family:'low125',evidence:'study',study:205,analog:'w84141370',wall:0xd4cec0,band:0x947968,
+      runs:{0:'_R__',1:'WwwSw',3:'ww',5:'wwSwWw',7:'wWwW',9:'wWwSww',11:'ww',13:'wSwwW',14:'__R_',15:'wRwwRww'.repeat(4)}},
+    w84141858:{family:'hall',evidence:'study',study:21,refs:[334939],analog:'w84141556',dorm:17,main:-.96,skin:'exposed',wall:0xc2ac94,band:0x875b46},
+    w84141294:{family:'offsetDorm',evidence:'study',study:20,refs:[335026],analog:'ЭЖИП-П5-374-4',
+      wall:0xdad7bf,band:0xb89c63,runs:{0:'wwwwSwGwwww',1:'___',2:'wwwwwSGwwww',3:'__s__',4:'wwwwGgwwwwww',5:'___',6:'wwwwGgwwwww',7:'__s__'}},
+    // Remaining conflicts and unlabelled outlines. A catalogue pin with
+    // contradictory length is kept as a note and not accepted as a subtype.
+    w84141561:{family:'broken96',evidence:'outline',refs:[298462],analog:'96',wall:0xd6ccaf,band:0xa57556,
+      runs:{0:'GgWwwGg'.repeat(2),2:'GgWwwGg',4:'Ww',6:'wLw',8:'wW',10:'Ww',12:'wLw',14:'wGgw',16:'wLw',18:'ww'}},
+    w84141647:{family:'broken96',evidence:'outline',refs:[298463],analog:'96',wall:0xd6c9ac,band:0x97644f,
+      runs:{1:'wLw',3:'WGgW',5:'wLw',7:'Ww',9:'ww',11:'GgWw',13:'wwW',15:'GgWwwG',17:'wW'}},
+    w84141623:{family:'broken96',evidence:'outline',refs:[298464],analog:'96',wall:0xd2c6af,band:0xaa7055,
+      runs:{1:'wLw',3:'WGgW',5:'wLw',7:'Ww',9:'GgWwwGg'.repeat(2),11:'wW'}},
+    w84141398:{family:'courtBend',evidence:'outline',analog:'w84141629',wall:0xd8d2c4,band:0xa5856b,
+      runs:{2:'GgwWWgG'.repeat(2),4:'wW',6:'wLw',8:'WwwW',10:'wLw',12:'WwwW',14:'wLw',16:'WwwW',18:'wLw',20:'wwW',
+        21:'wwGg',24:'WwGg',27:'wLww',30:'GgWw',32:'GgwWWgG'.repeat(4),34:'Ww',36:'wLw',38:'WwwW',40:'wLw',42:'wW',
+        43:'Ww',45:'wLw',47:'WwwW',49:'wLw',51:'Ww',53:'GgwWWgG'.repeat(2)}},
+    w84141352:{family:'pinwheel',evidence:'outline',analog:'w84141825',wall:0xd5cdbf,band:0xaf826e,approach:true},
+    w84141873:{family:'slab',evidence:'outline',analog:'w84141522',wall:0xd8d2c5,end:0xac7a68,n:4,main:-2.54,air:true},
+    w84141302:{family:'slab',evidence:'outline',refs:[454660,454659],analog:'w84141522',wall:0xddd5c5,end:0xad7866,n:4,main:.60,air:true},
+    w84141591:{family:'court60',evidence:'outline',refs:[298666],analog:'w84141956',wall:0xd7d3c7,band:0xab806f,
+      runs:{1:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',3:'wwSwwwwS'.repeat(4)},masts:true},
+    w529047134:{family:'court60',evidence:'outline',refs:[298658],analog:'w84141257',wall:0xd5ceb9,band:0x927b68,
+      runs:{0:'WgGwwwwGg'.repeat(4),2:'WwSwwwSww'.repeat(4)},masts:true},
+    w84141878:{family:'court60',evidence:'outline',refs:[298997],analog:'w84141956',wall:0xd6d2c5,band:0xb28770,
+      runs:{0:'WgGgGgwWWwGgGgGgGgGgGgwWWwgGgGgW',2:'wWwSwwSw'.repeat(4)},masts:true}
+  };
   const address = {
+    ...secondSurvey,
     // Street survey: evidence and the project/OSM discrepancies are itemised in
     // tools/RESIDENTIAL-STREETS.md. A series match alone is *not* photo evidence.
     w84141956: {family:'ribbon', evidence:'photo', block:31, wall:0xddd8cc, end:0xccc6bc, band:0xb98473, main:-2.54},
@@ -41,7 +127,6 @@
     w84141392: {family:'brick', evidence:'diagram', dorm:3, wall:0xcabda6},
     w84141191: {family:'brick', evidence:'diagram', dorm:4, wall:0xccbfac},
     w84141273: {family:'brick', evidence:'diagram', dorm:7, wall:0xd9cdb6},
-    w84141407: {family:'panel84',evidence:'photo', wall:0xccc6b5, band:0x8c857c, oblique:true},
     w84141559: {family:'slab',evidence:'photo', wall:0xab6757, end:0x995748, band:0x995748, n:6, main:.60, blue:0x775f4d},
     w84141668: {family:'slab',evidence:'photo', wall:0xd9d3c4, end:0xc2b3a4, n:8, main:1.57, blue:0x656c71},
     w84141287: {family:'pinwheel',evidence:'photo', wall:0xe9e3da, band:0xa87f70, fascia:0xb97e6a},
@@ -263,7 +348,9 @@
     // The global roof parcel is already present at H+.12, including holes.
     // A small stepped balcony can be narrower than its deep reveal.
     // Keep the room wall behind the glazing, not across the balcony mouth.
-    const inset=c.family==='corner96' && L>2.76?1.95:Math.min(2.02,L*.13);
+    const cut=c.runs?.[c.ix];
+    const recessed=(c.family==='corner96' && L>2.76) || (cut && /[Gg]/.test(cut));
+    const inset=recessed?1.95:Math.min(2.02,L*.13);
     box(L/2,H/2,-inset,Math.max(.05,L-.44),H,.082,0x26221f,'dark');
     box(L/2,(H+.18+roof)/2,-.157,L+.014,H+.18-roof,.322,tint,skin);
     box(L/2,H+.204,-.145,L+.12,.075,.418,cap,'metal');
@@ -1095,7 +1182,167 @@
     }
   }
 
-  const models={estate18,ribbon,offset438,corner96,hall,street94,panel84,arcade,tower,letters,brick:dormitory,schoolHome:dormitory,slab,pinwheel,short94};
+  // Architectural runs for surveyed changes in the building line. This
+  // alphabet defines solids, recesses and entries, not texture choices:
+  // W/w wide/narrow windows, S short stair pairs, L vertical stair lights,
+  // s intermediate landing, G/g loggia door/window, R cantilever and _
+  // solid return. Unspecified short edges keep their entire closing wall.
+  function landingPair(c,left,span,j,tall) {
+    const {box,base,pitch,tint,band,skin}=c,x=left+span/2,floor=base+j*pitch;
+    if(j===0){
+      entrance(c,x,span,floor+pitch,tall?'wide':'entry');
+      // Thin steel braces under the hood, a drain channel and the steel
+      // stiffener along the leading edge. Left and right cast their own shadows.
+      const toe=tall?1.894:1.161;
+      for(const s of directions){
+        const edge=x+s*Math.min(span*.405,tall?1.449:1.043);
+        c.b.rod(edge,2.073,.086,edge,tall?2.711:2.552,toe,.034,iron,'rust');
+      }
+      box(x,.042,1.411,Math.min(span-.113,2.64),.055,.186,0x444441,'metal');
+      for(let k=-5;k<=5;k++)box(x+k*.164,.078,1.424,.026,.026,.166,0x8c7c69,'metal');
+      return;
+    }
+    const ww=span*(tall?.242:.203),seam=.144;
+    const cheek=(span-2*ww-seam)/2;
+    const low=tall?.222:.265,windowH=tall?pitch-.454:.802;
+    const upper=pitch-low-windowH;
+    // The pair is recessed into a cut-out panel with a concrete central pier.
+    for(const s of directions){
+      box(x+s*(span-cheek)/2,floor+pitch*.5,-.168,cheek-.018,pitch-.027,.336,tall?band:tint,skin);
+      sash(c,x+s*(ww+seam)/2,floor+low,0,ww,windowH);
+    }
+    box(x,floor+pitch*.5,-.17,seam,pitch-.016,.34,tint,skin);
+    const opening=2*ww+seam;
+    box(x,floor+low*.5,-.136,opening,low-.011,.279,tint,skin);
+    box(x,floor+pitch-upper*.5,-.136,opening,upper-.011,.279,tall?band:tint,skin);
+    box(x,floor+.015,.011,span-.016,.061,.159,0x999385,'concrete');
+    if(tall)for(const s of directions)box(x+s*(span/2-.078),floor+pitch*.5,.038,.127,pitch-.009,.122,0xbfb7a5,'stone');
+  }
+
+  function windowWell(c,x,span) {
+    const {box,b}=c,w=Math.min(1.316,span-.349);
+    box(x,.303,.039,w,.353,.067,0x312f2b,'dark');
+    box(x,.128,.449,w+.28,.248,.133,0x958e81,'stone');
+    for(const s of directions)box(x+s*(w+.118)/2,.135,.211,.119,.265,.434,grey,'concrete');
+    for(let i=0;i<8;i++){
+      const u=x+w*(i/7-.5);
+      b.rod(u,.513,.076,u,.269,.481,.015,0x62544a,'rust',5);
+    }
+    b.rod(x-w/2,.546,.087,x+w/2,.546,.087,.022,iron,'rust');
+  }
+
+  function facadeRun(c,pattern) {
+    const {L,n,base,pitch,H,tint,band,box,b,family,ix}=c;
+    const attic=base+n*pitch, height=H+.18-attic,brick=family==='brick85';
+    const low=family==='court60',modules=family==='offsetDorm';
+    if(!pattern)pattern='_'.repeat(Math.max(1,Math.round(L/3.6)));
+    const span=L/pattern.length;
+    const roofPaint=low||family==='fold84'||family==='double121'||brick ? band : tint;
+    for(let i=0;i<pattern.length;i++){
+      const ch=pattern[i],left=i*span,x=left+span/2,isCore=ch==='S'||ch==='L';
+      const inset=ch==='g'||ch==='G',open=ch==='R',blank=ch==='_';
+      const finish=modules && (i%6===0 || i===pattern.length-1) ? band : tint;
+      for(let j=0;j<n;j++){
+        const y=base+j*pitch;
+        if(isCore){landingPair(c,left,span,j,ch==='L');continue;}
+        const rail=open && j>0;
+        const kind=blank?'blank':ch==='s' && j>0?'stair':rail||ch==='G'?'loggia':'window';
+        const width=ch==='W'?2.016:rail||ch==='G'?2.307:ch==='s'?1.26:modules?1.571:1.396;
+        const z=inset?(low?-.296:-.824):0;
+        bay(c,left,span,j,kind,finish,width,z);
+        if(rail)gallery(c,x,y,0,span-.196,1.071,'rail',j===n-1);
+        if(inset){
+          // One floor plate per bay; a true return only at the two ends of
+          // a group. One internal partition every two openings.
+          const reach=low?.863:brick?.497:.361;
+          const depth=reach-z,mid=(z+reach)/2;
+          const material=low?'ribs':brick?'rose':'aggregate';
+          box(x,y,mid,span-.007,.146,depth+.092,0x9b9487,'concrete');
+          box(x,y+.559,reach,span-.029,.964,.102,c.shade(brick?band:0xcac1af,.944+.093*c.R()),material);
+          box(x,y+1.069,reach,span-.018,.064,.159,0x776b5a,'metal');
+          const start=i===0||!/[Gg]/.test(pattern[i-1]);
+          const end=i===pattern.length-1||!/[Gg]/.test(pattern[i+1]);
+          if(start || i%2===0)box(left+.04,y+pitch/2,mid,.096,pitch,depth+.167,start?tint:0xb4a892,'aggregate');
+          if(end)box(left+span-.038,y+pitch/2,mid,.13,pitch,depth+.19,tint,'aggregate');
+          if(j===n-1)box(x,attic-.041,mid,span+.062,.161,depth+.235,grey,'stone');
+          if(j<3 && !low)for(const s of directions){
+            box(x+s*span*.42,y+.573,reach+.052,.035,.966,.06,0x8d8275,'stone');
+            if((ix*31+i*11+j*7+s)%13===0)box(x+s*span*.412,y+.113,reach+.075,.204,.085,.043,iron,'rust');
+          }
+        }
+        if(brick && !blank)box(x,y+2.356,.029,Math.min(width+.209,span-.061),.106,.108,0xaa9881,'stone');
+        if(modules){
+          box(left+.011,y+pitch/2,.005,.041,pitch-.026,.073,0x736d5b,'concrete');
+          box(x,y,.031,span-.016,.066,.132,0xb4ab95,'stone');
+        }
+      }
+      box(x,attic+height/2,.016,span-.019,height-.022,.049,roofPaint,brick?'exposed':'aggregate');
+      if(blank)continue;
+      if(low || isCore || (i%3===0 && !modules)){
+        box(x,attic+height*.337,.048,.449,.189,.044,dark,'dark');
+        box(x,attic+height*.337-.102,.077,.482,.031,.107,grey,'metal');
+      }
+      if(isCore && n>5 && family!=='fold84'){
+        roofRoom(c,x,-3.293,Math.min(span+.744,4.379),3.783,1.817);
+      }else if(isCore || i%6===3){
+        vent(c,x,-3.693,.519,isCore?1.668:1.036);
+      }
+      if(c.masts && isCore && i<6){
+        b.rod(x,H+.161,-2.083,x,H+3.475,-2.083,.022,iron,'metal');
+        for(let k=0;k<3;k++)box(x,H+3.45-k*.161,-2.083,1.227-k*.218,.028,.031,iron,'metal');
+      }
+      if(!isCore && !inset && ch!=='s' && i%4===0 && span>2.54)windowWell(c,x,span);
+    }
+  }
+
+  function surveyedRun(c) {
+    facadeRun(c,c.runs[c.ix]);
+  }
+
+  function joint121(c){
+    const {ix,L,H,base,pitch,n,box,b,tint,band}=c;
+    // One wing of series 84 and adjoining units of 121-60-25 are distinct
+    // in the same archival view. In particular, the closest gable of 84
+    // has a deep central group of rooms with two narrow side screens.
+    if(ix===31){
+      const pattern='_GwG_',width=L/pattern.length;
+      for(let i=0;i<5;i++){
+        const left=i*width,side=i===1||i===3,blank=i===0||i===4;
+        for(let j=0;j<n;j++){
+          const y=base+j*pitch;
+          bay(c,left,width,j,blank?'blank':side?'loggia':'window',blank?tint:0x9a8675,side?1.697:1.321,blank?0:-.867);
+          if(blank)continue;
+          box(left+width/2,y,-.352,width,.132,1.168,concrete,'concrete');
+          if(side){
+            box(left+width/2,y+.584,.139,width-.043,.989,.142,0x988578,'ribs');
+            box(left+width/2,y+1.086,.16,width-.025,.069,.156,0x60574f,'metal');
+          }else{
+            for(let k=0;k<9;k++)box(left+(k+.5)*width/9,y+.571,.116,.036,1.016,.031,iron,'rust');
+            b.rod(left,y+1.106,.106,left+width,y+1.106,.106,.031,iron,'rust');
+          }
+        }
+        if(side){
+          for(const s of directions)box(left+width*(s+1)/2,base+n*pitch/2,-.323,.116,n*pitch,1.272,tint,'aggregate');
+        }
+      }
+      box(L/2,base+n*pitch,-.321,3*width+.304,.184,1.412,0x837768,'stone');
+      box(L/2,H-.587,.026,L,.961,.068,band,'aggregate');
+      return;
+    }
+    if(ix===0||ix===2||ix===30||ix===3){
+      const pattern=ix===30?'wWwWww':ix===2?'wLw':ix===0?'GgwwW':null;
+      facadeRun(c,pattern);
+      return;
+    }
+    pinwheel(c);
+  }
+
+  const models={
+    fold84:surveyedRun, court60:surveyedRun, double121:surveyedRun,
+    brick85:surveyedRun, pair94:surveyedRun, broken96:surveyedRun,
+    low125:surveyedRun, low84:surveyedRun, offsetDorm:surveyedRun,
+    courtBend:surveyedRun, joint121,
+    estate18,ribbon,offset438,corner96,hall,street94,panel84,arcade,tower,letters,brick:dormitory,schoolHome:dormitory,slab,pinwheel,short94};
   window.buildSurveyResidence=function(w,a,contour,random,shade) {
     const p=profile(a);
     if(!p||a.holes?.length)return false;
@@ -1110,6 +1357,9 @@
     const skin=p.skin||(fam==='brick'?'exposed':'aggregate');
     const crossWing=Math.min(...faces.map(f=>f.p[0]))+15.2;
     const entries=new Set();
+    if(fam==='joint121'){
+      for(const i of [20,24,28])entries.add(faces[i]);
+    }
     if(fam==='pinwheel'){
       // A compound OSM polygon can join several pinwheel modules at the
       // blank gables. Allocate entries by exposed wing, not per polygon.

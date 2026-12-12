@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const context={Zone:{clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),dist:(x,z,a,b)=>Math.hypot(x-a,z-b)}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../walk.js'),'utf8'),context);
+const deck={free:()=>true,groundY:()=>.53,stepAt:(x,z)=>x===20&&z===5?.87:0};
+const w=new context.Zone.Walker(deck,deck);
+assert.equal(w.go({view:[20,5,21,2.4,5]}),true);
+assert.ok(Math.abs(w.y-3.17)<1e-10);
+assert.ok(Math.abs(w.pitch-Math.atan2(2.4+.53-3.17,1))<1e-10);
+w.walk(.016);
+assert.ok(Math.abs(w.y-3.17)<1e-10,'No jump on first walk frame');
+assert.equal(w.go({view:[18,5,21,2.4,5]}),true);
+assert.ok(Math.abs(w.y-2.3)<1e-10);
+assert.equal(w.go({view:[0,280,8,2,290],shore:true}),true);
+assert.equal(w.y,1.77,'Shore does not sample the city ground');
+console.log('Walker: elevated scene entry, fixed target, no first-frame jump, separate shore');

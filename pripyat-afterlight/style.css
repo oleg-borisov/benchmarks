@@ -179,3 +179,11 @@ footer{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;color:#
  #intro .actions button,.primary,#intro .actions .secondary{height:38px;padding:0 11px;font-size:12px}
  #openPanorama span{display:none}
 }
+
+.evidenceSwitch{display:flex;align-items:center;gap:8px;margin:0 0 11px;color:#deded3;font-size:13px;width:fit-content;cursor:pointer}
+.evidenceSwitch input{margin:0;width:17px;height:17px;accent-color:#9cd8c7}
+.evidenceLegend{display:flex;flex-wrap:wrap;gap:7px 17px;margin:0 0 13px;padding:0;list-style:none;color:#cbcbbf;font-size:12px}
+.evidenceLegend[hidden]{display:none}
+.evidenceLegend li::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px;vertical-align:-1px;background:#757d87}
+.evidenceLegend [data-tier=individual]::before{background:#9cd8c7}
+.evidenceLegend [data-tier=series]::before{background:#e9be78}

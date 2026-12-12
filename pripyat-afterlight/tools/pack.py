@@ -23,7 +23,11 @@ def bundle():
     license_block = ('<!--\nThree.js r169\n' + notice +
                      '\nCity map © OpenStreetMap contributors · ODbL 1.0\n'
                      'https://www.openstreetmap.org/copyright\n'
-                     'Material images: Poly Haven · CC0.\n-->')
+                     'Material images: Poly Haven, ambientCG LeafSet015, CC0 Materials Birch Bark · CC0.\n'
+                     'Facade crops: Joël van der Loo 2018 · CC BY-SA 4.0.\n'
+                     'Perspective rectification, cropping and compression to WebP.\n'
+                     'https://commons.wikimedia.org/wiki/File:Pripyat_appartment_complex_exterior_with_balconies_2018.jpg\n'
+                     'https://creativecommons.org/licenses/by-sa/4.0/\n-->')
     return text.replace('<head>', '<head>\n'+license_block, 1)
 
 if __name__ == '__main__':

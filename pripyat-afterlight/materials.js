@@ -182,7 +182,13 @@ Object.assign(Zone, (()=>{
     const tex=await loader.loadAsync(src);
     tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
     if(!name.includes('normal')&&!name.includes('rough'))tex.colorSpace=T.SRGBColorSpace;
-    pix[name]=tex;
+    if(name==='sky'){
+       // Equirectangular U crosses 1 → 0 at the western meridian. A GPU's
+       // implicit derivative there selects an extremely coarse mip per 2x2 quad.
+       tex.wrapT=T.ClampToEdgeWrapping;tex.minFilter=T.LinearFilter;
+       tex.generateMipmaps=false;tex.anisotropy=1;
+     }
+     pix[name]=tex;
   }));
   function wall(name,map,tiling,lift=1,normal=null,rough=null){
     const mat=new T.MeshStandardMaterial({map,normalMap:normal,normalScale:new T.Vector2(.47,.47),roughnessMap:rough,roughness:.92});
@@ -210,26 +216,104 @@ Object.assign(Zone, (()=>{
     };
     mat.customProgramCacheKey=()=>name+tiling+lift;m[name]=mat;
   }
+  // Actual facade crops retain the material grain. Multipliers center the
+  // color range around the per-panel tint; no photo is projected on a house.
+  for(const name of ['aggregate','rose','ribs','exposed']){
+    const tex=pix[name];tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;
+    const rib=name==='ribs',brick=name==='exposed',pink=name==='rose';
+    const scale=brick?3.2:rib?2.45:3.64;
+    const mat=new T.MeshStandardMaterial({map:tex,roughness:.89,normalMap:pix['concrete-normal'],normalScale:new T.Vector2(.29,.29)});
+    mat.customProgramCacheKey=()=>name;
+    mat.onBeforeCompile=shader=>{
+     shader.uniforms.uDamage={value:pix['cracked_concrete-color']};
+     shader.uniforms.uSpeckle={value:pix['concrete-color']};
+     shader.vertexShader='varying vec3 panelWorld;\n'+shader.vertexShader.replace('#include <uv_vertex>',	`
+       #include <uv_vertex>
+       #ifdef USE_INSTANCING
+        vec3 dims=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+        vec2 faceDim=abs(normal.x)>.8?dims.zy:(abs(normal.y)>.8?dims.xz:dims.xy);
+        vMapUv=uv*faceDim/vec2(${scale},${rib?'1.25':brick?'1.1':'2.50'})+instanceMatrix[3].xz*.147;
+        vNormalMapUv=vMapUv*vec2(1.46,1.81);
+        panelWorld=(instanceMatrix*vec4(position,1.)).xyz;
+       #else
+        panelWorld=position;
+       #endif
+     `);
+     shader.fragmentShader='varying vec3 panelWorld;uniform sampler2D uDamage,uSpeckle;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+       vec3 albedo=texture2D(map,vMapUv).rgb;
+       float luma=dot(albedo,vec3(.30,.57,.13));
+       vec2 grid=vec2(panelWorld.x+panelWorld.z*.71,panelWorld.y);
+       vec3 chips=texture2D(uDamage,grid*vec2(.09,.086)).rgb;
+       vec3 grit=texture2D(uSpeckle,vMapUv*4.43).rgb;
+       float weather=texture2D(uSpeckle,grid*vec2(.91,.047)).g;
+       float vertical=1.-.52*pow(1.-smoothstep(.0,.13,weather),1.8);
+       float soil=mix(.56,1.,smoothstep(.0,1.68,panelWorld.y+weather*1.72-.11));
+       float plate=clamp(luma*${pink?'2.86':brick?'2.37':'1.83'},.35,1.25);
+       float wear=clamp(.65+1.55*dot(grit,vec3(.3,.6,.1))+min(.21,chips.g*.79),.51,1.22);
+       // Efflorescence and rain streaks cross the boundaries between bays.
+       // Offsetting the macro map by material grit breaks up large pink areas.
+       float wet=texture2D(uSpeckle,grid*vec2(.085,.062)+grit.rg*.079).g;
+       float salts=smoothstep(.180,.268,wet+.35*(weather-.145));
+       float blotch=1.-.33*(1.-smoothstep(.050,.157,wet));
+       vec3 aged=diffuseColor.rgb;
+       float grey=dot(aged,vec3(.30,.57,.13));
+       aged=mix(aged,vec3(grey*1.19,grey*1.17,grey*1.08),.13+salts*.54);
+       diffuseColor.rgb=aged*plate*wear*vertical*soil*blotch;
+     `);
+    };
+    m[name]=mat;
+  }
   wall('concrete',pix['concrete-color'],3.8,4.7,pix['concrete-normal'],pix['concrete-roughness']);
   wall('plaster',pix['cracked_concrete-color'],5,4.8);
   wall('stone',pix['concrete_moss-color'],3.3,5.3);
   for(const name of ['metal','rust','wood','brick','tile'])wall(name,finish(name),name==='brick'?2.7:1.6,name==='rust'?1.55:1);
   m.paint=m.plaster;m.plain=new T.MeshLambertMaterial();m.dark=new T.MeshLambertMaterial({color:0xbab9ad});
-  m.glass=new T.MeshPhongMaterial({specular:0x96a6a8,shininess:48});
+  m.glass=new T.MeshPhongMaterial({specular:0x445661,shininess:91});
   m.glass.onBeforeCompile=shader=>{
-   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   shader.uniforms.uPatina={value:pix['concrete-color']};
+   shader.uniforms.uClouds={value:pix.sky};
+   shader.vertexShader='varying vec3 pane;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     float variant=fract(sin(dot(instanceMatrix[3].xyz,vec3(19.2,71.5,32.4)))*198.6);
+     pane=vec3(uv,variant);`);
+   shader.fragmentShader='varying vec3 pane;uniform sampler2D uPatina,uClouds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
      vec3 toEye=normalize(vViewPosition);
      vec3 reflected=inverseTransformDirection(reflect(-toEye,normal),viewMatrix);
-     outgoingLight=mix(outgoingLight,outgoingLight+vec3(.118,.15,.166),smoothstep(-.10,.42,reflected.y)*.56);
+     vec2 skyUv=vec2(atan(reflected.z,reflected.x)*.15915494+.5,asin(clamp(reflected.y,-1.,1.))*.31830989+.5);
+     float stain=texture2D(uPatina,pane.xy*vec2(1.7,.45)+pane.z).g;
+     float cloud=textureLod(uClouds,skyUv,0.).g;
+     float shine=(.54+pane.z*.84)*smoothstep(-.025,.36,reflected.y)*(.24+.78*cloud);
+     outgoingLight*=.45+.90*pane.z+stain;
+     outgoingLight+=vec3(.103,.13,.145)*shine;
+     outgoingLight+=vec3(.06,.046,.039)*smoothstep(.18,.29,stain);
      #include <opaque_fragment>`);
   };
   function ground(name,texture,normal=null){
    m[name]=new T.MeshStandardMaterial({map:texture,normalMap:normal,normalScale:new T.Vector2(.6,.6),roughness:.94,side:T.DoubleSide,vertexColors:true});
+   m[name].customProgramCacheKey=()=>name;
    m[name].onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.uniforms.uEarth={value:pix['forest-color']};shader.uniforms.uMoss={value:pix['concrete_moss-color']};
+    shader.uniforms.uSpeckle={value:pix['concrete-color']};
+    shader.fragmentShader='uniform sampler2D uEarth,uMoss,uSpeckle;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
      vec3 closeUp=texture2D(map,vMapUv).rgb;
      vec3 coarse=texture2D(map,vec2(vMapUv.y,-vMapUv.x)*.257).rgb;
-     diffuseColor.rgb*=mix(closeUp,coarse,.31);
+     vec3 local=texture2D(map,vMapUv*2.39+coarse.rg*.02).rgb;
+     vec3 grit=texture2D(uSpeckle,vMapUv*3.25).rgb;
+     float cloud=texture2D(uMoss,vMapUv*.113).g;
+     vec3 soil=texture2D(uEarth,mat2(.8,.6,-.6,.8)*vMapUv*1.78).rgb;
+     vec3 moss=texture2D(uMoss,vMapUv*.71+coarse.rg*.16).rgb;
+     vec3 ground=mix(closeUp,coarse,.18);
+     ground=mix(ground,local,clamp(.24+cloud,.25,.60));
+     float mossPattern=smoothstep(.058,.17,cloud+.21*grit.b);
+     ${name==='earth'?`
+       ground=mix(ground,soil*.92,.28);
+       ground=mix(ground,moss*vec3(.54,.65,1.18),mossPattern*.48);
+       ground*=.75+min(.3,grit.g)+min(.38,cloud*1.56);
+     `:`
+       ground=mix(ground*vec3(.94,1.01,1.16),soil*.76,smoothstep(.19,.32,cloud+grit.b*.17)*.56);
+       ground*=vec3(.70)+min(vec3(.40),grit*1.7);
+     `}
+     diffuseColor.rgb*=ground;
     `);
    };
   }

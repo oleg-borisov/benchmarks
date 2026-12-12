@@ -10,7 +10,7 @@ Object.assign(Zone, (()=>{
    w.layer='terrain';
    // An underlay extends beyond the walkable district so the outer tree line meets the fog.
    for(let x=-1440;x<1440;x+=240)for(let z=-1440;z<1440;z+=240){
-    w.parcel(rect(x+120,z+120,240.07,240.07),0,'earth',0xefebc2,6.6);
+    w.parcel(rect(x+120,z+120,240.07,240.07),-.044,'earth',0xefebc2,6.6);
    }
    for(const a of map.areas){
     const p=a.points;
@@ -57,10 +57,11 @@ Object.assign(Zone, (()=>{
  }
  const namedSigns={market:'УНІВЕРМАГ',rainbow:'РАДУГА',post:'ПОЧТА',cinema:'ПРОМЕТЕЙ',cafe:'ПРИП’ЯТЬ'};
  function town(w,map){
-  w.layer='houses';w.cell=210;
+  const townWorld=w;
+  w.layer='houses';w.cell=210;w.apartments=[];
   const skip=new Set(['palace','hotel','restaurant','restaurantAnnex','colonnade']);
   if(window.buildSports){skip.add('pool');skip.add('grandstand')}
-  const base=w.builder();
+  
   for(const a of map.buildings){
     if(skip.has(a.landmark))continue;
     if(a.id==='w769145670'){
@@ -90,6 +91,13 @@ Object.assign(Zone, (()=>{
     const tint=sample([0xf4eee2,0xe3e6e2,0xf2eee6,0xe2dfd3,0xe5e4d8,0xe0dcd1,0xe3d3bb]);
     const accent=sample([0x9b6244,0x986552,0x7d6953,0xc0b091,0x9e9a80]);
     w.field.register(p,'wall',a.holes);w.parcel(p,h+.12,'road',0x847966,4,a.holes);
+    if(apartment){
+      // A separate low model can be completely hidden at close range. No flat
+      // window texture behind the real reveal or glass of the detailed facade.
+      w=new World(townWorld.root,townWorld.materials,townWorld.field);
+      w.cell=1e5;w.layer='block';
+      townWorld.apartments.push({a,bounds:o,low:w,high:null});
+    }
     let front=0,best=-1;
     for(let i=0;i<p.length;i++){
       const a=p[i],b=p[(i+1)%p.length],length=dist(...a,...b);
@@ -112,9 +120,21 @@ Object.assign(Zone, (()=>{
       if(L>6)wall.box(0,h-.42,.09,L,.47,.16,accent,'tile');
       if(retail&&L>8){
         const open=a.landmark==='cinema'?6.4:3.1;
-        wall.box(0,open*.5+.44,.11,L-.7,open,.27,0x253032,'glass');
-        for(let j=0;j<=Math.floor(L/1.53);j++){
-          wall.box((j/Math.floor(L/1.53)-.5)*(L-.75),open*.5+.45,.29,.12,open,.20,0xbfb8a1,'metal');
+        // Weathered transoms. Panes, door rails and recesses are separate
+        // geometry; the rear surface remains exposed through missing glass.
+        const count=Math.floor(L/1.53),step=(L-.75)/count;
+        wall.box(0,open*.5+.44,.07,L-.7,open,.13,0x191b16,'dark');
+        const metal=[0xbfb8a1,0xada997,0x938774,0xa9a594], panes=[0x303736,0x444440,0x303533,0x3e4444,0x26373e,0x222120,0x363739];
+        for(let j=0;j<=count;j++){
+          const x=(j-count*.5)*step, u=x+.5*step;
+          const seed=(j*31+Math.floor(Math.abs(A[0]-B[1])*10))%53;
+          wall.box(x,open*.5+.45,.29,.12,open,.20,metal[seed%4],seed%7===1?'rust':'metal');
+          if(j===count)break;
+          if(seed%4)wall.box(u,open*.35+.46,.257,step-.13,.7*open-.036,.028,panes[seed%7],'glass');
+          if(seed%5)wall.box(u,open*.866+.45,.257,step-.13,.266*open-.024,.028,panes[6-seed%7],'glass');
+          if(seed%13===0)wall.box(u-.03,open*.32+.46,.246,step*1.35,.110,.041,0x7d6854,'wood',0,0,.79);
+          if(seed%8===0)wall.box(u,open*.49+.45,.258,.049,.99*open,.075,0x8e8369,'rust',0,0,.047);
+          if(seed%6===4)wall.box(u,.509,.25,step-.17,.13,.07,0x787965,'metal');
         }
         wall.box(0,open*.71+.47,.32,L-.6,.095,.15,0x9f987f,'metal');
         wall.box(0,open+.65,.66,L-.14,.30,1.45,0xc3bca4,'concrete');
@@ -147,6 +167,7 @@ Object.assign(Zone, (()=>{
         }
       }
     }
+    if(apartment){w.flush();w=townWorld}
   }
   w.flush();w.layer='detail';w.cell=170;
   const build=(name,x,z,a)=>{if(window[name])window[name](w.builder(x,z,a))};
@@ -203,7 +224,7 @@ Object.assign(Zone, (()=>{
  const protectedViews=[
   [-87,-232,-114,-255,9],[-95,-226,-114,-255,8],[-82,-242,-113,-255,5],[-95,-230,-133,-224,5],
   [-13,4,-42,-52,11],[-13,4,64,-104,9],[9,-14,61,-101,10],[4,-33,54,-109,6],
-  [-144,-151,-157,-170,6],[-534,-112,-548,-90,12],[-169,-468,-170,-541,24]];
+  [-144,-151,-157,-170,6],[-534,-112,-548,-90,12],[-169,-468,-170,-541,24],[21,106,108,64,5],[-6,204,-36,204,3],[4,190,-60,190,3]];
  function heroView(x,z){
    for(const [a,b,c,d,w] of protectedViews){
     const dx=c-a,dz=d-b,t=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz),0,1);
@@ -212,21 +233,16 @@ Object.assign(Zone, (()=>{
    return false;
  }
  function plant(w,b,x,z,h,type,near,landmark=false){
-    const width=h*(type===2?.52:1.04),yaw=R()*PI,tint=sample([0xeeeeee,0xc6c0a9,0xddddcd,0xe0d4be,0xcac9b6,0xfff3db]);
-    b.plane(x,h*.5,z,width,h,tint,'crown'+type,yaw);
-    b.plane(x,h*.5,z,width,h,tint,'crown'+type,yaw+PI*.5);
-    if(!near)return;
-    const r=clamp(h*.008,.039,.162);
-    const bark=type===1?0xaaa18b:0x655340;
-    b.rod(x,0,z,x,h*.49,z,r,bark,'wood',6);
-    if(landmark){
-     for(let i=0;i<3;i++){
-      const dir=R()*PI*2,spread=.14*h;
-      b.rod(x,h*(.18+i*.06),z,x+Math.sin(dir)*spread,h*(.36+i*.04),z+Math.cos(dir)*spread,r*.4,bark,'wood',5);
-     }
+    // Retain a single spatial tree record. The renderer selects a 3D prototype
+    // using the camera distance rather than planting a new set after each move.
+    const yaw=R()*Math.PI*2, shade=.76+R()*.23;
+    const variant=Math.abs(Math.floor(x*27.37+z*13.9))%3;
+    (w.trees ||= []).push({x,z,h,type,yaw,shade,variant});
+    if(h>=3.3&&near){
+      const r=clamp(h*.011,.065,.185);
+      b.block(x,z,r*1.6,r*1.6);
+      b.plane(x,.082,z,h*.34,h*.34,0x928e84,'contact',yaw,-PI/2);
     }
-    b.plane(x,.081,z,h*.39,h*.39,0xffffff,'contact',yaw,-PI/2);
-    b.block(x,z,r*1.63,r*1.63);
  }
  function vegetation(w,map){
   const b=w.builder();w.layer='vegetation';w.cell=132;
@@ -235,9 +251,9 @@ Object.assign(Zone, (()=>{
     const kind=w.field.ground(x,z),d=Math.hypot(x,z);
     if(kind!=='soil'&&!(kind==='paving'&&d<338&&R()<.043))return;
     if((d<640&&heroView(x,z))||!w.field.free(x,z,1.05))return;
-    const near=d<777;
+    
     const type=row?2:sample([0,0,1,1,1,2,3]),h=(row?18+R()*7:5+R()*16)*(kind==='paving'?.53:1);
-    plant(w,b,x,z,h,type,near,d<282);
+    plant(w,b,x,z,h,type,true,d<282);
   };
   for(const path of map.treeRows||[])for(let i=1;i<path.length;i++){
     const [x,z]=path[i-1],[a,c]=path[i],L=dist(x,z,a,c);
@@ -247,58 +263,39 @@ Object.assign(Zone, (()=>{
   for(let i=0;i<13200;i++)tryTree((R()-.5)*2680,(R()-.5)*2680);
   for(let i=0;i<4750;i++)tryTree((R()-.5)*1270,(R()-.5)*1270);
   for(let i=0;i<2750;i++)tryTree((R()-.5)*474,(R()-.5)*600-120);
-  w.flush();w.cell=85;w.layer='floor';
-  function litter(x,z,r=1.5){
-    b.plane(x,.083+R()*.009,z,r,r,0xffffff,'litter',R()*PI,-PI*.5);
-  }
-  function tuft(x,z,tall){
-    const h=(.19+R()*.57)*(tall?1.66:1),angle=R()*PI;
-    const color=sample([0xc3b594,0xf0f0d7,0xc5b785,0xccc99d]);
-    const mat=tall?'tallgrass':'grass';
-    for(let i=0;i<2;i++)b.plane(x,h*.5+.05,z,h*1.97,h,color,mat,angle+i*PI*.5);
-  }
-  for(let i=0;i<19000;i++){
-    const near=i<11000;
-    const x=(R()-.5)*(near?425:1370)-(near?56:0),z=(R()-.5)*(near?485:1110)-(near?133:85);
-    const kind=w.field.ground(x,z);
-    if(kind==='water'||kind==='wall')continue;
-    if(kind==='soil'||kind==='paving'&&R()<.18){
-      tuft(x,z,kind==='soil'&&R()<.5);
-      if(R()<.66)tuft(x+R()*.65,z+R()*.63,false);
+  // Clumps follow building edges, not a regular planting grid. The original
+  // open approaches remain clear enough to retain sight of the civic centre.
+  for(const entry of w.apartments){
+    const p=entry.a.points;
+    for(let i=0;i<p.length;i++){
+       const [x,z]=p[i],[u,v]=p[(i+1)%p.length],L=dist(x,z,u,v);
+       if(L<14)continue;
+       for(let s=4+R()*11;s<L;s+=6+R()*13){
+         const t=(3+R()*8)/L;
+         const a=x+(u-x)*s/L-(v-z)*t,b=z+(v-z)*s/L+(u-x)*t;
+         if(w.field.ground(a,b)!=='soil'||!w.field.free(a,b,1.3)||heroView(a,b))continue;
+         plant(w,w.builder(),a,b,3.8+R()*10,sample([0,1,1,2,3]),true);
+       }
     }
-    if(kind!=='soil'||R()<.23)litter(x,z,1.05+R()*2.75);
   }
-  // Ground litter, broken curbs and the broken seams in the central square.
-  for(let i=0;i<1250;i++){
-    const x=R()*208-187,z=R()*335-293,kind=w.field.ground(x,z);
-    if(kind!=='paving'&&kind!=='road')continue;
-    if(R()>.25)litter(x,z,.46+R()*1.7);
-    if(R()<.46)b.box(x,.081,z,.07+R()*.29,.01+R()*.1,.04+R()*.17,sample([0x887b66,0x797364,0x5f5545]),'concrete',R()*PI,R()*.24);
-  }
-  // Saplings colonize the margins and seams instead of covering the former rides.
   for(const [x,z,h] of [[-126,-251,3.8],[-127,-250,2.7],[-115,-264,3.4],
     [-107,-247,1.1],[-107.8,-248,1.7],[-108,-248.7,1.32],[-125,-238,4.2],
     [-117,-236,1.5],[-118,-234,2.5],[-110,-233,1.4],[-79,-251,7.2],
     [-7,-53,8.5],[1,-56,6.4],[2.5,-55,4.1],[-19,-35,1.6],[-71,-18,6.1],
     [-84,-13,15.2],[-76,-20,12.4],[-13,-46,3.4],[-86,-23,18.1],[12,-42,7.2],
     [40,-55,2],[36,-59,3.6],[106,28,8.2],[-28,-18,1.3],[-66,-32,7.1]]){
-    if(w.field.free(x,z,.3)){
-      const mat=h>12?'crown2':h<4?'crown1':'crown0';
-      for(let j=0;j<3;j++)b.plane(x,h*.36,z,h*(h>12?.69:1.13),h,0xb8aa78,mat,j*PI/3);
-      if(h>3)b.rod(x,0,z,x,h*.45,z,.07,0x65533b,'wood',6);
-      b.plane(x,.096,z,h*.58,h*.50,0xffffff,'contact',0,-PI/2);
-    }
+    if(w.field.free(x,z,.3))plant(w,b,x,z,h,h>11?2:h<4?1:0,false);
   }
-  for(const [x,z] of [[-97,-224],[-22,-19],[5,-24],[-166,-160],[-534,-112],[-174,-489],[21,106]]){
-    for(let n=0;n<125;n++){
-      const radius=4+R()*21,theta=R()*PI*2;
-      const a=x+Math.sin(theta)*radius,c=z+Math.cos(theta)*radius;
-      const ground=w.field.ground(a,c);
-      if(ground==='wall'||ground==='water')continue;
-      if(ground==='soil'||n%7===0)tuft(a,c,false);
-      if(R()<.51)litter(a,c,.4+R()*1.27);
-      if(R()<.38)b.box(a,.069,c,R()*.18+.03,.03+R()*.08,.05+R()*.08,0x867b64,'stone',theta,.15*R());
-    }
+  // Multi-stem volunteer growth under the shop and courtyard side of the
+  // apartments. Short shrubs don't add new barriers across the approaches.
+  for(const [x,z,h] of [[65,73,4.7],[64,72,2.1],[63.2,74.3,1.3],[65.1,74.2,2.6],[69,82,2.3],
+    [73,85,1.7],[74,87,1.3],[78.2,94.3,3.8],[77.1,94.7,1.9],[79,96,1.8],
+    [89,91,4.6],[87,91.3,5.3],[85,90.4,1.7],[89.1,92.8,2.1],[90,93.3,1.7],
+    [94.2,96.1,3.2],[96.7,103,7.0],[96.1,104.3,2.2],[97.1,106,2.6],
+    [40.7,88.6,1.3],[41.4,89,1.65],[41.3,89.3,.77],[53,99,5.9],[54,99.8,2.4],[54.5,98.8,1.2],
+    [-17,179.6,3.2],[-18,179.5,1.5],[-18,180.7,1.95],[-21.4,184.4,2.3],[-38,197,5.1],
+    [-39,196.7,1.85],[-40.1,198.8,1.29]]){
+    if(w.field.free(x,z,.38)&&w.field.ground(x,z)!=='road')plant(w,b,x,z,h,h<2.8?1:0,h>4);
   }
   w.flush();
  }

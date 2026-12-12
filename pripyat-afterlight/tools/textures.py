@@ -1,48 +1,55 @@
 #!/usr/bin/env python3
-"""Lossless pack/unpack of the locally distributed Poly Haven CC0 JPEGs.
-python tools/textures.py unpack /tmp/pripyat-jpegs
-python tools/textures.py pack /tmp/pripyat-jpegs
+"""Lossless pack/unpack of the locally distributed JPEG and WebP material maps.
+Each script keeps the attribution for its own material group (see SOURCES.md).
+  python tools/textures.py unpack /tmp/pripyat-textures
+  python tools/textures.py pack /tmp/pripyat-textures
 """
 import argparse
 import base64
 import json
 from pathlib import Path
 
-GROUPS = (
-    ('concrete-color','concrete-normal','concrete-roughness'),
-    ('cracked_concrete-color','cracked_concrete-normal','concrete_moss-color'),
-    ('asphalt_02-color',),('sky','forest-color'),('forest-normal',),('asphalt_02-normal',),
-)
 FOLDER = Path(__file__).resolve().parents[1] / 'textures'
-HEADER = '// CC0 · Poly Haven · See SOURCES.md\nObject.assign(window.ZONE_IMAGES ||= {}, '
-PREFIX = 'data:image/jpeg;base64,'
+START = 'Object.assign(window.ZONE_IMAGES ||= {}, '
+END = ');\n'
+EXT = {'data:image/jpeg;base64': '.jpg', 'data:image/webp;base64': '.webp'}
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['pack','unpack'])
-    parser.add_argument('folder',type=Path)
+    parser.add_argument('action', choices=['pack', 'unpack'])
+    parser.add_argument('folder', type=Path)
     args = parser.parse_args()
-    if args.action=='pack':
-        FOLDER.mkdir(exist_ok=True)
-    else:
-        args.folder.mkdir(exist_ok=True,parents=True)
-    for group in GROUPS:
-        script = FOLDER / (group[0]+'.js')
-        if args.action=='pack':
-            images = {}
-            for name in group:
-                data = (args.folder/(name+'.jpg')).read_bytes()
-                if not data.startswith(b'\xff\xd8'):
-                    raise ValueError(f'Not a JPEG: {name}')
-                images[name] = PREFIX + base64.b64encode(data).decode('ascii')
-            script.write_bytes((HEADER + json.dumps(images) + ');\n').encode('utf-8'))
-        else:
-            body = script.read_text(encoding='utf-8')
-            images = json.loads(body.removeprefix(HEADER).removesuffix(');\n'))
-            for name in group:
-                data = base64.b64decode(images[name].removeprefix(PREFIX), validate=True)
-                (args.folder/(name+'.jpg')).write_bytes(data)
-        print(args.action, script.name, ', '.join(group))
+    if args.action == 'unpack':
+        args.folder.mkdir(exist_ok=True, parents=True)
+    scripts = sorted(FOLDER.glob('*.js'))
+    if not scripts:
+        parser.error('No embedded material groups found')
+    for script in scripts:
+        source = script.read_text(encoding='utf-8')
+        header, marker, payload = source.partition(START)
+        if not marker or not payload.endswith(END):
+            raise ValueError(f'Unexpected script format: {script.name}')
+        images = json.loads(payload.removesuffix(END))
+        for name, encoded in images.items():
+            if not name.replace('-', '').replace('_', '').isalnum():
+                raise ValueError('Unexpected texture name')
+            prefix, data = encoded.split(',', 1)
+            raw = args.folder / (name + EXT[prefix])
+            if args.action == 'unpack':
+                raw.write_bytes(base64.b64decode(data, validate=True))
+                continue
+            image = raw.read_bytes()
+            if EXT[prefix] == '.jpg' and not image.startswith(b'\xff\xd8'):
+                raise ValueError(f'Not a JPEG: {raw}')
+            if EXT[prefix] == '.webp' and not (image.startswith(b'RIFF') and image[8:12] == b'WEBP'):
+                raise ValueError(f'Not a WebP: {raw}')
+            images[name] = prefix + ',' + base64.b64encode(image).decode('ascii')
+        if args.action == 'pack':
+            script.write_bytes((header + marker + json.dumps(images) + END).encode('utf-8'))
+        print(args.action, script.name, ', '.join(images))
+
 
 if __name__ == '__main__':
     main()
+

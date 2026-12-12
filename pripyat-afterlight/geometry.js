@@ -48,6 +48,14 @@ window.Zone = (() => {
     }
     return kind;
   }
+  surfaceY(x,z,kind){
+    if(kind==='soil')return .009*Math.sin(x*1.93+z*.70)+.007*Math.sin(z*1.66-x*.41)+.0035*Math.sin(5.1*x+1.6*z)*Math.cos(3.2*z);
+    if(kind==='trail')return .045;
+    if(kind==='road')return .071;
+    if(kind==='paving')return this.coast?.088:.038;
+    if(kind==='pitch')return .023;
+    return 0;
+  }
   free(x,z,r=.36) {
     for(const o of this.at(x,z)){
       if(o.kind!=='wall'&&o.kind!=='water')continue;
@@ -72,7 +80,7 @@ window.Zone = (() => {
   constructor(scene,materials,field=new Field()){
     this.scene=scene;this.materials=materials;this.field=field;this.groups=new Map();
     this.tri=new Map();this.nodes=[];this.labels=[];this.root=new T.Group();scene.add(this.root);
-    this.layer='detail';this.cell=155;
+    this.layer='detail';this.cell=155;this.trees=[];
   }
   // Merge thousands of geometric parts into spatially culled, per-material batches.
   emit(shape,material,matrix,color){

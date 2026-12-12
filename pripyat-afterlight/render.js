@@ -254,6 +254,7 @@ Object.assign(Zone, (()=>{
       water.visible=true;this.dome.position.copy(cam.position);
      }
     }
+    if(!this.shore)window.updateGlassProbe(this,world,cam);
     gl.setRenderTarget(this.target);gl.render(scene,cam);
     this.stats={...gl.info.render};gl.setRenderTarget(null);gl.render(this.post,this.postCam);
   }

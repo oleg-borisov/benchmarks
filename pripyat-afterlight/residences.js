@@ -14,7 +14,8 @@
  *   mechanik, jeepeg and kalati: corner proportions, washed red precast panels, sealed joints,
  *   blue-painted plinths, thin steel side balustrades and remnants of glazing.
  *
- * The facade divisions, damage and exposed rooms are a seeded interpretation,
+ * Except for the rectified surfaces noted in tools/WHITEHOUSE.md,
+ * facade divisions, damage and exposed rooms are a seeded interpretation,
  * not a claim that each address has been identified from these photographs.
  */
 (() => {
@@ -78,7 +79,7 @@
     const seam = red ? 0xdcd5c1 : 0x8c867d;
     const band = white ? 0xcd9382 : tower ? 0xb7b4a9 : pick(fades);
     const plinth = white ? 0xbdb39e : lenina28 ? 0x5979a9 : pick([0x65768c,0x526987,0x777977,0x686459,0x70695e]);
-    const low = white ? .64 : .77, roofBand = white ? 1.38 : high ? .85 : .81;
+    const low = white ? .64 : .77, roofBand = white ? 2.08 : high ? .85 : .81;
     // Fit the last opening beneath the solid attic rather than hiding it.
     const floorPitch = (H - roofBand + .104 - low) / n;
     const faces = [a.points, ...(a.holes || [])].flatMap((p,i) => contour(p, i !== 0));
@@ -94,9 +95,13 @@
       const isEnd = L < 3.95 || L < 15.23 && (faces.length <= 6 || !high || tower);
       const aspect = Math.cos(angle - primary.angle);
       const entrySide = aspect > .64, side = Math.abs(aspect) < .57;
-      const count = Math.max(1, Math.round(L / (isEnd ? 4.12 : dorm ? 2.93 : 3.17)));
+      const corner = white && f.q === primary.p;
+      let count = corner ? 3 : Math.max(1, Math.round(L / (isEnd ? 4.12 : dorm ? 2.93 : 3.17)));
       const step = L / count, phase = Math.floor(R() * 3);
       const front = white && f === primary;
+      const survey = front && a.id === 'w84141610' && n === 9 && count === 21
+        ? window.bindWhiteHouse?.(w,b,p,angle,L,H,low,floorPitch) : null;
+      if (survey) count = survey.axes.length-1;
       const endColor = isEnd ? gable : stucco;
       const accent = white ? 0xc98e7e : red ? 0xac715b : high ? 0xc3b8a7 : 0xd4cab2;
       const panel = (x,y,z,w,h,color,material=skin) => {
@@ -105,7 +110,7 @@
 
       // At the broken windows the dark return plane is visible *behind* the
       // room, not on the front of the panel. No collision boxes are inserted.
-      if (L>1) box(L/2, H/2, -1.84, L-.72, H, .082, 0x1d1b19, 'dark');
+      if (L>1) box(L/2-(corner ? .72 : 0), H/2, -1.84, L-.72-(corner?1.44:0), H, .082, 0x1d1b19, 'dark');
       function baseSpan(from,to) {
         const mid=(from+to)/2, width=to-from;
         if(width<.054) return;
@@ -114,9 +119,9 @@
         box(mid, .103, -.047, width+.035, .209, .225, 0x615e52, 'stone');
       }
       if(isEnd) baseSpan(0,L);
-      box(L/2, H - roofBand/2+.088, -.142, L+.05, roofBand+.087, .309, band, white || !tower ? 'rose' : skin);
+      if (!survey) box(L/2, H - roofBand/2+.088, -.142, L+.05, roofBand+.087, .309, band, white || !tower ? 'rose' : skin);
       box(L/2, H+.139, -.13, L+.153, .097, .419, cap, 'metal');
-      box(L/2, H-roofBand+.103, .012, L+.036, .081, .092, 0x80776c, 'concrete');
+      if (!survey) box(L/2, H-roofBand+.103, .012, L+.036, .081, .092, 0x80776c, 'concrete');
       box(.014, H/2, -.103, .098, H+.1, .249, 0xb7b3a5, 'concrete');
       if (L < .48) { panel(L/2, H/2, 0, L+.025, H, endColor); continue; }
 
@@ -126,7 +131,8 @@
         box(L/2, y, -.015, L, .053, .049, seam, 'concrete');
       }
       for (let i = 1; i < count; i++) {
-        box(i * step, (H + low) / 2, -.016, .058, H-low, .057, seam, 'concrete');
+        const joint = survey && i>3 && i<7 ? low+(i===4 ? 4 : 5)*floorPitch : H;
+        box(survey ? survey.axes[i] : i*step, (joint + low) / 2, -.016, .058, joint-low, .057, seam, 'concrete');
       }
       if (isEnd) {
         for (let j = 0; j < n; j++) for (let i = 0; i < count; i++) {
@@ -150,14 +156,16 @@
       const stairIndex = Math.min(count-1, Math.floor(period*.5));
       const bays = Array.from({length:count}, (_,i) => {
         const k = (i + (white ? 0 : phase)) % period;
-        const stair = !front && (entrySide || white && aspect < -.86) && (i % period === stairIndex || i === count-1 && !hasEntry && f === primary);
-        const outer = !stair && (front ? k < 3 : white ? k === 1 || k === 2 :
+        const left = survey ? survey.axes[i] : i*step;
+        const span = survey ? survey.axes[i+1]-left : step;
+        const stair = !front && !corner && (entrySide || white && aspect < -.86) && (i % period === stairIndex || i === count-1 && !hasEntry && f === primary);
+        const outer = !stair && !corner && (front ? (survey ? survey.loggias.includes(i) : k < 3) : white ? k === 1 || k === 2 :
           tower ? k === 0 || k === 1 || k === 4 :
           dorm ? k === 1 || k === 2 : openRail ? k === 1 || k === 5 : k === 1 || k === 2 || k === 5 || k === 6);
         if (stair) hasEntry = true;
-        const width = Math.min(step-.41, stair ? 1.24 : outer ? 2.12 :
+        const width = Math.min(span-.41, stair ? 1.24 : outer ? 2.12 :
           white ? (k === 3 || k === 6 ? 1.98 : 1.33) : (i+phase)%3 === 1 ? 2.014 : 1.415);
-        return {stair, outer, wide:width>1.72, width, pos:(i+.5)*step};
+        return {stair, outer, wide:width>1.72, width, pos:left+span/2, span, left, ...survey?.axis(i)};
       });
 
       let previous=0;
@@ -173,8 +181,7 @@
       const protrusion = openRail ? 1.03 : white ? .29 : .51;
       const inset = openRail ? .06 : depth;
       for (let i=0; i<count; i++) {
-        const bay = bays[i], {pos:x, outer, stair, width:ww, wide} = bay;
-        const left = i*step;
+        const bay = bays[i], {pos:x, outer, stair, left, span:step} = bay;
         if (outer && !openRail) {
           const bottom = low + floorPitch;
           if (!bays[i-1]?.outer || i === 0)
@@ -187,34 +194,46 @@
           for(let k=-2;k<=2;k++) box(x+.124*k, .41, .121, .021, .282, .029, iron, 'rust');
           box(x, .577, .103, .735, .065, .182, 0x8d897b, 'concrete');
         }
-        if (i%2===0) box(x,H-roofBand*.55,.028,.344,.191,.047,0x33302c,'dark');
+        if (survey ? i===9 || i===12 : i%2===0) box(x,H-roofBand*.55,.028,.344,.191,.047,0x33302c,'dark');
 
         for (let j = 0; j < n; j++) {
           const y = low + j*floorPitch;
           const ph = floorPitch;
+          const captured = survey?.opening(i,j);
+          const {pos:x,width:ww,wide} = captured || bay;
           const balcony = outer && j > 0;
           const z = balcony ? -inset : 0;
+          if (balcony && survey) {
+            survey.loggia(i,j,x,y,z,protrusion,step);
+            continue;
+          }
           const paint = shade(balcony ? accent : stucco, .904 + R()*.146);
-          const near = j < 3, economical = !near && (complex || j > 7);
-          const opening = balcony ? 2.196 : stair ? 1.18 : 1.521;
-          const base = y + (balcony ? .068 : stair ? .36 : .671);
+          const near = j < 3, economical = !near && !captured && (complex || j > 7);
+          const opening = captured ? captured.top-captured.base : balcony ? 2.196 : stair ? 1.18 : 1.521;
+          const base = captured?.base ?? y + (balcony ? .068 : stair ? .36 : .671);
           const top = base + opening, cy = (base+top)/2;
-          const brick = white && front && (i===3 || i===4) && j > 3 && j < n-1;
+          const brick = !captured && white && front && (i===3 || i===4) && j > 3 && j < n-1;
           const roomMat = brick ? 'exposed' : (red && !balcony) || (balcony && white) ? 'rose' : skin;
-          const body = brick ? 0xd8bc94 : paint;
+          const body = brick ? (survey ? 0xab9d8c : 0xd8bc94) : paint;
           if (stair && j===0) {
             entrance(b, x, step, low+floorPitch, paint, skin);
             continue;
           }
           // Four sections bound an actual rectangular hole, 31 cm deep.
-          const shoulder=(step-ww)/2;
-          panel(left+shoulder/2+.009, y+ph/2, z, shoulder-.019, ph-.041, body, roomMat);
-          panel(left+step-shoulder/2-.009, y+ph/2, z, shoulder-.019, ph-.041, body, roomMat);
-          panel(x,(base+y+.019)/2,z,ww+.004,base-y-.019,body,roomMat);
-          panel(x,(y+ph+top-.018)/2,z,ww+.004,y+ph-top-.018,body,roomMat);
+          if (!captured) {
+            const ls=x-ww/2-left, rs=left+step-x-ww/2;
+            panel(left+ls/2+.009, y+ph/2, z, ls-.019, ph-.041, body, roomMat);
+            panel(left+step-rs/2-.009, y+ph/2, z, rs-.019, ph-.041, body, roomMat);
+            panel(x,(base+y+.019)/2,z,ww+.004,base-y-.019,body,roomMat);
+            panel(x,(y+ph+top-.018)/2,z,ww+.004,y+ph-top-.018,body,roomMat);
+          }
           // Concrete interior returns read in the missing panes, with a much
           // darker inner lining and an unpainted strip below the sill.
           box(x,cy,z-.706,ww+.07,opening+.06,.034,0x292621,'dark');
+          if (captured) {
+            survey.frame(captured);
+            continue;
+          }
           if (brick) {
             // Chipped render follows a ragged edge, not the rectangular panel.
             const sign = i === 3 ? 1 : -1;
@@ -261,7 +280,7 @@
               }
             }
           }
-          if(!economical && R()<.64) {
+          if(!captured && !economical && R()<.64) {
             const wet = .12 + R()*.385;
             box(x + (R()<.5?-1:1)*(ww*.47),base-wet*.5-.057,z+.004,
               .022+R()*.087,wet,.011,shade(paint,.72),'concrete');

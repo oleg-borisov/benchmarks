@@ -76,9 +76,106 @@ footer{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;color:#
 #locations button{min-height:40px;padding:7px 11px;justify-content:flex-start;border-radius:9px;text-align:left;font-size:14px}
 #locations span{font-size:12px;color:var(--amber);flex:none}
 #locations button.current{background:#e8c89715;color:#ffdd9e}
+#studies{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:15px 0 2px;padding:12px 0 0;border-top:1px solid var(--rule)}
+#studies span{font-size:12px;color:#bfc0b6;margin-right:8px}
+#studies button{padding:9px 13px;border-radius:20px;font-size:13px;border:1px solid #cfa86f4a;color:#ffdd9e;background:#e8c89709}
+#studies button:hover,#studies button:focus-visible{background:#e8c89724}
+@media(max-width:500px){#studies{gap:4px}#studies span{display:none}#studies button{flex-grow:1;font-size:12px;padding:11px 6px}}
 #description{color:#e5e2d9;font-size:13px;min-height:2em}
 #notice{position:fixed;left:50%;transform:translateX(-50%);bottom:max(7vh,calc(15px + env(safe-area-inset-bottom)));max-width:min(90vw,540px);width:max-content;text-align:center;z-index:7;border-radius:16px;padding:12px 19px;font-size:14px;background:#131610de;color:#f7f5ef;box-shadow:0 2px 20px #0002;pointer-events:none}
 @media (pointer:coarse){.desktop{display:none}.handheld{display:block}.keys.handheld{max-width:290px}.card{padding:18px 20px}}
 @media(max-width:710px){.plan{display:block}#mapBox{max-width:354px;margin:auto}#locations{margin-top:12px;display:grid;grid-template-columns:1fr 1fr}#locations button{font-size:13px;padding:8px 6px;gap:6px;min-height:50px}#controls{top:max(env(safe-area-inset-top),12px);right:12px;gap:5px}#controls button{width:39px;height:39px}.keys{gap:9px;flex-wrap:wrap}.card{padding:17px}.eyebrow{font-size:10px;gap:8px;letter-spacing:.13em}#intro .actions{margin:26px 0 20px}.primary,.secondary{padding:0 18px;font-size:13px}.caption{font-size:17px}h2{font-size:30px}.plan #locations{justify-content:stretch}#notice{bottom:20vh}}
 @media(max-height:540px){#intro{padding-bottom:18px}h1{font-size:64px;margin:6px 0}#intro .actions{margin:14px 0}#stick{width:104px;height:104px}.card{max-height:calc(100dvh - 28px)}#panel{top:14px}.keys{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Documentary aerial photographs are a distinct, stationary experience. */
+#intro:not([hidden]) ~ #controls #panoButton{display:none}
+#panoButton{font:bold 12px Arial;letter-spacing:-.03em}
+#openPanorama,#atlasPanorama{gap:9px}
+#openPanorama svg,#atlasPanorama svg{color:var(--amber)}
+#openPanorama span{font:12px 'Courier New',monospace;color:#e8e4d7}
+#atlas .atlasTitleRow{display:flex;align-items:center;justify-content:space-between;margin:9px 0 4px;gap:8px;flex-wrap:wrap}
+#atlas .atlasTitleRow h2{margin:0}
+#atlasPanorama{height:39px;padding:0 16px;font-size:13px;border-color:#f9c98469;color:#ffe8c9;white-space:nowrap}
+#panorama{
+ position:fixed;inset:0;isolation:isolate;z-index:20;background:#161a16;
+ display:flex;flex-direction:column;align-items:stretch;
+ --px:max(clamp(20px,3vw,54px),env(safe-area-inset-left),env(safe-area-inset-right));
+ padding:max(clamp(18px,3.8vh,46px),env(safe-area-inset-top)) var(--px)
+         max(clamp(18px,3.8vh,46px),calc(env(safe-area-inset-bottom) + 10px));
+}
+#sphere,#panorama::before{position:absolute;inset:0;width:100%;height:100%}
+#sphere{touch-action:none;cursor:grab;z-index:-2}
+#sphere:active{cursor:grabbing}
+#panorama::before{content:"";z-index:-1;pointer-events:none;background:
+ linear-gradient(to bottom,#0d130fd9,transparent min(36vh,255px)),
+ linear-gradient(to top,#0a0e0be8,transparent min(25vh,175px))}
+#panorama button,.sphereZoom{color:#faf8ed;background:#11151090;border:1px solid #fff4;backdrop-filter:blur(16px);text-shadow:0 1px 5px #0005}
+#panorama button:hover{background:#151812d4;color:var(--amber)}
+#panorama button:disabled{opacity:.45;cursor:default}
+.sphereTop,.sphereBottom{display:flex;justify-content:space-between;align-items:center;gap:14px;pointer-events:none}
+.sphereTop button,.sphereBottom button,.sphereBottom a{pointer-events:auto}
+.sphereTop button{height:42px;font-size:13px;gap:10px;padding:0 19px}
+.sphereTop svg{width:18px;height:18px}
+.sphereHeader,.sphereHint,.sphereCredit{pointer-events:none;text-shadow:0 1px 7px #000b}
+.sphereHeader{margin-top:clamp(14px,2.1vh,28px)}
+.sphereHeader .eyebrow{letter-spacing:.11em;color:#ffefce}
+.sphereHeader h2{font-size:clamp(26px,2.55vw,43px);margin:8px 0}
+#sphereWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#f1ebda;background:#151712cb;padding:12px 19px;border-radius:20px;max-width:90vw;width:max-content}
+.sphereBottom{margin-top:auto;align-items:end}
+.sphereCredit{font-size:12px;line-height:1.75;color:#dfdfd7}
+.sphereCredit a{color:#fff;font-size:13px}
+.sphereNav{display:flex;align-items:center;gap:19px}
+.sphereHint{color:#f2efe6;font-size:12px}
+.sphereZoom{display:inline-flex;align-items:center;border-radius:999px;pointer-events:auto;overflow:hidden}
+#panorama .sphereZoom button{width:46px;height:44px;background:transparent;border:0;border-radius:0;font:22px Arial;backdrop-filter:none}
+#panorama .sphereZoom button:focus-visible{outline-offset:-3px}
+#panorama .sphereZoom button:hover{background:#ffffff20}
+#panorama .sphereZoom #sphereHome{width:54px;font:14px monospace}
+@media (max-width:860px){.sphereNav{flex-direction:column-reverse;gap:8px;align-items:end}.sphereHint{font-size:11px}}
+@media (max-width:590px){
+ #panorama{--px:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .sphereHeader{margin-top:18px}
+ .sphereHeader h2{font-size:clamp(23px,6.6vw,32px);max-width:95%}
+ .sphereTop{gap:6px}
+ .sphereTop button{padding:0 13px;font-size:12px;gap:7px}
+ .sphereTop svg{width:16px}
+ .sphereBottom{flex-direction:column-reverse;align-items:center;gap:13px}
+ .sphereNav{align-items:center;gap:9px}
+ .sphereCredit{font-size:10px;text-align:center;line-height:1.68}
+ .sphereCredit a{font-size:11.5px}
+ .sphereHint{font-size:11px}
+ #atlas .atlasTitleRow h2{font-size:26px}
+ #atlasPanorama{font-size:12px;padding:0 11px;height:36px}
+ #intro .actions{display:grid;grid-template-columns:1fr 1.65fr;gap:8px}
+ #intro .actions #start{grid-column:span 2}
+ #intro .actions .secondary{height:43px;padding:0 13px}
+ #intro .actions #openPanorama{gap:7px}
+ #intro .actions #openPanorama span{font-size:11px}
+ #intro .actions #openPanorama svg{width:17px}
+}
+@media (max-width:365px){
+ #swapSphere svg,.sphereHint{display:none}
+ .sphereTop button{padding:0 12px}
+ #intro .actions .secondary{padding:0 10px}
+ #intro .actions{grid-template-columns:auto auto}
+ .sphereCredit a{font-size:11px}
+ .sphereCredit{font-size:9px}
+}
+@media (max-height:520px){
+ .sphereTop button{height:37px}
+ .sphereHeader{margin-top:10px}
+ .sphereHeader h2{font-size:23px;margin-top:5px}
+ .sphereHeader .eyebrow{font-size:10px}
+ .sphereCredit,.sphereCredit a{font-size:10px}
+ .sphereHint{display:none}
+}
+@media (max-width:590px) and (max-height:520px){
+ .sphereBottom{flex-direction:row;align-items:end}
+ .sphereCredit{text-align:left;max-width:58%}
+ #panorama .sphereZoom button{width:33px;height:36px}
+ #panorama .sphereZoom #sphereHome{width:40px;font-size:12px}
+ #intro .actions{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+ #intro .actions button,.primary,#intro .actions .secondary{height:38px;padding:0 11px;font-size:12px}
+ #openPanorama span{display:none}
+}

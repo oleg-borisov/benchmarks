@@ -2,9 +2,19 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const {stops,clamp,dist}=Zone;
+ // Inspect the 3D meshes from street level. These are live camera positions,
+ // never the fixed photographic mode. The same links also work offline.
+ const details=[
+  {id:'booth',name:'Таксофон',view:[66.21,75.38,67.43,1.21,73.02],text:'Детали и краска будки восстановлены по фото 2016 года. Телефон внутри показан условно.'},
+  {id:'bench',name:'Скамейка',view:[66.87,79.48,64.7,.58,80.8],text:'Фотоскан похожей скамьи по 35 снимкам. Это пример уличной мебели, не обмер конкретного места.'},
+  {id:'whitehouse',name:'Балконы',view:[76.85,97.47,97.75,20.5,85.5],text:'Стены и ограждения юго-западного фасада «Белого дома» частично восстановлены по фотографии 2018 года.'}
+ ];
  const canvas=$('frame'),map=$('map'),ctx=map.getContext('2d'),data=window.PRIPYAT_MAP;
  const coarse=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
  const audio=new Zone.Soundscape();
+ const photos=window.createPhotoSphere(), photoMark=[6.9,26.2];
+ let walkZoom=1;
+ const viewPointers=new Map();
  let renderer,player,mode='loading',previous='intro',current=stops[0],last=0,dirt=true,ready=false,still=false;
  let noticeTimeout,stickId,drag,lockHint=false;
  const mapState={x:-72,z:-150,width:1240};
@@ -23,6 +33,19 @@
    }
    return best;
  }
+ function openSphere(forced) {
+   if(!['atlas','walk','intro'].includes(mode))return;
+   const target=ready?(mode==='atlas'?previous:mode):'atlas';
+   const label=target==='atlas'?'К карте':target==='walk'?'К прогулке':'В начало';
+   const scene=forced || (player.shore?'shore':'square');
+   const oldFocus=document.activeElement;
+   panel('panorama');
+   photos.open(scene,label,()=>{
+     panel(target);
+     if(ready)resize();
+     if(!oldFocus?.closest('[hidden]') && oldFocus?.tagName==='BUTTON')oldFocus.focus({preventScroll:true});
+   });
+ }
  function panel(next){
    if(next==='atlas'||next==='panel')previous=mode==='intro'?'intro':'walk';
    mode=next;
@@ -32,7 +55,7 @@
    if(mode!=='walk'){
      if(document.pointerLockElement)document.exitPointerLock();
      if(player.clear)player.clear();
-     clearStick();drag=null;
+     clearStick();drag=null;viewPointers.clear();
    }
    if(mode==='atlas'){
      current=nearStop();$('description').textContent=current.text;
@@ -62,18 +85,26 @@
  }
  function relocate(stop,play=true){
    if(!player.go(stop))return toast('Место занято. Выберите точку рядом.');
-   current=stop;
+   current=stop;walkZoom=1;
    renderer.place(player.shore);
    resize();dirt=true;
    if(play){enter(false);toast(stop.name)}
  }
  function resize(){
-   if(!renderer||!player)return;
+   if(!renderer||!player||mode==='panorama')return;
    if(mode==='atlas')drawMap();
    $('resolution').textContent=renderer.resize($('quality').value);
+   setWalkZoom(walkZoom);
+ }
+ // The perspective lens can be adjusted without opening the photosphere or
+ // stopping the walker. Only the field of view changes, not speed or position.
+ function setWalkZoom(value){
    const portrait=innerWidth<innerHeight;
-   renderer.cam.fov=portrait?(player.shore?75:82):(player.shore?49:61);
+   const base=portrait?(player.shore?75:82):(player.shore?49:61);
+   walkZoom=clamp(value,1,3.8);
+   renderer.cam.fov=Math.atan(Math.tan(base*Math.PI/360)/walkZoom)*360/Math.PI;
    renderer.cam.updateProjectionMatrix();dirt=true;
+   canvas.dataset.zoom=walkZoom.toFixed(2);
  }
  function resetMap(){
    mapState.x=-70;mapState.z=-160;mapState.width=1280;
@@ -117,6 +148,12 @@
     dot(x,y,25,'#232823');dot(x,y,21,current===s?'#ffe9b8':'#ddac67');
     ctx.fillStyle='#282615';ctx.fillText(String(i+1),x,y+1);
    }
+   // Only the city photograph is georeferenced. The station panorama
+   // remains separate from both the fictional river bank and the city plan.
+   ctx.save();ctx.translate(X(photoMark[0]),Z(photoMark[1]));
+   dot(0,0,22,'#1c2824');dot(0,0,18,'#c7e9dd');
+   ctx.fillStyle='#182421';ctx.fillRect(-12,-7,24,16);ctx.fillRect(-5,-10,10,5);
+   dot(0,1,6,'#c7e9dd');dot(0,1,3,'#182421');ctx.restore();
    if(!player.shore){
      const x=X(player.x),y=Z(player.z);
      ctx.save();ctx.translate(x,y);ctx.rotate(-player.yaw);
@@ -134,6 +171,8 @@
  function jump(px,pz){
    const x=(px-.5)*mapState.width+mapState.x,z=(pz-.5)*mapState.width+mapState.z;
    const hit=stops.filter(s=>!s.shore&&dist(x,z,...landmark(s))<mapState.width*.030).sort((a,b)=>dist(x,z,...landmark(a))-dist(x,z,...landmark(b)))[0];
+   const toPhoto=dist(x,z,...photoMark);
+   if(toPhoto<mapState.width*.027&&(!hit||toPhoto<dist(x,z,...landmark(hit))))return openSphere('square');
    if(hit)return selectStop(hit);
    if(!ready)return toast('Трёхмерная прогулка требует WebGL 2.');
    if(Math.abs(x)>1180||Math.abs(z)>1180)return toast('Это за краем модели. Выберите точку ближе к центру.');
@@ -149,12 +188,24 @@
    relocate(stop);
  }
  function setAtlas(){
+  for(const id of ['openPanorama','atlasPanorama','panoButton'])$(id).onclick=()=>openSphere();
+  addEventListener('keydown',e=>{
+    if(e.code==='KeyV'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&mode!=='panorama'){
+      e.preventDefault();openSphere();
+    }
+  });
   for(const [i,s] of stops.entries()){
    const button=document.createElement('button');button.dataset.stop=s.id;
    const num=document.createElement('span');num.textContent=String(i+1).padStart(2,'0');
    button.append(num,s.name);button.onclick=()=>selectStop(s);
    button.onmouseenter=button.onfocus=()=>{$('description').textContent=s.text};
    $('locations').append(button);
+  }
+  for(const s of details){
+   const b=document.createElement('button');b.textContent=s.name;b.dataset.inspect=s.id;
+   b.onclick=()=>selectStop(s);
+   b.onmouseenter=b.onfocus=()=>{$('description').textContent=s.text};
+   $('studies').append(b);
   }
   $('more').onclick=()=>changeZoom(.64);$('less').onclick=()=>changeZoom(1/.64);
   $('center').onclick=()=>{
@@ -238,7 +289,7 @@
   $('quality').onchange=resize;
   addEventListener('resize',resize);
   addEventListener('keydown',e=>{
-    if(!ready||e.metaKey||e.altKey||e.ctrlKey)return;
+    if(!ready||mode==='panorama'||e.metaKey||e.altKey||e.ctrlKey)return;
     const k=e.code;
     if(mode==='panel'||mode==='atlas'){
       if(k==='Escape'||k==='KeyM'&&mode==='atlas'){e.preventDefault();close()}
@@ -246,6 +297,10 @@
     }
     if(['ArrowLeft','ArrowUp','ArrowDown','ArrowRight','KeyW','KeyS','KeyA','KeyD','KeyC','ShiftLeft','ShiftRight'].includes(k)){
       e.preventDefault();if(mode==='intro')enter(false);player.held.add(k);return;
+    }
+    if(mode==='walk'&&['Equal','NumpadAdd','Minus','NumpadSubtract','Digit0','Numpad0'].includes(k)){
+      e.preventDefault();
+      setWalkZoom(k.endsWith('0')?1:walkZoom*(k==='Equal'||k==='NumpadAdd'?1.2:1/1.2));return;
     }
     if(e.repeat)return;
     if(k==='Escape'&&mode==='walk')panel('panel');
@@ -256,7 +311,7 @@
     if(k==='KeyH'&&mode==='walk'){still=!still;show('controls',!still);show('touchPad',coarse&&!still)}
   });
   addEventListener('keyup',e=>player.held.delete(e.code));
-  addEventListener('blur',()=>{player.clear();clearStick();drag=null});
+  addEventListener('blur',()=>{player.clear();clearStick();drag=null;viewPointers.clear()});
   document.addEventListener('visibilitychange',()=>{
    if(document.hidden&&mode==='walk')panel('panel');
   });
@@ -267,24 +322,41 @@
     if(!lockHint){lockHint=true;toast('Удерживайте мышь и тяните для обзора.')}
   });
   document.addEventListener('mousemove',e=>{
-    if(document.pointerLockElement===canvas&&mode==='walk')player.look(e.movementX*.00235,e.movementY*.00235);
+    if(document.pointerLockElement===canvas&&mode==='walk')player.look(e.movementX*.00235/walkZoom,e.movementY*.00235/walkZoom);
   });
+  canvas.addEventListener('wheel',e=>{
+    if(mode!=='walk')return;
+    e.preventDefault();
+    const dy=e.deltaY*(e.deltaMode===1?15:e.deltaMode===2?250:1);
+    setWalkZoom(walkZoom*Math.exp(-clamp(dy,-300,300)*.0019));
+  },{passive:false});
   canvas.onpointerdown=e=>{
-    if(mode!=='walk'||document.pointerLockElement)return;
-    canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
+    if(mode!=='walk'||document.pointerLockElement||viewPointers.size>=2)return;
+    canvas.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0};
+    viewPointers.set(e.pointerId,drag);
   };
   canvas.onpointermove=e=>{
-    if(!drag||e.pointerId!==drag.id||mode!=='walk')return;
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.travel+=Math.hypot(dx,dy);
-    const factor=e.pointerType==='touch'?.0045:.0035;
-    player.look(dx*factor,dy*factor);drag.x=e.clientX;drag.y=e.clientY;
+    const point=viewPointers.get(e.pointerId);
+    if(!point||mode!=='walk')return;
+    const dx=e.clientX-point.x,dy=e.clientY-point.y;
+    point.travel+=Math.hypot(dx,dy);
+    if(viewPointers.size===2){
+      const other=Array.from(viewPointers.values()).find(p=>p!==point);
+      const old=Math.max(9,Math.hypot(point.x-other.x,point.y-other.y));
+      const now=Math.max(9,Math.hypot(e.clientX-other.x,e.clientY-other.y));
+      setWalkZoom(walkZoom*now/old);
+    }else{
+      const factor=(e.pointerType==='touch'?.0045:.0035)/walkZoom;
+      player.look(dx*factor,dy*factor);
+    }
+    point.x=e.clientX;point.y=e.clientY;
   };
-  canvas.onpointerup=e=>{
-    if(!drag||e.pointerId!==drag.id)return;
-    if(drag.travel<4&&e.pointerType==='mouse')lock();
-    drag=null;
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    const point=viewPointers.get(e.pointerId);
+    viewPointers.delete(e.pointerId);drag=null;
+    if(point&&point.travel<4&&e.pointerType==='mouse'&&e.type==='pointerup'&&mode==='walk')lock();
   };
-  canvas.onpointercancel=()=>{drag=null};
   const stick=$('stick');
   function joystick(e){
     if(e.pointerId!==stickId||mode!=='walk')return;
@@ -304,7 +376,7 @@
      if(player.walk(dt))audio.step(player.shore?'paving':player.field.ground(player.x,player.z));
      dirt=true;
    }
-   if(dirt){
+   if(dirt&&mode!=='panorama'){
      renderer.draw(player,now/1000);dirt=false;
    }
    requestAnimationFrame(animate);
@@ -324,7 +396,7 @@
    if(coarse&&innerWidth*innerHeight>1000000)$('quality').value='low';
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)$('motion').value=0;
    player=new Zone.Walker(renderer.city.field,renderer.coast.field);
-   const stop=stops.find(s=>s.id===location.hash.slice(1))||stops[0];
+   const stop=[...stops,...details].find(s=>s.id===location.hash.slice(1))||stops[0];
    relocate(stop,false);
    controls();apply();
    renderer.draw(player,0);
@@ -337,6 +409,7 @@
   }catch(e){
    console.error('Scene unavailable',e);
    player={x:0,z:0,yaw:0,shore:false};
+   $('studies').hidden=true;
    $('atlasTitle').textContent='Карта Припяти';
    $('atlas').querySelector('.close').hidden=true;
    $('mapHelp').textContent=(e.message==='WebGL 2'?'Для прогулки нужен WebGL 2. Проверьте аппаратное ускорение браузера.':'Сцена не загрузилась. Проверьте комплект файлов и обновите страницу.')+' Пока можно изучить карту.';

@@ -144,7 +144,7 @@ window.Zone = (() => {
   }
   bind(node,layer,mat){
     const matName=mat.toLowerCase(), low=/grass|debris|litter|contact/.test(matName);
-    node.receiveShadow=!/contact/.test(matName);node.castShadow=!low&&!/road|earth|paving|trail|field|water/.test(matName);
+    node.receiveShadow=!/contact/.test(matName);node.castShadow=!low&&!/road|earth|paving|trail|field|water|vitre/.test(matName);
     node.frustumCulled=true;node.matrixAutoUpdate=false;node.updateMatrix();node.name=layer+':'+mat;
     this.root.add(node);
     if(node.isInstancedMesh)node.computeBoundingSphere();else node.geometry.computeBoundingSphere();

@@ -58,7 +58,7 @@ Object.assign(Zone, (()=>{
  const namedSigns={market:'УНІВЕРМАГ',rainbow:'РАДУГА',post:'ПОЧТА',cinema:'ПРОМЕТЕЙ',cafe:'ПРИП’ЯТЬ'};
  function town(w,map){
   const townWorld=w;
-  w.layer='houses';w.cell=210;w.apartments=[];
+  w.layer='houses';w.cell=210;w.apartments=[];w.publicSites=[];
   const skip=new Set(['palace','hotel','restaurant','restaurantAnnex','colonnade']);
   if(window.buildSports){skip.add('pool');skip.add('grandstand')}
   
@@ -90,13 +90,18 @@ Object.assign(Zone, (()=>{
     const p=a.points,detail=Math.hypot(o.x,o.z)<670;
     const tint=sample([0xf4eee2,0xe3e6e2,0xf2eee6,0xe2dfd3,0xe5e4d8,0xe0dcd1,0xe3d3bb]);
     const accent=sample([0x9b6244,0x986552,0x7d6953,0xc0b091,0x9e9a80]);
-    w.field.register(p,'wall',a.holes);w.parcel(p,h+.12,'road',0x847966,4,a.holes);
-    if(apartment){
+    if(a.landmark!=='rainbow')w.field.register(p,'wall',a.holes);
+    w.parcel(p,h+.12,'road',0x847966,4,a.holes);
+    if(a.landmark==='rainbow'){
+      window.buildRaduga(w,a,h);continue;
+    }
+    const civic=!apartment&&!retail;
+    if(apartment||civic){
       // A separate low model can be completely hidden at close range. No flat
       // window texture behind the real reveal or glass of the detailed facade.
       w=new World(townWorld.root,townWorld.materials,townWorld.field);
       w.cell=1e5;w.layer='block';
-      townWorld.apartments.push({a,bounds:o,low:w,high:null});
+      (civic?townWorld.publicSites:townWorld.apartments).push({a,h,bounds:o,low:w,high:null});
     }
     let front=0,best=-1;
     for(let i=0;i<p.length;i++){
@@ -167,7 +172,7 @@ Object.assign(Zone, (()=>{
         }
       }
     }
-    if(apartment){w.flush();w=townWorld}
+    if(apartment||civic){w.flush();w=townWorld}
   }
   w.flush();w.layer='detail';w.cell=170;
   const build=(name,x,z,a)=>{if(window[name])window[name](w.builder(x,z,a))};
@@ -210,6 +215,7 @@ Object.assign(Zone, (()=>{
    }
   }
   for(const [x,z,yaw] of [[-13,-38,.6],[-20,-34,.6],[-103,-221,2.1],[-86,-249,2.1],[-144,-199,-1.1],[12,-42,-1],[-14,-96,2.31],[-170,-463,.06],[518,-198,-2.1],[544,-239,1]]){
+   if(window.addBench){window.addBench(w,x,z,yaw);continue}
    const b=w.builder(x,z,yaw);
    for(const u of [-.89,.89]){
     b.box(u,.27,0,.15,.51,.68,0x88816b,'stone');
@@ -218,6 +224,11 @@ Object.assign(Zone, (()=>{
    for(let j=0;j<4;j++)b.box(0,.54,-.22+j*.14,2.3,.063,.12,0x816b44,'wood');
    for(let j=0;j<2;j++)b.box(0,.79+j*.15,-.28-j*.04,2.3,.12,.063,0x786040,'wood');
    b.block(0,0,2.24,.57);
+  }
+  if(window.addBench){
+    window.addBench(w,64.7,80.8,2.1);
+    window.addBench(w,84.8,41.4,-2.53);
+    window.addBench(w,-27.1,232.2,.64);
   }
   w.flush();
  }
@@ -288,7 +299,7 @@ Object.assign(Zone, (()=>{
   }
   // Multi-stem volunteer growth under the shop and courtyard side of the
   // apartments. Short shrubs don't add new barriers across the approaches.
-  for(const [x,z,h] of [[65,73,4.7],[64,72,2.1],[63.2,74.3,1.3],[65.1,74.2,2.6],[69,82,2.3],
+  for(const [x,z,h] of [[59,72,4.7],[61,72,2.1],[62.2,74.3,1.3],[62.1,74.2,2.6],[69,82,2.3],
     [73,85,1.7],[74,87,1.3],[78.2,94.3,3.8],[77.1,94.7,1.9],[79,96,1.8],
     [89,91,4.6],[87,91.3,5.3],[85,90.4,1.7],[89.1,92.8,2.1],[90,93.3,1.7],
     [94.2,96.1,3.2],[96.7,103,7.0],[96.1,104.3,2.2],[97.1,106,2.6],

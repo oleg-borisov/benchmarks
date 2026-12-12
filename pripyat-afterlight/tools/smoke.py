@@ -86,7 +86,13 @@ def main(pw):
     print('JPEG:',download.suggested_filename,len(content),flush=True)
     if out: download.save_as(str(out/'photo.jpg'))
     ids=desktop.locator('#locations button').evaluate_all('xs=>xs.map(x=>x.dataset.stop)')
-    assert len(ids)==8
+    assert len(ids)==10
+    for detail in ['booth','bench','whitehouse']:
+        desktop.keyboard.press('m')
+        desktop.locator('#atlas').wait_for()
+        desktop.locator('[data-inspect="'+detail+'"]').click()
+        desktop.wait_for_function('document.querySelector("#atlas").hidden')
+        assert not desktop.locator('#notice').inner_text().startswith('Место занято')
     for name in ids:
         desktop.keyboard.press('m')
         desktop.locator('#atlas').wait_for()
@@ -158,6 +164,6 @@ def main(pw):
     b.close()
     print('Network:',requests[:5], 'Errors:',errors[:8],flush=True)
     assert not errors and not requests
-    print('PASS: offline desktop, touch, 8 stops, arbitrary map jump, JPEG, settings, collision, fallback.')
+    print('PASS: offline desktop, touch, 10 stops, 3 closeups, arbitrary map jump, JPEG, settings, collision, fallback.')
 if __name__=='__main__':
     with sync_playwright() as pw:main(pw)

@@ -181,7 +181,7 @@ Object.assign(Zone, (()=>{
   await Promise.all(Object.entries(window.ZONE_IMAGES).map(async([name,src])=>{
     const tex=await loader.loadAsync(src);
     tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
-    if(!name.includes('normal')&&!name.includes('rough'))tex.colorSpace=T.SRGBColorSpace;
+    if(!name.includes('normal')&&!name.includes('rough')&&!name.includes('height'))tex.colorSpace=T.SRGBColorSpace;
     if(name==='sky'){
        // Equirectangular U crosses 1 → 0 at the western meridian. A GPU's
        // implicit derivative there selects an extremely coarse mip per 2x2 quad.
@@ -347,6 +347,8 @@ Object.assign(Zone, (()=>{
   }
   m.contact=new T.MeshBasicMaterial({map:floorDetail(true),transparent:true,opacity:.67,depthWrite:false,side:T.DoubleSide});
   m.water=new T.MeshPhongMaterial({color:0x56676a,specular:0xbcc0be,shininess:32,side:T.DoubleSide,vertexColors:true});
+  if(window.whiteHouseMaterials) window.whiteHouseMaterials(m,pix);
+  window.civicMaterials(m,pix);
   return {m,pix,breeze};
  }
  return {materials};

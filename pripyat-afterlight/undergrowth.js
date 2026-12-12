@@ -351,7 +351,7 @@ window.createUndergrowth = function createUndergrowth(w, breeze, pix) {
   }
 
   function natural(s){return s==='soil'||s==='pitch';}
-  function forbidden(s){return s==='wall'||s==='water';}
+  function forbidden(s){return s==='wall'||s==='water'||s==='covered';}
   // Cache the categorical samples, not the geometry. This is especially
   // important beside long polygonal paths and the stadium's oval. Keep the
   // exact polygon test at transitions so weeds follow sloping kerbs.

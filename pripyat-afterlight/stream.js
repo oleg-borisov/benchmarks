@@ -133,10 +133,10 @@ Object.assign(Zone, (()=>{
        item.count++;
      }
    }
-   rebuild(x,z,cam,quality){
+   rebuild(x,z,cam,quality,omni=false){
      const {grove,budget}=performanceTiers[quality],far=grove[3];
      const yaw=cam.rotation.y,dx=-Math.sin(yaw),dz=-Math.cos(yaw),nearby=[];
-     const c=Math.cos(Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+.35);
+     const c=omni?-1:Math.cos(Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+.35);
      for(const batch of this.batches.values())batch.count=0;
      for(let ix=Math.floor((x-far)/60);ix<=Math.floor((x+far)/60);ix++){
        for(let iz=Math.floor((z-far)/60);iz<=Math.floor((z+far)/60);iz++){
@@ -198,11 +198,36 @@ Object.assign(Zone, (()=>{
     }
     this.buildings=count;
   }
+  civic(x,z,quality){
+    const w=this.w, units=w.publicSites;
+    if(!units)return;
+    for(const entry of units)entry.d=edgeDistance(entry.bounds,x,z);
+    units.sort((a,b)=>a.d-b.d);
+    const depth={low:29,balanced:51,native:67,ultra:84}[quality];
+    const max={low:2,balanced:4,native:6,ultra:8}[quality];
+    let count=0;
+    for(const it of units){
+      const draw=it.d<depth+(it.high?.root.visible?6:0)&&count<max;
+      if(draw&&!it.high){
+        const high=it.high=new World(w.root,w.materials,w.field);
+        high.cell=1e6;high.layer='civic';
+        window.buildLowrise(high,it.a,it.h);high.flush();
+      }
+      if(it.high){
+        if(it.d>depth+40){release(it.high);it.high=null}
+        else it.high.root.visible=draw;
+      }
+      it.low.root.visible=!draw&&it.d<(quality==='low'?210:365);
+      if(draw) count++;
+    }
+    this.publicCount=count;
+    this.hasGlass=(units[0]?.d<15)||edgeDistance(w.rainbowBounds,x,z)<25;
+  }
   sync(x,z,quality,cam){
     const changed=this.quality!==quality||(this.cx-x)**2+(this.cz-z)**2>5;
     const turn=Math.abs(cam.rotation.y-this.angle)>.16||this.aspect!==cam.aspect;
     if(changed){
-      this.homes(x,z,quality);this.patch(x,z);
+      this.homes(x,z,quality);this.civic(x,z,quality);this.patch(x,z);
       this.cx=x;this.cz=z;this.quality=quality;
     }
     if(changed||turn){

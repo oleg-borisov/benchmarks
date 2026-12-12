@@ -22,12 +22,14 @@
     <div class="actions">
       <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>Начать прогулку</button>
       <button id="openAtlas" class="secondary">Карта</button>
+      <button id="openPanorama" class="secondary" title="Фотопанорама 2019 года · V"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Фото 360° <span>2019</span></button>
     </div>
     <div class="keys desktop"><span><kbd>WASD</kbd> идти</span><span><kbd>Мышь</kbd> осмотр</span><span><kbd>М</kbd> карта</span><span><kbd>Esc</kbd> пауза</span></div>
     <div class="keys handheld">Левый стик для ходьбы, справа проведите для обзора.</div>
   </main>
   <nav id="controls" hidden aria-label="Камера и навигация">
     <button id="atlasButton" title="Карта · M" aria-label="Карта"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg></button>
+    <button id="panoButton" aria-label="Открыть фотопанораму 2019 года" title="Фотопанорама · V">360°</button>
     <button id="capture" title="Снимок без интерфейса · P" aria-label="Снимок без интерфейса"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4.3"/></svg></button>
     <button id="torchButton" title="Фонарь · F" aria-label="Фонарь" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 7h12v3l-3 3v8H9v-8l-3-3zm6-5v2m-6-1 1 1m11-1-1 1"/></svg></button>
     <button id="fullscreen" title="Полный экран · Shift + F" aria-label="Полный экран"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
@@ -52,14 +54,17 @@
     <label>Лучи солнца <input id="shafts" type="checkbox" checked></label>
     <label>Отражение на воде у ЧАЭС <input id="reflections" type="checkbox" checked></label>
     <label>Звуки прогулки <input id="sound" type="checkbox" checked></label>
-    <p class="notes desktop">WASD · идти &nbsp; Мышь или стрелки · осмотр<br>Shift · бег &nbsp; С · присесть &nbsp; Esc · пауза<br>F · фонарь &nbsp; G · свет &nbsp; Shift + F · весь экран<br>M · карта &nbsp; P · снимок &nbsp; H · скрыть кнопки</p>
-    <p class="notes handheld">Левый стик для ходьбы. У края стика скорость увеличивается. Ведите пальцем справа, чтобы осмотреться.</p>
+    <p class="notes desktop">WASD · идти &nbsp; Мышь или стрелки · осмотр<br>Shift · бег &nbsp; С · присесть &nbsp; Esc · пауза<br>F · фонарь &nbsp; G · свет &nbsp; Shift + F · весь экран<br>M · карта &nbsp; P · снимок &nbsp; H · скрыть кнопки<br>V · фото 360° &nbsp; Колесо · приблизить &nbsp; 0 · сброс</p>
+    <p class="notes handheld">Левый стик для ходьбы. У края стика скорость увеличивается. Ведите пальцем справа, чтобы осмотреться. Двумя пальцами меняйте масштаб.</p>
     <div class="actions"><button id="reset" class="secondary">В начало</button><button id="resume" class="primary">Продолжить</button></div>
     <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · ODbL 1.0</footer>
   </aside>
   <section class="card" id="atlas" role="dialog" aria-modal="true" aria-labelledby="atlasTitle" hidden>
     <div class="handle"><strong class="stamp"><i></i> Путеводитель</strong><button class="close" aria-label="Закрыть">×</button></div>
-    <h2 id="atlasTitle">Выберите место</h2>
+    <div class="atlasTitleRow">
+      <h2 id="atlasTitle">Выберите место</h2>
+      <button id="atlasPanorama" class="secondary" title="Фотопанорама · V"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Фото 360° · 2019</button>
+    </div>
     <p class="notes" id="mapHelp">Нажмите на место в списке или выберите свободную точку на плане.</p>
     <div class="plan">
       <div id="mapBox">
@@ -68,8 +73,37 @@
       </div>
       <div id="locations"></div>
     </div>
+    <nav id="studies" aria-label="Осмотреть объекты с близкого расстояния"><span>Вблизи</span></nav>
     <p class="notes" id="description"></p>
-    <footer>Город по <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL 1.0. Облик осени 2010 года воссоздан по фотографиям. Берег у ЧАЭС показан отдельной художественной панорамой.<br>Фактуры фасадов: <a href="https://commons.wikimedia.org/wiki/File:Pripyat_appartment_complex_exterior_with_balconies_2018.jpg" target="_blank" rel="noopener noreferrer">Joël van der Loo, 2018</a> (обработанные фрагменты), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</footer>
+    <footer>Город по <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, ODbL 1.0. Облик осени 2010 года воссоздан по фотографиям. Берег у ЧАЭС показан отдельной художественной панорамой.<br>Фактуры фасадов: <a href="https://commons.wikimedia.org/wiki/File:Pripyat_appartment_complex_exterior_with_balconies_2018.jpg" target="_blank" rel="noopener noreferrer">Joël van der Loo, 2018</a> (обработанные фрагменты), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+      <br>Кладка и терраццо: <a href="https://commons.wikimedia.org/wiki/File:Chornobyl_DSC_0379_17.JPG" target="_blank" rel="noopener noreferrer">Antanana</a>, <a href="https://commons.wikimedia.org/wiki/File:Chornobyl_DSC_0379_18.JPG" target="_blank" rel="noopener noreferrer">2013</a>, обработанные фрагменты, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>. Скамья: <a href="https://sketchfab.com/3d-models/old-bench-3d-scan-free-73fbd872c8594b48ab2f2a2503763767" target="_blank" rel="noopener noreferrer">MrUnity</a>, адаптированный скан аналога, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</footer>
+  </section>
+  <section id="panorama" hidden role="dialog" aria-modal="true" aria-labelledby="sphereTitle">
+    <canvas id="sphere" aria-label="Сферическая фотография. Потяните для обзора или используйте стрелки."></canvas>
+    <div class="sphereTop">
+      <button id="leaveSphere" class="secondary" title="Вернуться · Esc"><svg viewBox="0 0 24 24"><path d="M21 12H4m7 7-7-7 7-7"/></svg><span>К прогулке</span></button>
+      <button id="swapSphere" class="secondary"><svg viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg><span>Окрестности ЧАЭС</span></button>
+    </div>
+    <header class="sphereHeader" aria-live="polite">
+      <div class="eyebrow"><i></i>Фото 360°<span>/</span><time id="sphereDate"></time></div>
+      <h2 id="sphereTitle"></h2>
+    </header>
+    <p id="sphereWait" role="status">Открываем панораму…</p>
+    <div class="sphereBottom">
+      <div class="sphereCredit">
+        <a id="sphereSource" target="_blank" rel="noopener noreferrer">© Omar David Sandoval Sida</a> ·
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a><br>
+        Wikimedia Commons · уменьшено до 4096 × 2048, WebP
+      </div>
+      <div class="sphereNav" role="group" aria-label="Управление панорамой">
+        <div class="sphereHint"><span class="desktop">Тяните мышью · Колесо для масштаба</span><span class="handheld">Ведите пальцем · Масштаб двумя пальцами</span></div>
+        <div class="sphereZoom">
+          <button id="sphereMinus" aria-label="Отдалить" title="Отдалить · −">−</button>
+          <button id="sphereHome" aria-label="Исходный ракурс" title="Исходный ракурс · 0">1×</button>
+          <button id="spherePlus" aria-label="Приблизить" title="Приблизить · +">+</button>
+        </div>
+      </div>
+    </div>
   </section>
   <div id="notice" role="status" hidden></div>
   <noscript>Для просмотра включите JavaScript в браузере.</noscript>
@@ -83,19 +117,37 @@
   <script src="textures/asphalt_02-normal.js"></script>
   <script src="textures/botany.js"></script>
   <script src="textures/residential.js"></script>
+  <script src="textures/whitehouse-panel.js"></script>
+  <script src="textures/whitehouse-rails.js"></script>
+  <script src="textures/shop-walls.js"></script>
+  <script src="textures/pavement.js"></script>
+  <script src="textures/pavement-relief.js"></script>
   <script src="geometry.js"></script>
   <script src="materials.js"></script>
   <script src="monuments.js"></script>
   <script src="park.js"></script>
   <script src="sport.js"></script>
   <script src="vista.js"></script>
+  <script src="objects/bench-0.js"></script>
+  <script src="objects/bench-1.js"></script>
+  <script src="objects/bench.js"></script>
+  <script src="objects/phone.js"></script>
   <script src="city.js"></script>
+  <script src="raduga.js"></script>
+  <script src="whitehouse.js"></script>
   <script src="residences.js"></script>
   <script src="trees.js"></script>
   <script src="undergrowth.js"></script>
   <script src="stream.js"></script>
   <script src="render.js"></script>
   <script src="walk.js"></script>
+  <script src="photos/panorama-pripyat-01.js"></script>
+  <script src="photos/panorama-pripyat-02.js"></script>
+  <script src="photos/panorama-pripyat-03.js"></script>
+  <script src="photos/panorama-chaes-01.js"></script>
+  <script src="photos/panorama-chaes-02.js"></script>
+  <script src="photos/panorama-chaes-03.js"></script>
+  <script src="panorama.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

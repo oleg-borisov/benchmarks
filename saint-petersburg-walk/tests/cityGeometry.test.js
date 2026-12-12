@@ -9,6 +9,8 @@ import { addFrontages } from '../src/frontages.js'
 import { bayGeometry } from '../src/cityBays.js'
 
 const data=JSON.parse(readFileSync(new URL('../data/buildings.json',import.meta.url)))
+const {summary,contours}=JSON.parse(readFileSync(new URL('../data/building-inventory.json',import.meta.url)))
+const evidenceEdges=contours.reduce((n,row)=>n+(row.outerEdges?.length||0),0)
 const dry=new T.MeshBasicMaterial({side:T.DoubleSide})
 
 test('Untextured bay: the reveal is open and glazing, sash, wall and drip edge occupy different depths',()=>{
@@ -39,13 +41,13 @@ test('Individually sourced studies replace their mapped spans, with shop glazing
   const scene=new T.Scene(),buildings=structuredClone(data)
   addFrontages(T,scene,null,buildings)
   const stats=scene.userData.frontageStats
-  assert.equal(stats.buildings,17)
-  assert.equal(stats.elevations,51)
+  assert.equal(stats.buildings,summary.individualFrontage)
+  assert.equal(stats.elevations,summary.individualSpans)
   assert.ok(stats.columns>=60)
   assert.ok(stats.arches>=193)
   assert.ok(stats.triangles>200000)
   const total=buildings.reduce((n,b)=>n+(b.cityFacadeEdges?.size||0),0)
-  assert.equal(total,135)
+  assert.equal(total,evidenceEdges)
   for(const m of scene.children){
     assert.equal(m.material.map,null)
     for(const a of Object.values(m.geometry.attributes))assert.ok(a.array.every(Number.isFinite))
@@ -73,7 +75,7 @@ test('Every eligible block is indexed; a crossing, a reserved volume and a dista
   const stats=addBlocks(scene,buildings,excluded,collision)
   assert.equal(stats.blocks,data.length-1)
   assert.equal(stats.pitched+stats.flat,stats.blocks)
-  assert.equal(stats.specialEdges,135)
+  assert.equal(stats.specialEdges,evidenceEdges)
   assert.ok(stats.windows>220000&&stats.doors>7000)
   const update=scene.userData.cityDetail
   update({x:304,z:321},'balanced')

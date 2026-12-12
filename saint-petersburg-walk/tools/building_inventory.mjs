@@ -24,6 +24,8 @@ const dedicated = {
 }
 
 const frontageDocs = {
+  w102305449: 'SINGER.md',
+  r1027340: 'NEVSKY-1.md', w102157005: 'KOTOMIN.md',
   r969622: 'NEVA-R4.md', r17343294: 'NEVA-R4.md',
   w100550185: 'MOIKA-R4.md', w100613291: 'MOIKA-R4.md',
   w100613660: 'MOIKA-R4.md', w100616697: 'MOIKA-R4.md',

@@ -1,3 +1,6 @@
+import { registerSinger } from './singer.js'
+import { registerBank } from './nevsky-bank.js'
+import { addKotomin } from './kotomin.js'
 import { addMoika } from './moika-r4.js'
 import { addNeva } from './neva-r4.js'
 import { registerChicherin } from './chicherin.js'
@@ -389,7 +392,10 @@ export function addFrontages(T,scene,project,buildings) {
   register('w73269646',16.23,3,'#e1ddc8','Дом Голландской церкви',[
     [54,50,dutch,'river'],[50,37,dutch,'left'],[37,34,dutch,'portico'],[34,30,dutch,'right']])
   registerChicherin(register)
+  registerSinger(register,scene)
+  registerBank(register,byId)
   addNeva(register)
   addMoika(register,byId)
+  addKotomin(register,byId)
   return {exclude:[],obstacles:[]}
 }

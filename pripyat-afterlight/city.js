@@ -65,6 +65,8 @@ Object.assign(Zone, (()=>{
   
   for(const a of map.buildings){
     if(skip.has(a.landmark))continue;
+    if(a.id==='r2815251'){window.buildSchoolThree(w,a);continue;}
+    if(window.buildHospital126?.(w,a))continue;
     if(a.id==='r3864267'){window.buildSchoolFive(w,a);continue;}
     if(a.id==='w769145670'){
       window.buildWheelBooth(w);continue;
@@ -76,7 +78,9 @@ Object.assign(Zone, (()=>{
     const p=a.points,detail=Math.hypot(o.x,o.z)<670;
     const tint=sample([0xf4eee2,0xe3e6e2,0xf2eee6,0xe2dfd3,0xe5e4d8,0xe0dcd1,0xe3d3bb]);
     const accent=sample([0x9b6244,0x986552,0x7d6953,0xc0b091,0x9e9a80]);
+    if(a.id==='w531017927'&&window.buildRiverTerminal){window.buildRiverTerminal(w,a);continue;}
     if(a.landmark==='cafe'&&window.buildRiverCafe){window.buildRiverCafe(w,a);continue;}
+    if(window.buildMunicipal?.(w,a))continue;
     if(a.landmark==='cinema'&&window.buildPrometey){window.buildPrometey(w,a);continue;}
     if(a.landmark!=='rainbow')w.field.register(p,'wall',a.holes);
     w.parcel(p,h+.12,'road',0x847966,4,a.holes);
@@ -174,36 +178,12 @@ Object.assign(Zone, (()=>{
   ride('buildCarousel',-133.2,-224.5,0);
   ride('buildDodgems',-156.5,-170.8,-1.0604);
   ride('buildSwing',-138.5,-201.8,.634);
-  for(const k of ['fountainSouth','fountainNorth']){
-    const {x,z}=map.landmarks[k],b=w.builder(x,z,.6);
-    b.box(0,.13,0,8.7,.26,7.1,0x807d65,'stone');
-    for(const s of [-1,1]){
-      b.box(0,.39,s*3.46,8.73,.63,.36,0xa8a491,'tile');
-      b.box(s*4.22,.39,0,.36,.63,6.75,0x989582,'tile');
-    }
-    b.block(0,0,8.7,7.1);
-    for(let i=0;i<4;i++)b.rod(0,.32,0,0,1.4-i*.2,0,.16+i*.18,0x555345,'metal',12);
-  }
+  window.buildSquareFurniture(w,map);
   w.flush();
  }
  function furniture(w,map){
   w.layer='detail';w.cell=245;
-  function lamp(x,z,yaw){
-    if(!w.field.free(x,z,.2))return;
-    const b=w.builder(x,z,yaw);
-    b.rod(0,0,0,0,6.88,0,.095,0x827965,'concrete',8);b.rod(0,0,0,0,.96,0,.19,0x767263,'concrete',8);
-    b.rod(0,6.62,0,0,7.31,1.44,.046,0x5b4f38,'rust');
-    b.ball(0,7.28,1.6,.24,.14,.56,0x49453a,'metal');b.ball(0,7.21,1.6,.18,.12,.43,0xcac0a6,'plain');
-    b.block(0,0,.24,.24);
-  }
-  for(const [x,z] of map.lamps||[])lamp(x,z,.6);
-  for(const r of map.roads)if(r.type==='tertiary'||r.type==='residential')for(let i=1;i<r.points.length;i++){
-   const [x,z]=r.points[i-1],[a,b]=r.points[i],d=dist(x,z,a,b),dx=(a-x)/d,dz=(b-z)/d;
-   const offset=streetWidth[r.type]*.58+.76;
-   for(let j=8;j<d-2;j+=32){
-    const side=R()>.5?1:-1;lamp(x+dx*j+side*dz*offset,z+dz*j-side*dx*offset,Math.atan2(-side*dz,side*dx));
-   }
-  }
+  window.buildStreetLighting(w,map,R,streetWidth);
   for(const [x,z,yaw] of [[-13,-38,.6],[-20,-34,.6],[-103,-221,2.1],[-86,-249,2.1],[-144,-199,-1.1],[12,-42,-1],[-14,-96,2.31],[-170,-463,.06],[518,-198,-2.1],[544,-239,1]]){
    if(window.addBench){window.addBench(w,x,z,yaw);continue}
    const b=w.builder(x,z,yaw);

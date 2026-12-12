@@ -51,8 +51,8 @@ assert.equal(coverage['photo tower'],2);
 assert.equal(coverage['diagram brick'],3);
 assert.equal(coverage['photo letters'],1);
 const totals=rows.reduce((s,r)=>{s[r.evidence]++;return s;},{photo:0,diagram:0,pair:0,series:0});
-assert.deepEqual(totals,{photo:20,diagram:3,pair:2,series:80});
-assert.equal(rows.length,105);
+assert.deepEqual(totals,{photo:27,diagram:3,pair:2,series:86});
+assert.equal(rows.length,118);
 for(const a of PRIPYAT_MAP.buildings){
   const count={box:0,rod:0};
   buildResidenceSkyline({builder(){return {box:()=>count.box++,rod:()=>count.rod++}}},a,a.levels*2.92+.46);

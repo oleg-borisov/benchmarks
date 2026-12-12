@@ -29,11 +29,23 @@ datum=float(bilinear(0,0))
 # from the same coarse model. The level is from its center, not guessed per
 # facade. Broad, documented public sites only. Other locations are unchanged.
 sites=[(-552,-98,50,45),(-204,-701,53,43),(-156,-479,59,86),
-       (-115,-215,64,69),(-33,-56,121,96),(92,59,40,52),(534,-216,29,44)]
+       (-115,-215,64,69),(-33,-56,121,96),(92,59,40,52)]
 for a,b,rx,rz in sites:
  d=np.sqrt(((x-a)/rx)**2+((z-b)/rz)**2)
  t=np.clip((1.68-d)/.63,0,1);t=t*t*(3-2*t)
  h=(1-t)*h+t*float(bilinear(a,b))
+# The terminal and cafe sit on the same modeled embankment landing. Use the
+# cafe datum from the previous estimate. Rectangular attenuation is oblique to
+# the waterfront, so it avoids leveling the open-water center of the oxbow.
+a,b=509,-221
+theta=.321
+u=(x-a)*np.cos(theta)+(z-b)*np.sin(theta)
+v=-(x-a)*np.sin(theta)+(z-b)*np.cos(theta)
+d=np.maximum(abs(u)/59,abs(v)/29)
+t=np.clip((1.66-d)/.625,0,1);t=t*t*(3-2*t)
+# Do not pull broad low river pixels up into the embankment.
+dry=np.clip((bilinear(x,z)-106.0)/1.4,0,1)
+h=(1-t*dry)*h+t*dry*float(bilinear(534,-216))
 enc=np.round((h-datum)*100).astype('<i2').tobytes()
 d={'radius':radius,'step':spacing,'size':len(axis),'datum':round(datum,3),'samples':base64.b64encode(enc).decode()}
 p=Path(__file__).resolve().parents[1]/'elevation-grid.js'

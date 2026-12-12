@@ -8,6 +8,33 @@
   'use strict';
   // Curated overrides are *per way*, not per street or neighbourhood.
   const address = {
+    // Street survey: evidence and the project/OSM discrepancies are itemised in
+    // tools/RESIDENTIAL-STREETS.md. A series match alone is *not* photo evidence.
+    w84141956: {family:'ribbon', evidence:'photo', block:31, wall:0xddd8cc, end:0xccc6bc, band:0xb98473, main:-2.54},
+    w84141266: {family:'ribbon', evidence:'photo', block:33, wall:0xd9d3c8, end:0xc2bdb2, band:0xb37969, main:-2.54},
+    w279284201:{family:'pinwheel',evidence:'series', wall:0xe5ddd5, band:0xab746a, fascia:0xb97f6e, pitch:2.7},
+    w84141257: {family:'estate18',evidence:'photo',wall:0xd9d3c4, end:0xc5c1bb, band:0x9b7364, main:1.57, chimney:true},
+    w84141372: {family:'pinwheel',evidence:'photo', wall:0xe6e1d8, band:0xb98f81, flank:0xb78a78, fascia:0xa16559, slots18:true},
+    w84141646: {family:'slab',evidence:'photo', wall:0xe2dfd1, end:0xa86257, blue:0x4569a2, n:6, main:-2.54, canopy:true},
+    w84141388: {family:'offset438',evidence:'photo', wall:0xd4c9b3, band:0x877666, floors:9, pitch:2.8, skin:'exposed'},
+    w84141598: {family:'offset438',evidence:'series',wall:0xdacdb9, band:0x9a8679, floors:9, pitch:2.8, skin:'exposed'},
+    w84141888: {family:'corner96',evidence:'photo',wall:0xded6c4, band:0xa35e45, blue:0x735848},
+    w84141760: {family:'panel84',evidence:'series',wall:0xc8c3b4, band:0x977662, slots:true},
+    w84141480: {family:'panel84',evidence:'series',wall:0xddd6c9, band:0xa37c6c, slots:true},
+    w84141524: {family:'panel84',evidence:'series',wall:0xd0c8b7, band:0x9e8077, slots:true},
+    w173565364:{family:'panel84',evidence:'series',wall:0xcac1b2, band:0x947f6d, slots:true},
+    w84141544: {family:'panel84',evidence:'series',wall:0xdcd6bc, band:0xb58a72, slots:true},
+    w84141625: {family:'panel84',evidence:'series',wall:0xd7d5cd, band:0x998075, slots:true},
+    w84141394: {family:'hall',evidence:'series',dorm:2,wall:0xc8b59b, band:0x9f7158, main:2.18, skin:'exposed'},
+    w84141556: {family:'hall',evidence:'series',dorm:1,wall:0xd3c5a9, band:0x925c45, main:2.18, skin:'exposed'},
+    w84141223: {family:'hall',evidence:'series',dorm:5,wall:0xd2c7af, band:0x997c67, main:-1.57, skin:'exposed'},
+    w84141290: {family:'hall',evidence:'series',dorm:6,wall:0xb37962, band:0xd6c6a9, main:-2.54, pitch:2.8, skin:'exposed'},
+    w84141708: {family:'pinwheel',evidence:'series',wall:0xe1ddce,band:0xa27567,fascia:0xaa7467, approach:true},
+    w84141939: {family:'pinwheel',evidence:'series',wall:0xe3dacf,band:0xb88370,fascia:0xaf7564, approach:true},
+    w84141229: {family:'pinwheel',evidence:'series',wall:0xcec8b9,band:0xab7361,fascia:0xb27969, approach:true},
+    w84141281: {family:'street94',evidence:'series',wall:0xd9d4c6,band:0xb27763,main:-.97},
+    w296803008:{family:'slab',evidence:'series',wall:0xe1dac8,end:0xb3ada1,band:0x9d6d57,n:6,main:-2.53,air:true,canopy:true,joined:2},
+    w84141205: {family:'slab',evidence:'series',wall:0xd5d1c1,end:0xb9b5b1,band:0x986c5b,n:6,main:-2.53,air:true,canopy:true,joined:0},
     w84141390: {family:'tower', evidence:'photo', badge:'union', wall:0xcec5ad},
     w84141580: {family:'tower', evidence:'photo', badge:'republic', wall:0xc2bfb4},
     w175495067:{family:'letters',evidence:'photo', wall:0xe2e1d8},
@@ -234,7 +261,10 @@
     const {box,H,b,base,pitch,L,n,tint,skin}=c;
     const roof=base+pitch*n;
     // The global roof parcel is already present at H+.12, including holes.
-    box(L/2,H/2,-Math.min(2.02,L*.13),Math.max(.05,L-.44),H,.082,0x26221f,'dark');
+    // A small stepped balcony can be narrower than its deep reveal.
+    // Keep the room wall behind the glazing, not across the balcony mouth.
+    const inset=c.family==='corner96' && L>2.76?1.95:Math.min(2.02,L*.13);
+    box(L/2,H/2,-inset,Math.max(.05,L-.44),H,.082,0x26221f,'dark');
     box(L/2,(H+.18+roof)/2,-.157,L+.014,H+.18-roof,.322,tint,skin);
     box(L/2,H+.204,-.145,L+.12,.075,.418,cap,'metal');
     box(L/2,roof+.017,-.057,L+.027,.068,.162,grey,'concrete');
@@ -554,6 +584,14 @@
         vent(c,center-core*.229,-3.761,.426,1.26);
         vent(c,center+core*.214,-6.267,.543,1.144);
         if(g===0||g===units-1)roofRoom(c,center,-3.731,2.68,2.58,.992);
+        if(c.chimney && (g===1||g===6)){
+          roofRoom(c,center,-7.812,1.427,1.217,.96);
+          box(center,c.H+1.285,-7.813,1.689,.133,1.56,0x915c47,'rust',0,.142);
+        }
+        if(c.canopy){
+          box(center,base+n*pitch+.115,.505,core*.546,.068,1.272,cap,'metal');
+          for(const s of directions)box(center+s*core*.268,base+n*pitch-.16,.373,.046,.069,1.145,iron,'rust',0,-.254);
+        }
       }
       // Paired cantilever balconies on the public face; a separate window
       // rhythm, stair landing and entrance canopy on the courtyard face.
@@ -580,6 +618,10 @@
   function pinwheel(c) {
     const {L,n,pitch,base,box,tint,band,f,faces,ix}=c;
     if(L<8.71) {
+      if(c.slots18 && L<3.99){
+        for(let j=0;j<n;j++)bay(c,0,L,j,j?'stair':'blank',band,1.047);
+        return;
+      }
       const small=L<3.99, spans=small?1:2;
       for(let j=0;j<n;j++)for(let i=0;i<spans;i++)
         bay(c,i*L/spans,L/spans,j,small && L>1.72?'window':'blank',small?band:c.flank||tint,1.12);
@@ -600,6 +642,23 @@
         bay(c,pos,step,j,isStair?'stair':'window',band,isStair?1.16:1.449);
       }
       gallery(c,start+group/2,y,-.978,group,.291,'deep',j===n-1);
+      if(c.slots18){
+        // Two separate drainage slots just above each slab, not dark glazing.
+        for(const s of directions){
+          const x=start+group*(.5+s*.22);
+          box(x,y+.195,.357,group*.285,.118,.049,0x322c25,'dark');
+          box(x,y+.115,.368,group*.299,.042,.083,grey,'stone');
+        }
+        if(!j && entranceFace){
+          const x=(reverse?group:0)+step*(reverse?1.5:.5);
+          box(x,2.929,.718,3.588,.098,1.828,0x7d7466,'metal');
+          for(const s of directions)box(x+s*1.542,1.368,1.332,.138,2.739,.15,0x8c867b,'concrete');
+          for(const dx of [-1.322,1.461]){
+            c.b.rod(x+dx,c.H+.131,-3.584,x+dx,c.H+4.37,-3.584,.031,iron,'rust');
+            for(const dy of [4.23,4.016])box(x+dx,c.H+dy,-3.584,1.194,.031,.034,iron,'metal');
+          }
+        }
+      }
     }
     if(c.fascia)box(start+group/2,base+n*pitch+.802,.023,group-.028,1.553,.057,c.fascia,'rose');
     const pos=reverse?group:0;
@@ -609,6 +668,14 @@
       box(x,base+n*pitch+.438,.051,.618,.205,.048,0x34312b,'dark');
     }
     if(entranceFace)roofRoom(c,pos+step,-3.756,4.027,3.632,2.205);
+    if(c.approach && entranceFace){
+      const x=pos+step*(reverse?1.5:.5);
+      box(x,2.894,.759,3.37,.093,1.938,0x777262,'stone');
+      for(const s of directions){
+        box(x+s*1.478,1.474,1.395,.119,2.917,.119,0x715b46,'rust');
+        box(x+s*1.478,.211,1.395,.283,.423,.271,0x8c8677,'stone');
+      }
+    }
     vent(c,start+group/2,-3.013,.628);
   }
 
@@ -657,6 +724,14 @@
       for(let j=0;j<n;j++)for(let k=0;k<size;k++)bay(c,k*L/size,L/size,j,'blank',tint);
       return;
     }
+    if(c.slots){
+      const divisions=Math.max(1,Math.round(L/3.95));
+      for(let i=0;i<divisions;i++){
+        const x=(i+.5)*L/divisions;
+        box(x,attic+.391,.055,.386,.216,.083,0x342f2b,'dark');
+        box(x,attic+.269,.088,.424,.058,.137,grey,'concrete');
+      }
+    }
     const show=L>19.5;
     const stair=c.entries.has(f);
     if(show){
@@ -687,6 +762,10 @@
       if(core){
         const x=(i+.5)*width;
         roofRoom(c,x,-3.295,3.98,3.51,1.337);
+        if(c.slots){
+          for(const s of directions)box(x+s*width*.431,(attic+base)/2,.068,.194,attic-base,.183,0xc0ad96,'concrete');
+          for(let j=1;j<n;j++)box(x,base+j*pitch+.043,.074,width-.089,.148,.165,tint,'stone');
+        }
         box(x,attic+.611,.045,.528,.168,.044,dark,'dark');
       }
       for(let j=0;j<n;j++){
@@ -744,19 +823,291 @@
     }else lettering(c,edge.L);
   };
 
-  const models={panel84,arcade,tower,letters,brick:dormitory,schoolHome:dormitory,slab,pinwheel,short94};
+  // 31 / 33 Kurchatova. The two buildings in the October 2010 roof view
+  // are not alike. A full-height run of adjacent balconies on 33 contrasts
+  // with four flat windows interrupting the balcony groups on 31. The open
+  // ends, thin dividers, metal cap, top awning and concrete ribs are separate.
+  function ribbon(c) {
+    const {box,L,base,pitch,n,front,block,H,tint,band,b}=c;
+    if(!front) {
+      // The stair/yard face is hidden. Estimate eight bays from its length,
+      // not six from the conflicting catalogue card for no.31.
+      slab({...c,coreCount:8,band:null});
+      return;
+    }
+    const last=block===33, roof=base+pitch*n, attic=H+.18-roof;
+    // End-on projection to the two surveyed map edges; fractions rather than
+    // absolute coordinates so both sills and parapets end at the actual gable.
+    const groups=last
+      ? [[.047,'W'],[.876,'G',15],[.077,'_w']]
+      : [[.04,'W'],[.16,'G',3],[.121,'WwwW'],[.358,'G',6],[.121,'WwwW'],[.16,'G',3],[.04,'W']];
+    let start=0;
+    for(const [frac,pattern,count] of groups){
+      const size=L*frac,x=start+size/2;
+      if(pattern==='G'){
+        const step=size/count, nose=1.148;
+        for(let i=0;i<count;i++){
+          const left=start+i*step, mid=left+step/2;
+          for(let j=0;j<n;j++){
+            const floor=base+j*pitch;
+            for(let u=0;u<2;u++){
+              const door=u===i%2;
+              bay(c,left+u*step/2,step/2,j,door?'loggia':'window',tint,door?1.935:1.56);
+            }
+            box(mid,floor,nose/2,step-.015,.13,nose+.048,0xa69d89,'stone');
+            box(mid,floor+.523,nose,step-.062,.876,.066,c.shade(0xd0c9bd,.928+c.R()*.112),'ribs');
+            box(mid,floor+1.01,nose,step,.055,.086,0x776b5a,'metal');
+            // Slender, projecting corrugations remain legible at walking distance.
+            if(j<2){
+              const folds=Math.round(step/.224);
+              for(let k=0;k<folds;k++)box(left+(k+.5)*step/folds,floor+.534,nose+.044,.026,.851,.034,0xada695,'concrete');
+            }
+            if(i)box(left,floor+pitch*.493,.511,.073,pitch-.069,.939,0xbbac8f,'aggregate');
+            for(const sign of directions)box(mid+sign*step*.468,floor+.536,nose-.055,.039,1,.05,iron,'rust');
+            if(i===1 && j===2 && !last){
+              for(let k=0;k<=4;k++)box(left+k*step/4,floor+1.829,nose-.086,.043,1.66,.067,grey,'wood');
+              for(const k of [0,2])b.plane(left+(k+.5)*step/4,floor+1.83,nose-.097,step/4-.051,1.586,0xffffff,'vitre');
+            }
+          }
+        }
+        for(const s of directions)box(x+s*(size/2-.055),base+n*pitch/2,nose/2,.112,n*pitch,nose+.096,0xa7a093,'concrete');
+        box(x,roof-.045,nose/2,size+.126,.159,nose+.237,0x766e5e,'concrete');
+        box(x,roof+.047,nose/2,size+.149,.063,nose+.261,0x514339,'rust');
+      }else{
+        const step=size/pattern.length;
+        for(let i=0;i<pattern.length;i++)for(let j=0;j<n;j++){
+          const mark=pattern[i];
+          bay(c,start+i*step,step,j,mark==='_'?'blank':'window',tint,mark==='W'?2.062:1.293);
+        }
+      }
+      const panels=Math.max(1,Math.round(size/3.15)),unit=size/panels;
+      for(let i=0;i<panels;i++){
+        const at=start+(i+.5)*unit;
+        box(at,roof+attic/2,.018,unit-.036,attic-.041,.051,c.shade(band,.94+c.R()*.1),'rose');
+        box(at,roof+.287,.052,.408,.181,.045,0x322c27,'dark');
+        box(at,roof+.188,.069,.439,.034,.113,grey,'concrete');
+      }
+      start+=size;
+    }
+    // Outer return and the raised terminal section at 33 are visible above
+    // the canopy. Vent clusters are spaced separately, not repeated per stair.
+    if(last){
+      roofRoom(c,L*.955,-4.862,8.803,9.475,2.081);
+      for(const z of [-8,-3.3])vent(c,L*.955,z,.9,1.561);
+      for(let i=0;i<2;i++)b.rod(L*.942+i*.57,H+.1,-.116,L*.942+i*.57,H+2.691,-.116,.028,iron,'rust');
+      for(let i=0;i<8;i++)box(L*.942+.285,H+.33+i*.331,-.12,.62,.034,.037,iron,'rust');
+    }
+    for(const t of last?[.081,.197,.311,.433,.562,.69,.811]:[.079,.213,.338,.454,.581,.704,.823,.916]){
+      for(const s of directions)for(let k=0;k<2;k++)vent(c,L*t+k*1.35,-4.588+s*.962,.39,1.17);
+    }
+    const hut=last?.035:.841;
+    roofRoom(c,L*hut,-6.615,1.996,1.633,1.186);
+    b.rod(L*hut+1.154,H+.118,-6.659,L*hut+1.154,H+3.546,-6.659,.024,iron,'metal');
+    for(let i=0;i<3;i++)box(L*hut+1.154,H+3.45-i*.234,-6.659,1.26-i*.268,.029,.028,iron,'metal');
+  }
+
+  // Staggered brick towers on Lenina. Nine residential storeys, plus the
+  // largely blind technical level in the ten-level map envelope.
+  function offset438(c){
+    const {box,H,L,n,pitch,base,ix,tint,band}=c, roof=base+pitch*n;
+    // Clockwise from the projected eastern corner, retain both offset wings.
+    const kind=['GgW','sWW','WgG','BWWB_','WgG','W_s','GgW','BWWB_'][ix];
+    const d=L/kind.length;
+    for(let i=0;i<kind.length;i++){
+      const left=i*d,x=left+d/2,ch=kind[i],rail=ch==='G'||ch==='g',shaft=ch==='s' && ix===1;
+      for(let j=0;j<n;j++){
+        const floor=base+j*pitch,balc=rail && j>0;
+        bay(c,left,d,j,shaft?'stair':ch==='B'||ch==='_'?'blank':balc && ch==='G'?'loggia':'window',tint,shaft?1.177:ch==='G'?2.223:1.755);
+        if(balc){
+          const r=1.18;
+          box(x,floor,.571,d+.011,.16,r+.079,grey,'concrete');
+          box(x,floor+.569,r,d-.014,.929,.096,c.shade(0xc5c0b4,.91+c.R()*.126),'aggregate');
+          box(x,floor+1.059,r,d,.042,.118,0x69625b,'metal');
+          if(ch==='G')for(const s of directions)box(x+s*d*.342,floor+.595,r+.063,.036,.827,.048,0x96897c,'stone');
+          if(j===n-1)box(x,floor+pitch,.604,d+.112,.168,r+.186,grey,'stone');
+        }
+      }
+      if(rail && (i===0||i===kind.length-1))box(i===0?.049:L-.049,base+(n+1)*pitch/2,.611,.113,(n-1)*pitch,1.292,0xbfb8ab,'concrete');
+      box(x,roof+.153,.054,d+.013,.213,.212,band,'aggregate');
+      if(i%2===0)box(x,roof+.975,.017,.526,.223,.071,dark,'dark');
+      if(shaft)roofRoom(c,x,-3.111,4.78,4.38,1.801);
+      if(i===1 && ix%2===0)vent(c,x,-3.395,.552,1.386);
+    }
+    box(L/2,H-.259,.027,L-.008,.359,.099,band,'concrete');
+  }
+
+  // 32 Budivelnykiv, 58-sided bent plan. The projecting corners actually
+  // belong to different runs of galleries; the yard has three recessed cores.
+  function corner96(c){
+    const {box,L,n,base,pitch,ix,band,tint,H}=c;
+    const attic=base+pitch*n;
+    const core=[3,43,51].includes(ix),side=ix===19||ix===38;
+    if(L<2.77 || side){
+      const count=side?4:1;
+      for(let i=0;i<count;i++)for(let j=0;j<n;j++)bay(c,i*L/count,L/count,j,'blank',tint);
+      return;
+    }
+    // Front galleries in the long return and exposed 20m wings. Vertical
+    // piers / fins continue above the highest landing, up to the coping.
+    const pattern=ix===20?'GGGWWGGGgGGWWGGG':ix===25||ix===31||ix===35?'GgWWgG':
+      core?'WSW':ix===14?'WSW':ix===8||ix===21?'WggW':
+      ix===47?'gg':[1,5,41,45,49,53].includes(ix)?'W':L<5.9?'g':L<9?'WW':'WWW';
+    const span=L/pattern.length;
+    for(let i=0;i<pattern.length;i++){
+      const left=i*span,x=left+span/2,k=pattern[i],sta=k==='S',balc=k==='G'||k==='g',edge=k==='G';
+      for(let j=0;j<n;j++){
+        const floor=base+j*pitch;
+        if(sta){
+          // Paired terracotta cheeks with two openings per floor. The sill
+          // below each pair is a different panel, not part of a painted strip.
+          if(!j)entrance(c,x,span,floor+pitch,'wide');
+          else{
+            const w=span*.215;
+            for(const s of directions){
+              const slot=x+s*span*.151;
+              box(x+s*span*.371,floor+pitch/2,-.103,span*.246,pitch-.051,.232,band,'rose');
+              box(slot,floor+1.822,-.102,w,1.724,.245,band,'rose');
+              sash(c,slot,floor+.148,0,w-.058,.817);
+            }
+            for(const s of [-1,0,1])box(x+s*span*.481,floor+pitch/2,-.101,s?.117:span*.101,pitch,.246,tint,'aggregate');
+            box(x,floor,-.095,span,.253,.322,tint,'concrete');
+          }
+        }else{
+          bay(c,left,span,j,balc?'loggia':'window',tint,balc?2.116:1.427,balc?-.928:0);
+          if(balc){
+            const r=.374, w=span-.021;
+            box(x,floor,-.285,span+.031,.167,1.427,concrete,'concrete');
+            box(x,floor+.545,r,w,.969,.119,c.shade(0xdcd1bb,.957+c.R()*.073),'aggregate');
+            box(x,floor+1.06,r,w,.048,.158,grey,'metal');
+            if(j<4)for(let v=1;v<4;v++)box(x,floor+.061+v*.241,r+.063,w,.015,.013,0x9e998c,'stone');
+            if(j===n-1)box(x,floor+pitch,-.241,w+.25,.153,1.564,grey,'stone');
+          }
+        }
+      }
+      if(edge || balc && (i===0||!/[Gg]/.test(pattern[i-1])))
+        box(left+.028,(attic+base)/2+.18,-.147,.128,attic-base+.36,1.812,tint,'aggregate');
+      if(balc && (i===pattern.length-1||!/[Gg]/.test(pattern[i+1])))
+        box(left+span-.047,(attic+base)/2+.18,-.217,.149,attic-base+.36,1.576,tint,'aggregate');
+      if(sta){
+        roofRoom(c,x,-3.605,span+1.454,4.763,1.736);
+        for(const s of directions)box(x+s*span*.347,H+.113,.012,.143,.739,.289,tint,'concrete');
+      }
+      if(!sta && (i%2===0 || pattern.length===1))box(x,attic+.591,.034,.388,.284,.093,dark,'dark');
+      if(i%4===1 && !sta && L>10)vent(c,x,-3.346,.567);
+    }
+  }
+
+  // Worker dormitories on the Druzhby Narodiv / Entuziastiv walk. Three
+  // distinct families: the three-entry brick slab, the broad single portal
+  // (1-300-11) and the projecting stair shafts (1У-438А-46).
+  function hall(c){
+    const {box,L,base,pitch,n,dorm,front,tint,band,b}=c;
+    const six=dorm===6, five=dorm===5, end=L<20, top=base+n*pitch;
+    const count=end?(five?3:5):six?33:five?25:front?21:24;
+    const entries=!front||end?[]:six?[5,16,27]:five?[12]:[3,10,17];
+    const d=L/count;
+    for(let i=0;i<count;i++){
+      const left=i*d,x=left+d/2,stair=entries.includes(i);
+      const blind=end && !five && (six?i!==2:!(i===1||i===3));
+      const z=stair && six?.523:0;
+      for(let j=0;j<n;j++){
+        const kind=blind?'blank':stair?(j===0 && five?'wide':'stair'):'window';
+        bay(c,left,d,j,kind,stair&&six?band:tint,stair?six?1.825:1.381:five?1.976:1.69,z);
+        if(z){
+          // Counter-return of the protruding shaft, continuous to the attic.
+          for(const s of directions)box(x+s*(d/2-.048),base+(j+.5)*pitch,z/2,.107,pitch,z+.087,tint,'exposed');
+          box(x,base+j*pitch,z+.07,d+.038,.116,.133,0xad9879,'concrete');
+        }
+        if(!blind && !stair)box(x,base+j*pitch+2.337,.026,five?2.16:1.866,.104,.115,c.shade(tint,.888),'stone');
+      }
+      if(stair){
+        roofRoom(c,x,-3.884,five?5.366:3.214,3.728,five?2.054:1.28);
+        if(five){
+          for(const s of directions){
+            box(x+s*2.495,1.451,1.959,.251,2.904,.282,0xb4a897,'stone');
+            box(x+s*2.476,.198,1.96,.422,.395,.426,grey,'concrete');
+          }
+          box(x,2.884,1.257,6.127,.211,2.925,0xb8aa98,'concrete');
+          box(x,3.034,1.276,6.189,.093,2.983,cap,'metal');
+          box(x,.081,.773,5.511,.157,2.516,0x928977,'stone');
+        }else{
+          for(const s of directions)b.rod(x+s*1.178,2.043,.044,x+s*1.178,2.562,1.118,.038,iron,'rust');
+        }
+      }
+      if(!front && !end && i%4===1)vent(c,x,-4.21,.581,1.624);
+      if(!stair && !end && i%3===0){
+        box(x,.414,.028,.71,.263,.058,0x282620,'dark');
+        for(let r=-2;r<=2;r++)box(x+r*.119,.417,.093,.027,.29,.031,0x635548,'rust');
+      }
+    }
+    for(const y of [base+.056,top-.097,top+.078])box(L/2,y,.035,L+.061,.105,.108,band,'exposed');
+  }
+
+  // Kurchatova 7A: a straight 94-057-family block, unlike the nearby
+  // compact 94 corner house. Core count and balcony pairings are inferred.
+  function street94(c){
+    const {L,n,base,pitch,box,tint,front,band}=c;
+    if(L<16){
+      for(let i=0;i<4;i++)for(let j=0;j<n;j++)bay(c,i*L/4,L/4,j,'blank',i===0?band:tint);
+      return;
+    }
+    const pattern=front?'GgWSWgGGgWSWgG':'GGWWgWWWWgWWGG',span=L/pattern.length;
+    for(let i=0;i<pattern.length;i++){
+      const x=(i+.5)*span,kind=pattern[i],stair=kind==='S',balc=kind==='G'||kind==='g';
+      for(let j=0;j<n;j++){
+        const y=base+j*pitch;
+        bay(c,i*span,span,j,stair?'stair':balc?'loggia':'window',stair?band:tint,stair?1.423:balc?2.23:1.691,balc?-.892:0);
+        if(balc)gallery(c,x,y,-.892,span,.392,'deep',j===n-1);
+        if(stair)for(const s of directions)box(x+s*span*.414,y+pitch/2,.071,.203,pitch-.025,.178,tint,'aggregate');
+      }
+      if(stair)roofRoom(c,x,-3.375,4.228,4.413,1.964);
+      if(!front && i%3===1)vent(c,x,-3.103,.731,1.114);
+      if(i%2===0)box(x,base+n*pitch+.733,.055,.47,.216,.082,dark,'dark');
+    }
+  }
+
+  // Lesi Ukrainky 18, archival photograph 355042. Two outer stacks of
+  // balconies flank eight darker staircase strips in four unequal pairs.
+  function estate18(c){
+    const {box,L,base,pitch,n,front,b,H,tint,band}=c;
+    if(!front){
+      slab({...c,coreCount:8,front:L>20,band:null});
+      return;
+    }
+    const bays=32,span=L/bays,attic=base+n*pitch;
+    for(let i=0;i<bays;i++){
+      const left=i*span,x=left+span/2;
+      const isCore=i%8===2||i%8===5,terminal=i===1||i===30;
+      for(let j=0;j<n;j++){
+        const loggia=terminal && j>0;
+        bay(c,left,span,j,isCore?'stair':loggia?'loggia':'window',isCore?band:tint,isCore?1.438:loggia?2.134:i%4===0?2.049:1.415);
+        if(loggia)gallery(c,x,base+j*pitch,0,span,1.08,'rail',j===n-1);
+        if(isCore && j)box(x,base+j*pitch,.024,span-.018,.102,.127,0xcac1ab,'concrete');
+      }
+      box(x,(attic+H+.174)/2,.019,span-.024,H+.164-attic,.051,0x927969,'rose');
+      if(!isCore)continue;
+      for(const s of directions)box(x+s*1.182,1.256,.955,.117,2.533,.139,0x827869,'concrete');
+      if(i===2||i===10||i===21||i===29){
+        const h=i===10?3.96:2.688;
+        b.rod(x,H+.119,-2.669,x,H+h,-2.669,.024,iron,'metal');
+        for(const y of [h-.42,h-.17])box(x,H+y,-2.669,1.352,.027,.039,iron,'metal');
+      }
+    }
+  }
+
+  const models={estate18,ribbon,offset438,corner96,hall,street94,panel84,arcade,tower,letters,brick:dormitory,schoolHome:dormitory,slab,pinwheel,short94};
   window.buildSurveyResidence=function(w,a,contour,random,shade) {
     const p=profile(a);
     if(!p||a.holes?.length)return false;
     const faces=contour(a.points,false);
     if(faces.length<3)return false;
-    const n=a.levels, R=random(a.id), pick=list=>list[Math.floor(R()*list.length)];
+    const n=p.floors||a.levels, R=random(a.id), pick=list=>list[Math.floor(R()*list.length)];
     const longest=faces.reduce((l,f)=>f.L>l.L?f:l), fam=p.family;
     const pitch=p.pitch||(fam==='tower'?2.8:n===9?2.7:2.694);
     const base=n>9?.726:n===9?.801:.759;
-    const H=n*2.92+.46;
+    const H=a.levels*2.92+.46;
     const axis=p.main??(fam==='tower' && p.badge?2.174:fam==='brick'?(p.dorm===7?.603:-.965):longest.angle);
-    const skin=fam==='brick'?'exposed':'aggregate';
+    const skin=p.skin||(fam==='brick'?'exposed':'aggregate');
     const crossWing=Math.min(...faces.map(f=>f.p[0]))+15.2;
     const entries=new Set();
     if(fam==='pinwheel'){
@@ -767,7 +1118,7 @@
       for(const wing of wings)if(Math.cos(wing.angle-target.angle)>.94)entries.add(wing);
     }
     if(fam==='panel84'){
-      const cores=faces.filter((f,i)=>f.L>8.66 && f.L<12.761 && faces[(i+1)%faces.length].L<3.11 &&
+      const cores=faces.filter((f,i)=>f.L>8.66 && f.L<(p.slots?14.156:12.761) && faces[(i+1)%faces.length].L<3.11 &&
         faces[(i+faces.length-1)%faces.length].L<3.11);
       for(const f of cores.length?cores:[longest])entries.add(f);
     }
@@ -787,6 +1138,13 @@
     const tint=p.evidence==='series'?shade(p.wall,.911+.128*R()):p.wall;
     const plinth=p.blue||pick([0x727069,0x6d6959,0x65707b,0x746e64]);
     for(const [ix,f] of faces.entries()){
+      // Two slabs at Kurchatova 9 and 11 share the exact same party wall.
+      // Keep that surface sealed and omit any exterior pipes or corner caps.
+      if(ix===p.joined) {
+        const {box}=w.builder(f.p[0],f.p[1],f.angle);
+        box(f.L/2,H/2,-.073,f.L-.035,H,.142,tint,skin);
+        continue;
+      }
       const b=w.builder(f.p[0],f.p[1],f.angle);
       const c={...p,box:b.box,b,H,n,base,pitch,faces,ix,f,L:f.L,R,shade,pick,skin,plinth,tint,
         joint:p.end?0xc6beae:0x8c867d,axis,front:Math.cos(f.angle-axis)>.83,

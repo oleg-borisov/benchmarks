@@ -126,6 +126,92 @@
       "unknown": [
         "original working drawings, unobserved facades and interiors"
       ]
+    },
+    {
+      "osm": "r2815251",
+      "label": "Школа № 3",
+      "evidence": "mapped exterior and three courts; archive/exterior views and dated photos of a classroom plus corridors; modeled first-floor route",
+      "source": [
+        "https://www.openstreetmap.org/relation/2815251",
+        "https://secretland.info/en/walking-in-pripyat-school-number-3-and-swimming-pool/",
+        "https://commons.wikimedia.org/wiki/File:Pripyat_Abandoned_School.jpg"
+      ],
+      "unknown": [
+        "exact room locations and doors, extent and dimensions of the third-floor projection, unobserved facades and rooms"
+      ]
+    },
+    {
+      "osm": "w776890387",
+      "label": "Главный корпус МСЧ-126",
+      "evidence": "OSM, dated exterior photos, and design catalog; custom geometry",
+      "source": [
+        "https://www.flickr.com/photos/lordolsen/48660764222/",
+        "https://www.openstreetmap.org/way/776890387"
+      ],
+      "unknown": [
+        "exact exterior measurements and hidden surfaces; interiors not modeled"
+      ]
+    },
+    {
+      "osm": "w783440881",
+      "label": "Входной вестибюль МСЧ-126",
+      "evidence": "OSM and exterior photos; reconstructed glazing and entrance",
+      "source": [
+        "https://tmatic.travel/ru/view/story/msc-no126_55c0hXe/ru",
+        "https://www.openstreetmap.org/way/783440881"
+      ],
+      "unknown": [
+        "exact exterior measurements and hidden surfaces; interiors not modeled"
+      ]
+    },
+    {
+      "osm": "w776620977",
+      "label": "Четырёхэтажное крыло МСЧ-126",
+      "evidence": "OSM and dated façade photo; rebuilt exterior and signage",
+      "source": [
+        "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%A1%D0%A7-126.jpg",
+        "https://www.openstreetmap.org/way/776620977"
+      ],
+      "unknown": [
+        "exact exterior measurements and hidden surfaces; interiors not modeled"
+      ]
+    },
+    {
+      "osm": "w531017927",
+      "label": "Речной вокзал",
+      "evidence": "mapped terminal and two distinct tower parts; exterior form informed by dated street photography and manually compared against one camera fit",
+      "source": [
+        "https://www.openstreetmap.org/way/531017927",
+        "https://www.openstreetmap.org/way/531017913",
+        "https://www.openstreetmap.org/way/531017914",
+        "https://mikhed.com/world/2008-08-zone-pripyat/IMG_6641.jpg"
+      ],
+      "unknown": [
+        "dimensions above mapped planes, exterior losses at a given date, and unobserved facility interiors"
+      ]
+    },
+    {
+      "osm": "w84141252",
+      "label": "Горисполком",
+      "evidence": "mapped envelope, archival street views, surviving entry and canopy reconstructed in three dimensions",
+      "source": [
+        "https://www.openstreetmap.org/way/84141252"
+      ],
+      "unknown": [
+        "dimensions above mapped planes, exact 2010 paint, unobserved facility interiors"
+      ]
+    },
+    {
+      "osm": "w84141435",
+      "label": "Городской узел связи",
+      "evidence": "mapped outline and dated street imagery; manually rectified colour palette for individual volumetric mosaic pieces",
+      "source": [
+        "https://www.openstreetmap.org/way/84141435",
+        "https://commons.wikimedia.org/wiki/File:An_overview_of_Pripyat_(02710149).jpg"
+      ],
+      "unknown": [
+        "precise condition of hidden exterior and interiors"
+      ]
     }
   ],
   "otherObjects": [
@@ -148,6 +234,16 @@
       "osm": "r10830285",
       "label": "Качели-лодочки",
       "evidence": "four archival views, OSM, authored empty forks and boats lying on ground; not laser survey"
+    },
+    {
+      "osm": "w298037769",
+      "label": "Южная чаша перед ДК",
+      "evidence": "OSM footprint; pre-1986 and 2018 plaza photographs; inferred slab dimensions, orientation and depth. See tools/STREET-FORMS.md."
+    },
+    {
+      "osm": "w298037770",
+      "label": "Северная чаша перед ДК",
+      "evidence": "OSM footprint; pre-1986 and 2018 plaza photographs; inferred slab dimensions, orientation and depth. See tools/STREET-FORMS.md."
     }
   ]
 }

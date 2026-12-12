@@ -10,7 +10,7 @@ export default defineConfig({
   plugins: [{
     name: 'open-geodata',
     generateBundle() {
-      for (const name of ['areas', 'buildings', 'props', 'roads']) {
+      for (const name of ['areas', 'buildings', 'props', 'roads', 'building-inventory', 'building-sources']) {
         const fileName = 'data/' + name + '.json'
         this.emitFile({ type: 'asset', fileName, source: readFileSync(new URL(fileName, import.meta.url)) })
       }

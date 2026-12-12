@@ -1,0 +1,4207 @@
+{
+  "version": 1,
+  "checked": "2026-12-12",
+  "attribution": "© OpenStreetMap contributors (ODbL 1.0); Wikidata (CC0); Wikimedia Commons file links and license metadata, not copies. See BUILDING-INVENTORY.md.",
+  "objects": {
+    "r1027334": {
+      "candidateQid": "Q124256272",
+      "point": [
+        30.313326,
+        59.936724
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:529._St._Petersburg._Nevsky_Prospect,_5.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "9414c072a5b10589cb649eb1b71a8fa2035a8d94",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_5.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "98ed729c315467655e71f1b007c46796748c4ddd",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:208._St._Petersburg._Nevsky_Prospect,_5.jpg",
+          "pixels": [
+            2865,
+            2153
+          ],
+          "sha1": "1513938807f374f12b085d012554650fd463a162",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%93.%D0%AD._%D0%91%D0%BE%D1%81%D1%81%D0%B5_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_5_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_01.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "8bb0c5ac85f94f52354bec7659ef4a6b06e8ed03",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%93.%D0%AD._%D0%91%D0%BE%D1%81%D1%81%D0%B5_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_5_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_03.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "844866228d09125a52b8bf167b40ba87f78020fc",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1027335": {
+      "candidateQid": "Q120135424",
+      "point": [
+        30.3113,
+        59.9361
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:St._Petersburg,_apartment_house_of_insurance_company_%27Salamandra%27.jpg",
+          "pixels": [
+            3954,
+            4362
+          ],
+          "sha1": "b325edcc1bdcaef3c2f55eaeb9f6e7f0ed204bf2",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1027336": {
+      "candidateQid": "Q118129086",
+      "point": [
+        30.312669,
+        59.93679
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_3.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "313ea38eedac01cf03b57da11c776f14ed00fbb3",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%A1%D0%BE%D1%8E%D0%B7%D0%B0_%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%BE%D0%B2.jpg",
+          "pixels": [
+            2000,
+            1500
+          ],
+          "sha1": "c06d848aa19c2734849f58733aa1041cc02c7d64",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1027338": {
+      "candidateQid": "Q124707926",
+      "point": [
+        30.311451,
+        59.935895
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:St._Petersburg,_house_of_insurance_company_%27Salamandra%27.jpg",
+          "pixels": [
+            3876,
+            3692
+          ],
+          "sha1": "a90822d9fa4b516a6958e51c15723b0011d19414",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1027340": {
+      "candidateQid": "Q55434413",
+      "point": [
+        30.312167,
+        59.936833
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_1.jpg",
+          "pixels": [
+            3456,
+            2304
+          ],
+          "sha1": "964d6257d9d91d37a781099881c362af1db416c5",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1027343": {
+      "candidateQid": "Q4165423",
+      "point": [
+        30.310833333,
+        59.936388888
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3._%D0%9E%D1%81%D0%BE%D0%B1%D0%BD%D1%8F%D0%BA_%D0%A4%D0%B8%D1%82%D0%B8%D0%BD%D0%B3%D0%BE%D1%84%D0%B0._.%D0%90%D0%B4%D0%BC%D0%B8%D1%80%D0%B0%D0%BB%D1%82%D0%B5%D0%B9%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80._6..JPG",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "03922fe5999e2c682435e41bad94b431d9c8607b",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1028082": {
+      "candidateQid": "Q119572110",
+      "point": [
+        30.320828,
+        59.931385
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B0%D0%B7%D0%B0%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_18.jpg",
+          "pixels": [
+            2993,
+            2244
+          ],
+          "sha1": "66c25579ccda46488f35f64d7c2b565be33c4b73",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1028087": {
+      "osmQid": "Q1461235",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D1%82%D1%80%D0%BE%D0%B3%D0%B0%D0%BD%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86_(2).jpg",
+          "pixels": [
+            3050,
+            1501
+          ],
+          "sha1": "939182163896073fb68ff8e5dbacac777b76d4ef",
+          "license": "CC BY-SA 1.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/1.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Stroganovsky_Palace_SPB_01.jpg",
+          "pixels": [
+            3400,
+            2252
+          ],
+          "sha1": "048f4bd96c5380169c6a7f7e8dfe78e38ede97c8",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1028490": {
+      "candidateQid": "Q13668504",
+      "point": [
+        30.313326,
+        59.93218
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Moika_Embankment_01.JPG",
+          "pixels": [
+            2816,
+            2112
+          ],
+          "sha1": "49e9bc2a3a8c7ef1a24bc2d3aa5f120c6d0c4607",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1057493": {
+      "osmQid": "Q4165544",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D0%B1._%D0%BA%D0%B0%D0%BD._%D0%93%D1%80%D0%B8%D0%B1%D0%BE%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0_%D0%B4._8.JPG",
+          "pixels": [
+            2560,
+            1440
+          ],
+          "sha1": "dc6f83b7ab16a587442d03ad07991217fb81b820",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        }
+      ]
+    },
+    "r1067948": {
+      "osmQid": "Q4279216",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Small_Hermitage_SPB_01.jpg",
+          "pixels": [
+            4000,
+            2649
+          ],
+          "sha1": "b9be6cc235d288b30f5cf738a4866ffdd6c5e0f5",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Small_Hermitage_SPB.jpg",
+          "pixels": [
+            4800,
+            3200
+          ],
+          "sha1": "a0f2156e596d70e1822a8115a901312428b0652b",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1084724": {
+      "osmQid": "Q2349693",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_12.jpg",
+          "pixels": [
+            4117,
+            2549
+          ],
+          "sha1": "8ee2bb5f0c0b21002ec0a540d3a6723f53b2eb60",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1101395": {
+      "osmQid": "Q119268992",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPb_BMorskaya43_020_5449.jpg",
+          "pixels": [
+            6000,
+            4000
+          ],
+          "sha1": "c0bd5bfc32655ef12731c1c8643df5ce1a3fa74a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1101396": {
+      "candidateQid": "Q133054401",
+      "point": [
+        30.303885,
+        59.931639
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Mans%C3%A3o_n%C3%BAmero_51_na_Bolshaya_Morskaya_em_S%C3%A3o_Petersburgo.jpg",
+          "pixels": [
+            880,
+            660
+          ],
+          "sha1": "7c0973855740176bdeea2b16f7a58b25bb959755",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1101397": {
+      "osmQid": "Q119228821",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%9F.%D0%9D._%D0%94%D0%B5%D0%BC%D0%B8%D0%B4%D0%BE%D0%B2%D0%B0_(%D0%92.%D0%A4._%D0%93%D0%B0%D0%B3%D0%B0%D1%80%D0%B8%D0%BD%D0%BE%D0%B9).jpg",
+          "pixels": [
+            5472,
+            3648
+          ],
+          "sha1": "72898cf029c8794e0a001b568cd9b9a7e0fda188",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1101399": {
+      "osmQid": "Q5369699",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:St._Petersburg,_German_Embassy.jpg",
+          "pixels": [
+            4000,
+            1979
+          ],
+          "sha1": "3858245e9ceb7842f1424bb41b62d1a11d894168",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:P3311",
+          "page": "https://commons.wikimedia.org/wiki/File:Botschaft_Petersburg_riss.jpg",
+          "pixels": [
+            858,
+            575
+          ],
+          "sha1": "13129f42c632e76f0fee64b294805f52fff67944",
+          "license": "Public domain",
+          "scope": "plan"
+        }
+      ]
+    },
+    "r1101405": {
+      "osmQid": "Q4165348",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:St._Petersburg,_Myatlevs%27_house.jpg",
+          "pixels": [
+            4000,
+            1575
+          ],
+          "sha1": "8b54598f0c643afd2d0f3c268b3865cdc4995320",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1102506": {
+      "osmQid": "Q121317499",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:989._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3._%D0%9F%D0%BE%D1%87%D1%82%D0%B0%D0%BC%D1%82%D1%81%D0%BA%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0,_9.jpg",
+          "pixels": [
+            3060,
+            2295
+          ],
+          "sha1": "6ea007fd2355ff6591da4c9054d98eae17244690",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P8592",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9F%D0%BE%D1%87%D1%82%D0%B0%D0%BC%D1%82%D1%81%D0%BA%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83_(2).jpg",
+          "pixels": [
+            2957,
+            3948
+          ],
+          "sha1": "486658cddca782b6c7ad586ec5fccbec870b137c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9_%D0%BF%D0%BE%D1%87%D1%82%D0%B0%D0%BC%D1%82_%D1%81_%D0%B0%D1%80%D0%BA%D0%BE%D0%B9.jpg",
+          "pixels": [
+            1500,
+            1000
+          ],
+          "sha1": "93fc1646267a3fc1f73356ad17ceeb70ad5d19ed",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1102512": {
+      "candidateQid": "Q124613934",
+      "point": [
+        30.299148,
+        59.931775
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:1113._St._Petersburg._Pochtamtskaya_street,_15.jpg",
+          "pixels": [
+            3070,
+            2302
+          ],
+          "sha1": "ab6435f16f42b6e12b85531f212e071e261498c2",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r112183": {
+      "candidateQid": "Q100319985",
+      "point": [
+        30.305843,
+        59.937873
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%B4%D0%BC%D0%B8%D1%80%D0%B0%D0%BB%D1%82%D0%B5%D0%B9%D1%81%D0%BA%D0%B0%D1%8F_%D0%BD%D0%B0%D0%B1._12-14.jpg",
+          "pixels": [
+            3042,
+            2266
+          ],
+          "sha1": "f3bf4d79581de55e9a9ffbcd8f8295ee596b30a9",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r11284410": {
+      "osmQid": "Q3287172",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Konnogvardeysky_manege_in_SPB.jpg",
+          "pixels": [
+            3600,
+            2300
+          ],
+          "sha1": "b0748f8f0c6ae28659840532354ac368ff6acb9c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1147588": {
+      "osmQid": "Q3052597",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BD%D1%8B%D0%B9_%D0%B4%D0%B2%D0%BE%D1%80_%D0%A1%D0%9F%D0%B1.jpg",
+          "pixels": [
+            4912,
+            3264
+          ],
+          "sha1": "08f081f0bf0e11089b841ee4b397f130c9237ee5",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r11763697": {
+      "osmQid": "Q404571",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Nevsky_various_02.jpg",
+          "pixels": [
+            3799,
+            2000
+          ],
+          "sha1": "fdc023355c3e0046610bdbc00600a94bbecf0aa1",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:SP_KazanskyCathedral_2370.jpg",
+          "pixels": [
+            8171,
+            3429
+          ],
+          "sha1": "844954cf2e9c6839edc38b2ae1547fc9ac68e350",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Kazan_Cathedral_(5845855200).jpg",
+          "pixels": [
+            3018,
+            2001
+          ],
+          "sha1": "58f7eaa6814b44e50477dcee7585021c5a04bee7",
+          "license": "CC BY 2.0",
+          "terms": "https://creativecommons.org/licenses/by/2.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:The_Florentine_gate._Kazan_cathedral.jpg",
+          "pixels": [
+            7360,
+            4912
+          ],
+          "sha1": "9bbd1f7ecb932ae428d4b4c7e469baae8a418371",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1202918": {
+      "osmQid": "Q3345111",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Hermitage_Atlantes.jpg",
+          "pixels": [
+            4000,
+            3000
+          ],
+          "sha1": "7d13b5c01184ba2d7062c3e3f12ea69afd719bd6",
+          "license": "CC BY-SA 2.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Klenze_Hermitage_(Side_view).jpg",
+          "pixels": [
+            3648,
+            2736
+          ],
+          "sha1": "1a3653c56a0c7f37d475ed0b0883a0b16fd7773b",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:New_Hermitage_Building_and_First_Zimny_bridge.jpg",
+          "pixels": [
+            2560,
+            1920
+          ],
+          "sha1": "bd20fb5df728b6728bab37a774350d3b4aa449aa",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Plan_of_the_New_Hermitage,_1839.jpg",
+          "pixels": [
+            450,
+            282
+          ],
+          "sha1": "0da563e925a922a9c7ead6674a1c3cf35762572c",
+          "license": "Public domain",
+          "scope": "plan"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:NewHermitage.jpg",
+          "pixels": [
+            2592,
+            1944
+          ],
+          "sha1": "be0496368945efeea515a3cd440456211f170192",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1251285": {
+      "candidateQid": "Q129101510",
+      "point": [
+        30.309993,
+        59.933104
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%91._%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_37_01.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "acbc9a759173c537e4ab8ab6d2ecb9a5b2c885ff",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1265666": {
+      "candidateQid": "Q124101030",
+      "point": [
+        30.310442,
+        59.933311
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Strachobovo_House_(5072004730).jpg",
+          "pixels": [
+            4032,
+            3024
+          ],
+          "sha1": "5b900635534f3d503ee9181784d722d2a883a9a0",
+          "license": "CC BY-SA 2.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+        }
+      ]
+    },
+    "r1268113": {
+      "osmQid": "Q124257293",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:522._St._Petersburg._Nevsky_Prospect,_23.jpg",
+          "pixels": [
+            3003,
+            2220
+          ],
+          "sha1": "63e894104eccbcabe8950e4e85f92621fdd18d8a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_23.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "9282dbb9c41a88d8666aedcfdefe1cd7866c6ca5",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1268114": {
+      "osmQid": "Q4165338",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Sankt-Pet%C4%9Brburg_134.jpg",
+          "pixels": [
+            2112,
+            2816
+          ],
+          "sha1": "c63bfcbd19d2c41462dbd96ca60703b3789acdda",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:520._St._Petersburg._Nevsky_Prospect,_21.jpg",
+          "pixels": [
+            3052,
+            2289
+          ],
+          "sha1": "21194c18f26d19e966c2c2b0db981fcf2430cbe9",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D1%80%D0%B3%D0%BE%D0%B2%D1%8B%D0%B9_%D0%94%D0%BE%D0%BC_%D0%9C%D0%B5%D1%80%D1%82%D0%B5%D0%BD%D1%81%D0%B0.jpg",
+          "pixels": [
+            2048,
+            1536
+          ],
+          "sha1": "8f5cad61395f64485da8f69c7b9f628a67bc0169",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%9C%D0%B5%D1%80%D1%82%D0%B5%D0%BD%D1%81%D0%B0,_%D0%B4%D0%B5%D1%82%D0%B0%D0%BB%D0%B8_01.jpg",
+          "pixels": [
+            4896,
+            3672
+          ],
+          "sha1": "d274848ec6fcfa15d4b7ac29988c98da244352f4",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%9C%D0%B5%D1%80%D1%82%D0%B5%D0%BD%D1%81%D0%B0,_%D0%B4%D0%B5%D1%82%D0%B0%D0%BB%D0%B8_02.jpg",
+          "pixels": [
+            3672,
+            4896
+          ],
+          "sha1": "176e2a8a5b7dbcb12cb67a70a8943a96232dc04e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1268115": {
+      "candidateQid": "Q124257225",
+      "point": [
+        30.32128,
+        59.93553
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:527._St._Petersburg._Nevsky_Prospekt,_19.jpg",
+          "pixels": [
+            2974,
+            2015
+          ],
+          "sha1": "fb9dfb1f635e4b17ebb1a399c052e428786c6d53",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_19.jpg",
+          "pixels": [
+            1728,
+            2592
+          ],
+          "sha1": "8c63eba545eb1364ae18b516fd22f465a6485932",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1374229": {
+      "osmQid": "Q2269810",
+      "withheld": "shared-entity"
+    },
+    "r1385597": {
+      "candidateQid": "Q137381906",
+      "point": [
+        30.316574,
+        59.934616
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%91._%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F_18_1.JPG",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "7afb760900f58ec019bf0bc35c81e28fc9cc1139",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1390871": {
+      "osmQid": "Q4278844",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Lomonosova_st_Sankt-Peterburg_3631.jpg",
+          "pixels": [
+            2272,
+            1704
+          ],
+          "sha1": "f82be7808746205be1b234c55bcb71b53a21ed5d",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        }
+      ]
+    },
+    "r1403915": {
+      "candidateQid": "Q119247263",
+      "point": [
+        30.3,
+        59.9341
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BD%D0%BD%D0%BE%D0%B3%D0%B2%D0%B0%D1%80%D0%B4%D0%B5%D0%B9%D1%81%D0%BA%D0%B8%D0%B9,_7_06.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "eb3bef0156b58c22593d3a8da62332c3c904d233",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1410730": {
+      "candidateQid": "Q3289962",
+      "point": [
+        30.327222222,
+        59.9425
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Round_Market_SPB.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "9964de678f9929d9f5259fd97414acc807126c45",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1421498": {
+      "candidateQid": "Q4186634",
+      "point": [
+        30.324974,
+        59.943471
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:1565._St._Petersburg._Millionnaya_Street,_6.jpg",
+          "pixels": [
+            4798,
+            3177
+          ],
+          "sha1": "9f80f0164abaecd78fc6f5d33bad5f6d0224ff11",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1435420": {
+      "osmQid": "Q1788123",
+      "candidateQid": "Q29479197",
+      "point": [
+        30.319668,
+        59.943404
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_09.jpg",
+          "pixels": [
+            3544,
+            2463
+          ],
+          "sha1": "aa5bfede07d6b6952aa9ab47dfa36c4a988f92da",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1435535": {
+      "osmQid": "Q4186635",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_11.jpg",
+          "pixels": [
+            3338,
+            2585
+          ],
+          "sha1": "6e7fb4176d40860325aaafb5bc84d71135619398",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B2%D0%BE%D1%80%D1%86%D0%BE%D0%B2%D0%B0%D1%8F_30.JPG",
+          "pixels": [
+            3596,
+            2836
+          ],
+          "sha1": "2b7b6791209ad701275a990bd4b17bdf58d22973",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B2%D0%BE%D1%80%D1%86%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BD%D0%B0%D0%B1_30.JPG",
+          "pixels": [
+            2580,
+            2700
+          ],
+          "sha1": "80d0a24eea3dffad718d27162e0327c3d0e2d158",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%A4._%D0%9C._%D0%A1%D0%BA%D0%BB%D1%8F%D0%B5%D0%B2%D0%B0,_%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D1%8B%D0%B9_%D0%B2%D1%85%D0%BE%D0%B4.jpg",
+          "pixels": [
+            3377,
+            4503
+          ],
+          "sha1": "73e231e062664cb023bbfc8ba9ee4bae8ca8c462",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%A4._%D0%9C._%D0%A1%D0%BA%D0%BB%D1%8F%D0%B5%D0%B2%D0%B0.jpg",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "492c84e9b48d7e3e4de8d33c13d7ba98c7b20264",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1436618": {
+      "files": [
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Moyka-12.jpg",
+          "pixels": [
+            4000,
+            2649
+          ],
+          "sha1": "4c2cbc4667086857f08efe8ee24d3c06b088167a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1440164": {
+      "candidateQid": "Q129016039",
+      "point": [
+        30.320711111,
+        59.937630555
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:3331._St._Petersburg._Embankment_Moika,_38.jpg",
+          "pixels": [
+            3625,
+            2332
+          ],
+          "sha1": "563cb278ea34a470fd929ef700a3bc9c806544b4",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1448947": {
+      "osmQid": "Q4165522",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:DLT_Department_Store_01.jpg",
+          "pixels": [
+            3529,
+            2337
+          ],
+          "sha1": "04f65a823d360ad81aecc4ac1c2f1fa920d45a1e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1453434": {
+      "candidateQid": "Q118129213",
+      "point": [
+        30.314444,
+        59.936932
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:006._Saint_Petersburg._Nevsky_Prospekt,_6.jpg",
+          "pixels": [
+            2955,
+            2205
+          ],
+          "sha1": "bcbe59d16217ca7a0e25208ae37d9c8f044654ad",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_6.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "fad50f294fdaad521d040552b96be516c784853d",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1453595": {
+      "osmQid": "Q2388897"
+    },
+    "r1502547": {
+      "osmQid": "Q1930409",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_MichaelPalace.jpg",
+          "pixels": [
+            4510,
+            2042
+          ],
+          "sha1": "1931f57d5a5fc369516c94d3004dccdd95a3e2b7",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1502548": {
+      "osmQid": "Q2334387",
+      "candidateQid": "Q118434295",
+      "point": [
+        30.328703,
+        59.937905
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_MichaelTheatre.jpg",
+          "pixels": [
+            4347,
+            2236
+          ],
+          "sha1": "fa4040abdb4894b863d195c04ac24f1beb426389",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%9F%D0%B1._%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2_%D0%BF%D0%BB.,_1.JPG",
+          "pixels": [
+            2721,
+            2040
+          ],
+          "sha1": "6e7eb4e00047a2c6bc16aa576156b48052d0d712",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1502552": {
+      "osmQid": "Q4165299",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Iskusstv_5.jpg",
+          "pixels": [
+            3729,
+            2434
+          ],
+          "sha1": "0d6f4ccf4e4b333259149f86bb8ed026a935cf98",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1502675": {
+      "osmQid": "Q120135438",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:263._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3._%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D0%98%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2,_4.jpg",
+          "pixels": [
+            3025,
+            2269
+          ],
+          "sha1": "5936e8a0a239a487ce86825c5e548d755fb9dcfd",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1517636": {
+      "osmQid": "Q124540146",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:723._St._Petersburg._Fontanka_Embankment,_55.jpg",
+          "pixels": [
+            3022,
+            2266
+          ],
+          "sha1": "0db43aa0a2852d8ad5ee958ffd1cc79b106ba64a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:Fontanka_river_embankment_55_2015-07_1435965161.JPG",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "91952ba603f29996eb6d61e0e5ef4b771861ef29",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "r1530755": {
+      "osmQid": "Q1592900",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Sankt-Peterburg_2012_4657.jpg",
+          "pixels": [
+            2272,
+            1704
+          ],
+          "sha1": "47b71fc568c2b316124fcbc9b580b5dedcc032ef",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1530759": {
+      "osmQid": "Q1981482",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Library_of_the_Russian_Academy_of_Sciences_02.jpg",
+          "pixels": [
+            4000,
+            2649
+          ],
+          "sha1": "b9b44dea27ab998ff64344aa956f3ed40e69c405",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r15746145": {
+      "osmQid": "Q4507579",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:San_Pietroburgo-tempietto.jpg",
+          "pixels": [
+            2592,
+            1944
+          ],
+          "sha1": "2f2018b3fa345b23a189f5a15f0670f3469311bb",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Iverskaya_Chapel_and_Sacristy_in_Saint_Petersburg_(May_2026).jpg",
+          "pixels": [
+            5230,
+            3283
+          ],
+          "sha1": "2ebc087d951d1faa897933ba0c1507a739138f54",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r1604296": {
+      "osmQid": "Q2269810",
+      "withheld": "shared-entity"
+    },
+    "r16655507": {
+      "osmQid": "Q968295",
+      "candidateQid": "Q118129226",
+      "point": [
+        30.33785,
+        59.93422
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Eliseevs%27_House_SPB_01.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "9f885b028156eb769e99caed2d41fa32900cb6b8",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Eliseevsky_shop_in_Saint_Petersburg_(May_2026).jpg",
+          "pixels": [
+            3328,
+            3863
+          ],
+          "sha1": "03afe78d9393cf0854ff8f499b0bb0be2276201e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:3_%22%D0%95%D0%BB%D0%B8%D1%81%D0%B5%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%22.JPG",
+          "pixels": [
+            4489,
+            3016
+          ],
+          "sha1": "70d571959e680545fd327ac4d4c5578c4e8c6c31",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r16774540": {
+      "osmQid": "Q382133",
+      "candidateQid": "Q118129295",
+      "point": [
+        30.329381,
+        59.934509
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Sankt-Pet%C4%9Brburg_215.jpg",
+          "pixels": [
+            2112,
+            2816
+          ],
+          "sha1": "2cdd6a44547407a7a145502294d6816ff5904939",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:City_Duma_Tower_in_Saint_Petersburg_(1).jpg",
+          "pixels": [
+            5461,
+            3641
+          ],
+          "sha1": "85495faed6b4cdd1983fdbec240dda01814367cd",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D1%83%D0%BC%D0%B001.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "04ba39271b096f5a163eb9f27b056da85a666f0d",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r17343294": {
+      "osmQid": "Q3361196",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_06.jpg",
+          "pixels": [
+            3602,
+            2275
+          ],
+          "sha1": "6f92ca9dde79d7bfc0ebc7152d96694663c00859",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r1930011": {
+      "osmQid": "Q21638978",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_25.jpg",
+          "pixels": [
+            3456,
+            2304
+          ],
+          "sha1": "d401653585fa58b567cf3e91b0a9850df0f256ff",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r19710429": {
+      "osmQid": "Q4398576",
+      "withheld": "shared-entity",
+      "candidateQid": "Q117319956",
+      "point": [
+        30.30496,
+        59.94465
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D0%BA%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D0%B0_3.jpg",
+          "pixels": [
+            1920,
+            2560
+          ],
+          "sha1": "a3424a81e55b94b37c5f4360de2a1f84649dccdf",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r19826133": {
+      "osmQid": "Q117319961",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Sankt-Pet%C4%9Brburg_012.jpg",
+          "pixels": [
+            2816,
+            2112
+          ],
+          "sha1": "ae8aeb230870480d07938b5147e52d2a7e4cc57b",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        }
+      ]
+    },
+    "r2000648": {
+      "osmQid": "Q907366",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:00_3043_Column_of_Alexander_-_Palace_Square_in_Saint_Petersburg.jpg",
+          "pixels": [
+            2133,
+            3200
+          ],
+          "sha1": "9f9206144039a57677db2840ad28d805a235fd33",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P4291",
+          "page": "https://commons.wikimedia.org/wiki/File:Palace_Square_and_Column_of_Alexander_I,_Saint_Petersburg,_Russia.jpg",
+          "pixels": [
+            3072,
+            2048
+          ],
+          "sha1": "3660644f0de2f0a6a4938da0236eab0316e3098e",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "r2001070": {
+      "osmQid": "Q1229016",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Mariinsky_Palace_in_Saint_Petersburg_(May_2026)_-_1.jpg",
+          "pixels": [
+            5933,
+            2203
+          ],
+          "sha1": "21246ca5551f23a292855f459e145f16759c3eda",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:St_Petersburg,_Mariinskiy_Palace.jpg",
+          "pixels": [
+            3810,
+            2188
+          ],
+          "sha1": "7c521da7b3aadc854d4e4d83ae087e19494751c5",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r20269372": {
+      "candidateQid": "Q118129118",
+      "point": [
+        30.3163,
+        59.936736
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_14.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "0d735b67c71f24fbccdd121713ec6b1f7b481e48",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Prospect_14,_Saint_Petersburg.jpg",
+          "pixels": [
+            2598,
+            1732
+          ],
+          "sha1": "0835ea66d32952bab414a9027e69dc6093a6c2ee",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "r20269374": {
+      "candidateQid": "Q118129117",
+      "point": [
+        30.315217,
+        59.936849
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:010._Saint_Petersburg._Nevsky_Prospekt,_10.jpg",
+          "pixels": [
+            3070,
+            2302
+          ],
+          "sha1": "06d710527be6a8243c3df6e772ec341709ac1a49",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Newskij_10.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "7d2dc7ef54049e0ceede44650040651307c0d82d",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_10.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "18d3edb8b8e4a24c833b861dfd8e06d21852def2",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%9E.%D0%AD._%D0%92%D0%B5%D0%B9%D0%BC%D0%B0%D1%80%D0%B0_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_10_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_01.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "8e09a817d1749ca547d1aefda77483a4e4b391f8",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80._10_(1).jpg",
+          "pixels": [
+            3366,
+            5984
+          ],
+          "sha1": "ea9f08694e1d3fafe072b6e43c57303d7db4296e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r20269375": {
+      "candidateQid": "Q118129096",
+      "point": [
+        30.315683,
+        59.93683
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D1%84%D0%B8%D1%80%D0%BC%D1%8B_%C2%AB%D0%98._%D0%92._%D0%AE%D0%BD%D0%BA%D0%B5%D1%80_%D0%B8_%D0%9A%D0%BE%C2%BB,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80.,12.jpg",
+          "pixels": [
+            4320,
+            3240
+          ],
+          "sha1": "626e91a85fb96226346394bd1ecb536a70409e74",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:DSC06432_2006_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82,_12,_%D0%94%D0%BE%D0%BC_%D1%84%D0%B8%D1%80%D0%BC%D1%8B_%C2%AB%D0%98.%D0%92._%D0%AE%D0%BD%D0%BA%D0%B5%D1%80_%D0%B8_%D0%9A%C2%B0%C2%BB.jpg",
+          "pixels": [
+            1944,
+            2592
+          ],
+          "sha1": "68d500f3cc4cc39a14fb91f366caacf6ec176443",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_12,_St._Petersburg_(5083855105).jpg",
+          "pixels": [
+            4032,
+            3024
+          ],
+          "sha1": "fe110690a0970b120cbd6fb770600d218bbb3c78",
+          "license": "CC BY-SA 2.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/2.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_12.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "8442b1f4df66830e13c80025bacc5939e49e9d6b",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D1%84%D0%B8%D1%80%D0%BC%D1%8B_%C2%AB%D0%98.%D0%92._%D0%AE%D0%BD%D0%BA%D0%B5%D1%80_%D0%B8_%D0%9A%C2%BB_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_12_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_01.jpg",
+          "pixels": [
+            3264,
+            4928
+          ],
+          "sha1": "70e5465673b1e8f5703bf692cc42fec5569a0c2d",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r20269380": {
+      "candidateQid": "Q118129116",
+      "point": [
+        30.314932,
+        59.936884
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:046._Saint_Petersburg._Nevsky_Prospekt,_8.jpg",
+          "pixels": [
+            2884,
+            2190
+          ],
+          "sha1": "c1cac6bf62910dc8959aa6b0474976c7320f2870",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Prospekt_detail_on_house_facade_N_8_Saint_Petersburg.jpg",
+          "pixels": [
+            7470,
+            5078
+          ],
+          "sha1": "5c75579844f579d14d3de44eebc5d081ea94a009",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_8.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "e1791bb397a321a0a7131c23194b1e5c37a4a16c",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%A1%D0%B0%D1%84%D0%BE%D0%BD%D0%BE%D0%B2%D1%8B%D1%85_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_8_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_01.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "643bda9f246cd5a4041cf876a1101780e6239fad",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80%D0%BE%D1%81%D0%BF.,_8.JPG",
+          "pixels": [
+            3550,
+            2663
+          ],
+          "sha1": "07e62c3ccef0b7f251f109960024cc43a833a624",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r238571": {
+      "osmQid": "Q2000542",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Saint_Michael%27s_Castle_South.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "67eacdb183a765e90abb43f1909522591de4586a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P9721",
+          "page": "https://commons.wikimedia.org/wiki/File:043._St._Petersburg._Mikhailovsky_Castle.jpg",
+          "pixels": [
+            3018,
+            2263
+          ],
+          "sha1": "56b87f54d70f9eacac15501640f44ae8d94e77a7",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P8592",
+          "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-St_Michael%27s_Castle.jpg",
+          "pixels": [
+            6981,
+            4654
+          ],
+          "sha1": "06d0f4d946aa4c796d026bd6b0e23b2700b37ef3",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BD%D1%81%D0%B0%D0%BC%D0%B1%D0%BB%D1%8C_%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_(%D0%98%D0%BD%D0%B6%D0%B5%D0%BD%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BC%D0%BA%D0%B0)_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_1.jpg",
+          "pixels": [
+            2802,
+            1855
+          ],
+          "sha1": "eea8bf505600eabf511d5ee7228598c108a7f427",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P5252",
+          "page": "https://commons.wikimedia.org/wiki/File:St._Petersburg_IMG_8361_St._Petersburg,_Russia_(26708407338).jpg",
+          "pixels": [
+            2955,
+            2030
+          ],
+          "sha1": "7ed308868c7d15066a358ac2c6b23ba2ca290699",
+          "license": "CC BY 2.0",
+          "terms": "https://creativecommons.org/licenses/by/2.0"
+        }
+      ]
+    },
+    "r2612859": {
+      "osmQid": "Q359185",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Saint_Peterburg_Russia.jpg",
+          "pixels": [
+            480,
+            640
+          ],
+          "sha1": "09bfffa667c25f81c4c540e0520f7fd2e3d131a5",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+        },
+        {
+          "via": "osm:P8592",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%90%D0%B4%D0%BC%D0%B8%D1%80%D0%B0%D0%BB%D1%82%D0%B5%D0%B9%D1%81%D1%82%D0%B2%D0%BE_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83.jpg",
+          "pixels": [
+            5272,
+            3948
+          ],
+          "sha1": "6ec5cba9430340dbfd82c8c5a5fcce5be2d222ee",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Admiralty_SPB.jpg",
+          "pixels": [
+            3700,
+            2775
+          ],
+          "sha1": "a75aec6dd0ba58e31173a8cc6e53062b79d5539d",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Admiralty_Eastern_Wing_SPB.jpg",
+          "pixels": [
+            5400,
+            3600
+          ],
+          "sha1": "601c6f326ef2bf5769a437a2ad26b57d2e89bbdb",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r2614477": {
+      "osmQid": "Q4234220",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Museo_russo,_esterno_lungo_il_canale_griboyedova.JPG",
+          "pixels": [
+            2816,
+            2112
+          ],
+          "sha1": "99b8f9af24ac2553248bcf19eec53d84fd16d928",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r270634": {
+      "osmQid": "Q4092958",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_13.jpg",
+          "pixels": [
+            4313,
+            2472
+          ],
+          "sha1": "bc8496c7d589ce83dc48e9bae6376f5ecdd57cd3",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r276237": {
+      "osmQid": "Q124099832",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%98%D0%A2%D0%9C%D0%9E._%D0%94%D0%95%D0%9C%D0%98%D0%94%D0%9E%D0%92_10.jpg",
+          "pixels": [
+            1780,
+            1156
+          ],
+          "sha1": "7fde2fe2aebcd98f0ef63f1c84ff5cec752d992e",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r2870005": {
+      "osmQid": "Q4126647",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Peter_II_Palace_in_SPB.jpg",
+          "pixels": [
+            5000,
+            2812
+          ],
+          "sha1": "0747c235c80b4442ddd41cc22fdb94135c799f19",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r2870006": {
+      "candidateQid": "Q117320659",
+      "point": [
+        30.297578,
+        59.940907
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B8%D0%BB%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80._3_01.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "dd4b1865371894747d3d8b3690cc407fa5ddeb98",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r2873195": {
+      "candidateQid": "Q60367850",
+      "point": [
+        30.332876,
+        59.934823
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Newskij_44_fasad.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "24642ec992219c2f98eddf1aad85cf01e2e43613",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:011._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3._%D0%94%D0%BE%D0%BC_%D1%81%D1%82%D1%80%D0%B0%D1%85%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE_%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%B0_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F._%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80.,_44.JPG",
+          "pixels": [
+            3271,
+            2167
+          ],
+          "sha1": "53f5988bf25b1548f34cd306fc32392fbc9a9469",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:306._St._Petersburg._Nevsky_Prospect,_44.jpg",
+          "pixels": [
+            2974,
+            2193
+          ],
+          "sha1": "6b5e02958004b4a9f36af00fa42067181f72e60e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_44.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "630de738806ce25eea6f181cc6e038d4e2609677",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r2873196": {
+      "candidateQid": "Q130384229",
+      "point": [
+        30.333551944,
+        59.93479
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Avenue_46.jpg",
+          "pixels": [
+            6200,
+            4134
+          ],
+          "sha1": "14b458ca984e0ca40abd4e071ea8a4c898b981ae",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:039._St._Petersburg._Moscow_Merchant_Bank.jpg",
+          "pixels": [
+            3023,
+            2267
+          ],
+          "sha1": "ce2573ed71b1b3251d4387e748d8a5e44c21780a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:2485._St._Petersburg._House_of_the_Moscow_Merchant_Bank.jpg",
+          "pixels": [
+            3582,
+            2256
+          ],
+          "sha1": "2b29ec4e5d6dba8c4217ac69862b6ad0d3ea5507",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Moscow_Merchant_Bank.jpg",
+          "pixels": [
+            6048,
+            8064
+          ],
+          "sha1": "5ac20d778c57ee0160c73a4c89072044070b4cf3",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r3077276": {
+      "osmQid": "Q4165325",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:The_building_of_the_Ministry_of_War_1817-1820_-_panoramio.jpg",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "05684af9a267bd5ece54d19256bd0c073dec46ad",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:image",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%9B%D0%BE%D0%B1%D0%B0%D0%BD%D0%BE%D0%B2%D0%B0-%D0%A0%D0%BE%D1%81%D1%82%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE01.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "79c00e64c63078ba81e1c9ad16e4c7b23ecb75fe",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r3084697": {
+      "osmQid": "Q4398576",
+      "withheld": "shared-entity",
+      "candidateQid": "Q117319957",
+      "point": [
+        30.30684,
+        59.94308
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BB%D0%BE%D0%BD%D0%BD%D0%B0_%D1%8E%D0%B6%D0%BD%D0%B0%D1%8F.JPG",
+          "pixels": [
+            3000,
+            4000
+          ],
+          "sha1": "7df0ce1b260fda7080bdad4cf5d0e3891c1c0aad",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r3084726": {
+      "osmQid": "Q2652905",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2017_img04_Spit_of_Vasilievsky_Island.jpg",
+          "pixels": [
+            4096,
+            2731
+          ],
+          "sha1": "c7130f8d6242bb356b0acb30652df74079829351",
+          "license": "FAL",
+          "terms": "https://artlibre.org/licence/lal/en"
+        }
+      ]
+    },
+    "r3107676": {
+      "osmQid": "Q2633715",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Astoria_Hotel_SPB.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "7e20f26a72730a20055c828f2726ec611f87a229",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r3170387": {
+      "osmQid": "Q2087411",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_Vasilievsky_Island_Twelve_Collegiums_asv2019-09.jpg",
+          "pixels": [
+            7626,
+            4766
+          ],
+          "sha1": "718f80e746870fd4ffdccf7c806a3ad5b9680eee",
+          "license": "FAL",
+          "terms": "https://artlibre.org/licence/lal/en"
+        }
+      ]
+    },
+    "r3195434": {
+      "osmQid": "Q2618766",
+      "candidateQid": "Q118129165",
+      "point": [
+        30.329095,
+        59.935632
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B8%D0%BC%D1%81%D0%BA%D0%BE-%D0%BA%D0%B0%D1%82%D0%BE%D0%BB%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D1%85%D1%80%D0%B0%D0%BC_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B9_%D0%95%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D1%8B._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2H1A5644WI.jpg",
+          "pixels": [
+            2936,
+            1786
+          ],
+          "sha1": "5c20b9cdaf3c2e1871b78984af9f0c27b13853cd",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Nevsky_various_03.jpg",
+          "pixels": [
+            2169,
+            2144
+          ],
+          "sha1": "fd46b988f279396aab9a786298fd522c67295625",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9,32-34_%D0%9A%D0%BE%D1%81%D1%82%D1%91%D0%BB_%D0%A1%D0%B2.%D0%95%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D1%8B.JPG",
+          "pixels": [
+            2560,
+            1920
+          ],
+          "sha1": "d24cb711a7cfae33e84f88d1ac23541cc4f9c2ed",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r3229838": {
+      "osmQid": "Q215423",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Saint_Isaac%27s_Cathedral_in_SPB.jpeg",
+          "pixels": [
+            3600,
+            2384
+          ],
+          "sha1": "4f086d0875773bfce8b16a8367802075afe8d6a7",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P3311",
+          "page": "https://commons.wikimedia.org/wiki/File:Plan_of_St._Isaac%27s_cathedral.png",
+          "pixels": [
+            508,
+            454
+          ],
+          "sha1": "26ca2b474df24c428efcf4f3b46b63174bbf6b43",
+          "license": "Public domain",
+          "scope": "plan"
+        },
+        {
+          "via": "osm:P9721",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%98%D1%81%D0%B0%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_18.JPG",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "3ff29ee83b7b79e5a16a1d4451099d167bc65819",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:2019-08-01-3821-Saint_Petersburg.jpg",
+          "pixels": [
+            4246,
+            2652
+          ],
+          "sha1": "ff495f3ce26f7ff8ce19f69034e0fa8409842253",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P5252",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%98%D1%81%D0%B0%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D1%81%D0%B8%D0%B9_%D0%A1%D0%BE%D0%B1%D0%BE%D1%80._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2H1A8935WI.jpg",
+          "pixels": [
+            5034,
+            3065
+          ],
+          "sha1": "760436eb2f376ab64284ba6fd4257dda7f16b729",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r3296328": {
+      "osmQid": "Q1277585",
+      "candidateQid": "Q123580854",
+      "point": [
+        30.30453,
+        59.94151
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Kunstkamera_SPB.jpg",
+          "pixels": [
+            4200,
+            2782
+          ],
+          "sha1": "5dd591705e4a2440e52e9b654a342451ba42bf26",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D1%83%D0%BD%D1%81%D1%82%D0%BA%D0%B0%D0%BC%D0%B5%D1%80%D0%B0._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2H1A5331WI.jpg",
+          "pixels": [
+            5429,
+            3487
+          ],
+          "sha1": "cbd131d5452b8a3f4008b3e7bc20448a9741153f",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r3298890": {
+      "candidateQid": "Q133819351",
+      "point": [
+        30.335572,
+        59.934503
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_52.jpg",
+          "pixels": [
+            1728,
+            1152
+          ],
+          "sha1": "03f5ed0255621effbbf97b34b71e4fc55f6c13d0",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r3298895": {
+      "candidateQid": "Q118129228",
+      "point": [
+        30.337074,
+        59.934315
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Avenue_01_(cropped).jpg",
+          "pixels": [
+            2016,
+            1603
+          ],
+          "sha1": "3c1179a2b5116434c22ff6f87ec53d59aebdff52",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r3298897": {
+      "osmQid": "Q4155909",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Italianskaja_25.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "7848974a79c43190f69b1f8e05d4c9b0f5f7b3e8",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r349265": {
+      "osmQid": "Q121519806",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:IMG_5995_St._Petersburg,_Russia_(40084329911).jpg",
+          "pixels": [
+            3042,
+            1972
+          ],
+          "sha1": "436f606404ec36f396db98f5461b704809feb9e2",
+          "license": "CC BY 2.0",
+          "terms": "https://creativecommons.org/licenses/by/2.0"
+        }
+      ]
+    },
+    "r419489": {
+      "osmQid": "Q4397987",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_NevskyPr_RNL_building_asv2019-09.jpg",
+          "pixels": [
+            6272,
+            3528
+          ],
+          "sha1": "28aa95e7f7fbeccb42ab991f350ad2d5ef6614bc",
+          "license": "FAL",
+          "terms": "https://artlibre.org/licence/lal/en"
+        }
+      ]
+    },
+    "r419768": {
+      "osmQid": "Q4165436",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_13.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "f34a400de211ce329e3f66843a0d93524a40e67e",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:801._St._Petersburg._Nevsky_Prospect,_13.jpg",
+          "pixels": [
+            2751,
+            1982
+          ],
+          "sha1": "a59d240e3d1b266b96e1eef140c8b0bb043f8e31",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky13_Morskaja9_St.Petersburg.jpg",
+          "pixels": [
+            1000,
+            673
+          ],
+          "sha1": "838dbb8c4be1c5b94723ea03ea73c332ae41e975",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Saint_Petersburg_Nevsky_13_-_Chaplins_Mansion_2016-03_1459030523.jpg",
+          "pixels": [
+            5376,
+            2688
+          ],
+          "sha1": "5357b8994d46b8c97af39d2946b8f3de55c2a1f7",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80.,_13.jpg",
+          "pixels": [
+            1743,
+            1113
+          ],
+          "sha1": "930d47243dadb430bd96fec14941b51aa1ac7a20",
+          "license": "Public domain"
+        }
+      ]
+    },
+    "r455384": {
+      "osmQid": "Q4323247",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9C%D0%B5%D0%BD%D0%B4%D0%B5%D0%BB%D0%B5%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%BB%D0%B8%D0%BD%D0%B8%D1%8F,_5_%C2%A6_%D0%91%D0%B8%D1%80%D0%B6%D0%B5%D0%B2%D0%BE%D0%B9_%D0%BF%D1%80%D0%BE%D0%B5%D0%B7%D0%B4,_2.jpg",
+          "pixels": [
+            3648,
+            2736
+          ],
+          "sha1": "cfd31638beb9c6f5a014e75ce3cc9e038235613c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r5141821": {
+      "osmQid": "Q113854316",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BF%D1%80%D0%B0%D0%BA%D1%81%D0%B8%D0%BD_%D0%BF%D0%B5%D1%80._4_01.jpg",
+          "pixels": [
+            2304,
+            3072
+          ],
+          "sha1": "b507311824e74e9b6e5af6d1895306d2ae383f49",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r6754928": {
+      "candidateQid": "Q118129182",
+      "point": [
+        30.337957,
+        59.932818
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BD%D0%B8%D1%87%D0%BA%D0%BE%D0%B2_%D0%B4%D0%B2%D0%BE%D1%80%D0%B5%D1%86._%D0%AE%D0%B6%D0%BD%D1%8B%D0%B9_%D0%BF%D0%B0%D0%B2%D0%B8%D0%BB%D1%8C%D0%BE%D0%BD2.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "a044c9ac6bcd5d7139b4dd81216ab343324db8ba",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r69424": {
+      "osmQid": "Q182147",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Winter_Palace_Panorama_3.jpg",
+          "pixels": [
+            5000,
+            3000
+          ],
+          "sha1": "25299b127fa49b6dee9efc5f611e2fa15ed90871",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:00_2038_Winter_Palace_-_Hermitage_Museum_(St._Petersburg).jpg",
+          "pixels": [
+            3300,
+            2200
+          ],
+          "sha1": "3ed2f723ba5c70ad322d7196af5a3ec6ac9bc366",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P8592",
+          "page": "https://commons.wikimedia.org/wiki/File:RUS-2016-Aerial-SPB-Winter_Palace_(crop).jpg",
+          "pixels": [
+            4420,
+            2623
+          ],
+          "sha1": "8508ce638126208f00da8d936897088eb3ef1b88",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Winter_Palace_Panorama_2.jpg",
+          "pixels": [
+            5500,
+            1900
+          ],
+          "sha1": "5957997a104b1e565c28a6cf677a2c878a305df6",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Winter_Palace_Panorama_4.jpg",
+          "pixels": [
+            9000,
+            3230
+          ],
+          "sha1": "975b2b4aabeae7dc4c256674690b151a93f343c5",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r7033585": {
+      "osmQid": "Q104158991",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Adamini%27s_house_in_SPB.jpg",
+          "pixels": [
+            3200,
+            2119
+          ],
+          "sha1": "8e7823e6dc5d9aa91efe538c6046846a2cc3b01d",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:2733._St._Petersburg._Moyka_River_Embankment,_1.jpg",
+          "pixels": [
+            2945,
+            2042
+          ],
+          "sha1": "1dbcefaf6f0aae07b0d9e4e83c423792bfdba4a7",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:3021._St._Petersburg._Moyka_Embankment,_1.jpg",
+          "pixels": [
+            3505,
+            2346
+          ],
+          "sha1": "61b4032f745107191ee36157d87c462f14e8a304",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r7033586": {
+      "osmQid": "Q4207996",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Marsovo_Pole,_Fields_of_Mars_pic1.JPG",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "8cb77a8d7ff5b3375ccb0024ca0057c9aa1d7669",
+          "license": "Public domain"
+        }
+      ]
+    },
+    "r7034614": {
+      "osmQid": "Q4165443",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Newskij_30_fasad.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "f9beb3b4048fa748716d78b609cba5975e4b2005",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:2491.St._Petersburg._Nevsky_Prospekt,_30.jpg",
+          "pixels": [
+            3570,
+            2338
+          ],
+          "sha1": "7ffd163ae5fa12dc24c7faee18725a25dca9c6e0",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:2740._St._Petersburg._Nevsky_Prospect,_30.jpg",
+          "pixels": [
+            3001,
+            2231
+          ],
+          "sha1": "4098a0a632810fef4cfa35bdeb30a8e120a5429c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:278._St._Petersburg._House_of_V.V._Engelhardt.jpg",
+          "pixels": [
+            3001,
+            1892
+          ],
+          "sha1": "9b8a2fd36f80de1123ce9f2610d5a8ef6cef8baa",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "r7087428": {
+      "osmQid": "Q4165438",
+      "candidateQid": "Q118129138",
+      "point": [
+        30.318639,
+        59.936024
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Chicherin_House_1900.jpg",
+          "pixels": [
+            600,
+            368
+          ],
+          "sha1": "cbaaa430d9347ebf6b42c5b77e44c198c7247472",
+          "license": "Public domain",
+          "scope": "historical"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_15.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "276299e705323e38899650d5ac4b3c5c425f420b",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r7087430": {
+      "candidateQid": "Q118129214",
+      "point": [
+        30.315421,
+        59.936336
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:528._St._Petersburg._Nevsky_Prospect,_11.jpg",
+          "pixels": [
+            2991,
+            2243
+          ],
+          "sha1": "c483971eb9f619b2cd1387ebf1bace4c9fd39f31",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevskiy_11_2016-03_1459030587.jpg",
+          "pixels": [
+            5376,
+            2688
+          ],
+          "sha1": "302c025f6881ec0f9334f3c18339eb5c31cb1444",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_11.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "e7f54dc4cbde5f1e111caf0f11897cf3b9f01462",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "r969622": {
+      "osmQid": "Q283120",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Palace_Embankment_various_01.jpg",
+          "pixels": [
+            4044,
+            2573
+          ],
+          "sha1": "e17304b5eef35089bb946e87a7a7514588142491",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w100016301": {
+      "files": [
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D1%80%D0%BA%D0%B0_%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE_%D1%88%D1%82%D0%B0%D0%B1%D0%B0_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D1%81_%D0%BC%D0%BE%D1%82%D0%B8%D0%B2%D0%B0%D0%BC%D0%B8_%D0%B2%D0%BE%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D1%85_%D1%82%D1%80%D0%BE%D1%84%D0%B5%D0%B5%D0%B2_01.jpg",
+          "pixels": [
+            2772,
+            2772
+          ],
+          "sha1": "8492b7a5ab3b9db1dc7f02e594d891b767bdb24e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+          "scope": "relief"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D1%80%D0%BA%D0%B0_%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE_%D1%88%D1%82%D0%B0%D0%B1%D0%B0_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D1%81_%D0%BC%D0%BE%D1%82%D0%B8%D0%B2%D0%B0%D0%BC%D0%B8_%D0%B2%D0%BE%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D1%85_%D1%82%D1%80%D0%BE%D1%84%D0%B5%D0%B5%D0%B2_02.jpg",
+          "pixels": [
+            3160,
+            3992
+          ],
+          "sha1": "9b27578dad4dcb90ca42480c249216d9226befe5",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+          "scope": "relief"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D1%80%D0%BA%D0%B0_%D0%93%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B3%D0%BE_%D1%88%D1%82%D0%B0%D0%B1%D0%B0_%D0%91%D0%B0%D1%80%D0%B5%D0%BB%D1%8C%D0%B5%D1%84_%D1%81_%D0%BC%D0%BE%D1%82%D0%B8%D0%B2%D0%B0%D0%BC%D0%B8_%D0%B2%D0%BE%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D1%85_%D1%82%D1%80%D0%BE%D1%84%D0%B5%D0%B5%D0%B2_%D0%9B%D0%B5%D0%B2%D1%8B%D0%B9_2026.jpg",
+          "pixels": [
+            2901,
+            3856
+          ],
+          "sha1": "8a2f33f9e80d694222c839247fbc547250cf506e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0",
+          "scope": "relief"
+        }
+      ]
+    },
+    "w100550185": {
+      "files": [
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:14_Moika_River_Embankment.jpg",
+          "pixels": [
+            2240,
+            1680
+          ],
+          "sha1": "cc48d09efe214ad2eb4eff61d7220108273fad2d",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        }
+      ]
+    },
+    "w100613291": {
+      "files": [
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%81%D0%BE%D0%B1%D0%BD%D1%8F%D0%BA_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_%D1%80._%D0%9C%D0%BE%D0%B9%D0%BA%D0%B8_16_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_01.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "34eb5f57a8e0d3ecb294247aaeabdc4608d2148e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D1%81%D0%BE%D0%B1%D0%BD%D1%8F%D0%BA_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_%D1%80._%D0%9C%D0%BE%D0%B9%D0%BA%D0%B8_16_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_02.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "7899dc5e8cd1611137bbe2ba39171fdc064e8bdd",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w100613660": {
+      "files": [
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:212._St._Petersburg._Embankment_Moika,_18-A.jpg",
+          "pixels": [
+            2965,
+            2261
+          ],
+          "sha1": "29e655e5ef098435064002a11e9771105fbc5c4a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w100616697": {
+      "candidateQid": "Q123909315",
+      "point": [
+        30.320921,
+        59.939869
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:State_Academic_Capella_of_St._Petersburg_1886-1889_-_panoramio.jpg",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "f5ba9be1c6f6b07b19759be7f6a9425749d4c00d",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B3%D1%80%D0%B0%D0%B4%D0%B0_%D0%9F%D1%80%D0%B8%D0%B4%D0%B2%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%BF%D0%B5%D0%B2%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%B0%D0%BF%D0%B5%D0%BB%D0%BB%D1%8B_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_%D1%80._%D0%9C%D0%BE%D0%B9%D0%BA%D0%B8_20_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_01.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "c6ee08f1ea4d7fabe7bfb42a719cedfb14e0856f",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9E%D0%B3%D1%80%D0%B0%D0%B4%D0%B0_%D0%9F%D1%80%D0%B8%D0%B4%D0%B2%D0%BE%D1%80%D0%BD%D0%BE%D0%B9_%D0%BF%D0%B5%D0%B2%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B9_%D0%BA%D0%B0%D0%BF%D0%B5%D0%BB%D0%BB%D1%8B_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_%D1%80._%D0%9C%D0%BE%D0%B9%D0%BA%D0%B8_20_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3_2026_02.jpg",
+          "pixels": [
+            4928,
+            3264
+          ],
+          "sha1": "eadc94700979a81945501f7485a1f32726354094",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w102157005": {
+      "osmQid": "Q6434176",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_18.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "47bab5f5dacd6c3056ac05d89ff32d435149cc05",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:022._Saint-Petersburg._Nevsky_Prospect,_18.jpg",
+          "pixels": [
+            2918,
+            2131
+          ],
+          "sha1": "0a980d5bcc5b911fb9191213b31171fe246c9360",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:3020._St._Petersburg._Nevsky_Prospekt,_18.jpg",
+          "pixels": [
+            3315,
+            2272
+          ],
+          "sha1": "7344fbdc5f5975fdeef0476baa7c64de18649f21",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w102270881": {
+      "candidateQid": "Q126979600",
+      "point": [
+        30.325039,
+        59.938817
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:3_Malaya_Konyushennaya_str._04.jpg",
+          "pixels": [
+            2560,
+            1440
+          ],
+          "sha1": "97b83f3e50d69fc4b5bf98ee66a71047906585c7",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w102305449": {
+      "osmQid": "Q737377",
+      "candidateQid": "Q118129156",
+      "point": [
+        30.325932,
+        59.935637
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_28.jpg",
+          "pixels": [
+            5226,
+            3914
+          ],
+          "sha1": "e155cc01d7f4906b674c6917d57eaafb80dcd82a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:06091327_2006_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82,_28,_%D0%94%D0%BE%D0%BC_%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D0%B8_%C2%AB%D0%97%D0%B8%D0%BD%D0%B3%D0%B5%D1%80%C2%BB.jpg",
+          "pixels": [
+            2592,
+            1944
+          ],
+          "sha1": "702ab2afa62e0bf4407ace7c047f8351fe881105",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:065._St._Petersburg._House_of_the_company_%22Singer%22.jpg",
+          "pixels": [
+            2683,
+            1938
+          ],
+          "sha1": "5595ec001e195185fb29f88c4cb3d77f92be7d91",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:0896Fa._Saint_Petersburg._Singer_Company_House_in_the_evening.jpg",
+          "pixels": [
+            1581,
+            2086
+          ],
+          "sha1": "4568fddf004a683db0f7d08a801dc0245d69aecd",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w107544360": {
+      "candidateQid": "Q117320519",
+      "point": [
+        30.29692,
+        59.94264
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%91%D0%B8%D1%80%D0%B6%D0%B5%D0%B2%D0%B0%D1%8F_%D0%BB%D0%B8%D0%BD%D0%B8%D1%8F,_4_01.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "b90d426c961c7b2ed1868ff4339be6876f7f3ec5",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w115542092": {
+      "osmQid": "Q13668650",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Postal_Workers_House.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "029fdbcd2ca5a66a8bdd0b435099f64a6a902c5a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w123243367": {
+      "osmQid": "Q2991838",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Yusupov_Palace_on_the_Moika_River,_Saint_Petersburg.JPG",
+          "pixels": [
+            3043,
+            1972
+          ],
+          "sha1": "fdb6162fe02c1ed9596e802a83183620ee195051",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w1260440832": {
+      "candidateQid": "Q119521824",
+      "point": [
+        30.3357,
+        59.9363
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%98%D1%82%D0%B0%D0%BB%D1%8C%D1%8F%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_10,_%D0%A1%D0%B0%D0%B4%D0%BE%D0%B2%D0%B0%D1%8F_5.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "47d6205739ddf4f948cbb1291d0124cdd2c3fb5b",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w133054731": {
+      "candidateQid": "Q2651583",
+      "point": [
+        30.32569445,
+        59.93847223
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:MKon1_Kirha.jpg",
+          "pixels": [
+            1200,
+            1600
+          ],
+          "sha1": "3e8835a46751b4bee46f9697313c06abcf71d477",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w143685548": {
+      "osmQid": "Q124099737",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPb_Grivtsova18_019_9418.jpg",
+          "pixels": [
+            13167,
+            6844
+          ],
+          "sha1": "6e5e07bc6bcbd7cf11e1c64c2795c31e9f107020",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w1482920895": {
+      "osmQid": "Q4189921"
+    },
+    "w159079287": {
+      "candidateQid": "Q120450716",
+      "point": [
+        30.3369,
+        59.9459
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:4823._Summer_Garden._Coffee_House.jpg",
+          "pixels": [
+            3622,
+            2361
+          ],
+          "sha1": "597ccc45459544b4e10aa6b0b1c1f0a16ac8320c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w159079293": {
+      "candidateQid": "Q120450530",
+      "point": [
+        30.335677,
+        59.946388
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B0%D0%B9%D0%BD%D1%8B%D0%B9_%D0%B4%D0%BE%D0%BC%D0%B8%D0%BA._2.jpg",
+          "pixels": [
+            4989,
+            3290
+          ],
+          "sha1": "ba245e534263c772b68a2a560debe6e719c677bd",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w216655164": {
+      "osmQid": "Q975426",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Menshikov_Palace_in_SPB.jpg",
+          "pixels": [
+            3200,
+            1961
+          ],
+          "sha1": "05f5ebbdb970d7cf3ef8f63c6776f79169d912ba",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w222751438": {
+      "osmQid": "Q4321920",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%BE%D0%B2%D0%B0%D1%8F_%D1%81%D1%86%D0%B5%D0%BD%D0%B0_%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%82%D0%B5%D0%B0%D1%82%D1%80%D0%B0_01.jpg",
+          "pixels": [
+            3072,
+            1870
+          ],
+          "sha1": "f88f5f072079a75b36fe9db020c68dfca2a148a6",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w232457517": {
+      "osmQid": "Q123906577",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPb_Sadovaya21a_020_6344.jpg",
+          "pixels": [
+            4000,
+            4588
+          ],
+          "sha1": "cfc0691101921118912b7030c6bc4adca902928e",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w235984453": {
+      "osmQid": "Q1058832",
+      "candidateQid": "Q122932346",
+      "point": [
+        30.334319,
+        59.937897
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Sankt-Pet%C4%9Brburg_119.jpg",
+          "pixels": [
+            2816,
+            2112
+          ],
+          "sha1": "4e2590289f9eafd58f17622999dd422e17fb2c3c",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%AD%D1%82%D0%BD%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_(%D0%A1%D0%9F%D0%91).jpg",
+          "pixels": [
+            1024,
+            683
+          ],
+          "sha1": "7c27241503081516fe88be87fcac7e41f67978eb",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        }
+      ]
+    },
+    "w259899296": {
+      "osmQid": "Q4480731",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:A.I._Herzen_Russian_State_Pedagogical_University,_view_of_the_Geography_Faculty_on_a_winter_evening_from_the_Moika_River.jpg",
+          "pixels": [
+            4608,
+            3456
+          ],
+          "sha1": "c2b733e6579ec7f1ac107d92855fbaf17a15d122",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28566714": {
+      "osmQid": "Q4345832",
+      "candidateQid": "Q117320622",
+      "point": [
+        30.30292,
+        59.94084
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Sankt_Petersburg_-_Akademie_der_Wissenschaften_(Aufriss_1741).jpg",
+          "pixels": [
+            2000,
+            1498
+          ],
+          "sha1": "679d9e02c21bc04adf04d853500f6c8d988b090e",
+          "license": "Public domain",
+          "scope": "historical"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Russian_Academy_of_Sciences_SPB.jpg",
+          "pixels": [
+            4200,
+            2780
+          ],
+          "sha1": "b9f9c9640ab58434a0d3537caff742ac581dced7",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28566721": {
+      "osmQid": "Q1024181",
+      "candidateQid": "Q121301056",
+      "point": [
+        30.30129,
+        59.94482
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_Vasilievsky_Island_Pushkin_House_asv2019-09_img10.jpg",
+          "pixels": [
+            4784,
+            3588
+          ],
+          "sha1": "5551a59e7bc83747c34f785a38cf8f72b79776a5",
+          "license": "FAL",
+          "terms": "https://artlibre.org/licence/lal/en"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_%D0%9C%D0%B0%D0%BA%D0%B0%D1%80%D0%BE%D0%B2%D0%B0_4_%D1%86%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%BC.jpg",
+          "pixels": [
+            6000,
+            4000
+          ],
+          "sha1": "9edc0a859076f7ea464d00445bbb9a4af3518c02",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28567239": {
+      "candidateQid": "Q117320627",
+      "point": [
+        30.300255,
+        59.940244
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A0%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D1%84%D0%BB%D0%B8%D0%B3%D0%B5%D0%BB%D1%8C02.jpg",
+          "pixels": [
+            3024,
+            2268
+          ],
+          "sha1": "dd0faae84cc49292314e0bb43e44ba338fcfe414",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28567241": {
+      "candidateQid": "Q117320620",
+      "point": [
+        30.298243,
+        59.939383
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%BB%D0%B8%D0%B3%D0%B5%D0%BB%D1%8C_%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B3%D0%BE_%D0%BA%D0%B0%D0%B4%D0%B5%D1%82%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BA%D0%BE%D1%80%D0%BF%D1%83%D1%81%D0%B0._%D0%A3%D0%BD%D0%B8%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%82%D0%B5%D1%82%D1%81%D0%BA%D0%B0%D1%8F_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F,_13,_%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3.jpg",
+          "pixels": [
+            5120,
+            3413
+          ],
+          "sha1": "ff9d13f4acb23518be9fcbd71430e8cb9bf5539d",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28567258": {
+      "candidateQid": "Q117320625",
+      "point": [
+        30.298611,
+        59.940916
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B5%D0%B4%D0%B5%D0%BF%D0%BE%D0%BC08.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "457be37136afd6eeca75788626c32f9b11865c68",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28893849": {
+      "osmQid": "Q1186567",
+      "candidateQid": "Q4189901",
+      "point": [
+        30.336313888,
+        59.931775
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Alexandrinsky_Theatre.jpg",
+          "pixels": [
+            3400,
+            2255
+          ],
+          "sha1": "2751f0a6d9d17e0042161787ea63ff089eb572ee",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w28966446": {
+      "osmQid": "Q215208",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%BE%D0%B1%D0%BE%D1%80_%D0%92%D0%BE%D1%81%D0%BA%D1%80%D0%B5%D1%81%D0%B5%D0%BD%D0%B8%D1%8F_%D0%A5%D1%80%D0%B8%D1%81%D1%82%D0%BE%D0%B2%D0%B0_1.jpg",
+          "pixels": [
+            2492,
+            3738
+          ],
+          "sha1": "4e58de63d1eaf329b83b893369af6dd5499418ea",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:P8592",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2017_img47_Church_on_the_Blood.jpg",
+          "pixels": [
+            4324,
+            2883
+          ],
+          "sha1": "3d121c7801b66c1d6df02e0e400cf6ceded0ea30",
+          "license": "FAL",
+          "terms": "https://artlibre.org/licence/lal/en"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:Church_of_the_Saviour_on_Spilled_Blood,_St_Petersburg,_Russia.jpg",
+          "pixels": [
+            4562,
+            3042
+          ],
+          "sha1": "e7a7ee24ce9ef0fbe26b82de9e81213a047a2678",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "osm:P5252",
+          "page": "https://commons.wikimedia.org/wiki/File:Church_of_the_Saviour_on_the_Blood.jpg",
+          "pixels": [
+            1920,
+            1440
+          ],
+          "sha1": "3241a632e7568b213fdbc46d702ec61e0b00985c",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w30325555": {
+      "osmQid": "Q6840724",
+      "candidateQid": "Q117320673",
+      "point": [
+        30.298797,
+        59.945015
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A4%D0%B0%D0%BA%D1%83%D0%BB%D1%8C%D1%82%D0%B5%D1%82_%D0%BF%D1%81%D0%B8%D1%85%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8_%D0%A1%D0%9F%D0%B1%D0%93%D0%A3.jpg",
+          "pixels": [
+            2288,
+            1712
+          ],
+          "sha1": "15c997dffb7af23f90dee2b81e13b81cad4cf75c",
+          "license": "Public domain"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_%D0%9C%D0%B0%D0%BA%D0%B0%D1%80%D0%BE%D0%B2%D0%B0_%D0%B4%D0%BE%D0%BC_6.jpg",
+          "pixels": [
+            1920,
+            1440
+          ],
+          "sha1": "2c6aff11aef9679c77f3c3a55a7f8981d043bc49",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w30353982": {
+      "osmQid": "Q66088256",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:4825._Rossi_Pavilion_in_Mikhailovsky_Garden.jpg",
+          "pixels": [
+            3587,
+            2337
+          ],
+          "sha1": "9f069f2fea0e5eee2bb1c79b204feb93223a0d29",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w309796655": {
+      "osmQid": "Q2622043",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:L%27ermitage_-_Edifici_Estat_Major_des_de_pla%C3%A7a_interior.jpg",
+          "pixels": [
+            2592,
+            1944
+          ],
+          "sha1": "682ff0b2b3c9a238e2cdd4c837568e0f710b216b",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "osm:P3451",
+          "page": "https://commons.wikimedia.org/wiki/File:Palace_Square_at_night,_Saint_Petersburg,_Russia.jpg",
+          "pixels": [
+            3072,
+            2048
+          ],
+          "sha1": "b32e121c90cc74c78f2a9dcdd2ff5eb431447d75",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "w33112677": {
+      "osmQid": "Q4155886",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%B4%D0%BC%D0%B8%D1%80%D0%B0%D0%BB%D1%82%D0%B5%D0%B9%D1%81%D0%BA%D0%B0%D1%8F_%D0%BD%D0%B0%D0%B1._8_05.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "0570650ca7ab28f1c8574d19129f0a740fc23768",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w41289421": {
+      "candidateQid": "Q17341654",
+      "point": [
+        30.317323,
+        59.939965
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Guards_Corps_Headquarters_SPB.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "03f48676a885b89ddeeb6ada42fc457999256554",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Guards_Corps_Headquarters_building_Alessandro_Brullo_Saint_Petersburg.jpg",
+          "pixels": [
+            9384,
+            5087
+          ],
+          "sha1": "7cd7af0dfba92c4dd48603472d693da2fd04c811",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:0678Cc._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3._%D0%A8%D1%82%D0%B0%D0%B1_%D0%93%D0%B2%D0%B0%D1%80%D0%B4%D0%B5%D0%B9%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%88%D1%82%D0%B0%D0%B1%D0%B0.jpg",
+          "pixels": [
+            2635,
+            1964
+          ],
+          "sha1": "26efc1dbdb141067cef93a34b5d18e3de5488f28",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:3019._St._Petersburg._Palace_Square,_2-4.jpg",
+          "pixels": [
+            3407,
+            2081
+          ],
+          "sha1": "723ab566238b37deab12b884de3e8130ad1b0771",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w420392075": {
+      "candidateQid": "Q131671328",
+      "point": [
+        30.327937,
+        59.934936
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_27b.jpg",
+          "pixels": [
+            2583,
+            2041
+          ],
+          "sha1": "9f98030ff0e436f5b7b2f00a8c52b9acce5299e5",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w497324213": {
+      "osmQid": "Q2165080",
+      "withheld": "coordinate-mismatch"
+    },
+    "w49861780": {
+      "osmQid": "Q1991154",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Angleter.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "e8ed8dce438d163cf955cb60c1ddca8b769730ba",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w51133428": {
+      "osmQid": "Q118129218",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_26.jpg",
+          "pixels": [
+            4807,
+            3600
+          ],
+          "sha1": "b0489713ef7ae65f92d70c8117127e972e60bac1",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w52153150": {
+      "osmQid": "Q19906381"
+    },
+    "w60146985": {
+      "osmQid": "Q118129293"
+    },
+    "w60146989": {
+      "osmQid": "Q21639014",
+      "files": [
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_24.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "08b2634d5df6b9decce8ae4fb92d49d2dca975d3",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_24.jpg",
+          "pixels": [
+            3024,
+            2271
+          ],
+          "sha1": "367a7e14ee6622f96e9c2843551e164c5167fa9f",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w60147557": {
+      "candidateQid": "Q131671332",
+      "point": [
+        30.32658,
+        59.934532
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:2525._St._Petersburg._Griboedov_Canal_Embankment,_20.jpg",
+          "pixels": [
+            3566,
+            2348
+          ],
+          "sha1": "4ab9406f7ad82abedb9e9b5d0f0d56af815139bd",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w60203061": {
+      "osmQid": "Q2495087",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Passage_Department_Store_1.jpg",
+          "pixels": [
+            3700,
+            2451
+          ],
+          "sha1": "a3f6a64fbc5d9173893fb7b94c485ebf835451b9",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w60203065": {
+      "candidateQid": "Q118129092",
+      "point": [
+        30.331272,
+        59.935296
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky38.jpg",
+          "pixels": [
+            2592,
+            1944
+          ],
+          "sha1": "61d733c128f08c6925ad053bbb5791e96d499e27",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevskij_38_fasad.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "9c77747a5cdf0b42258dcb527a06e220d4c9464b",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevskiy_38_ot_ugla.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "66e55bdf87b5a04803ebd7b7d4c3019028694b29",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:207._Saint-_Petersburg._Nevsky_Prospekt,_38.jpg",
+          "pixels": [
+            3034,
+            2275
+          ],
+          "sha1": "dcc0bf8bea6746b216a2f158e39521aeec9b6aca",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w60203073": {
+      "osmQid": "Q2013364",
+      "candidateQid": "Q118129191",
+      "point": [
+        30.332313,
+        59.935357
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82_(3).jpg",
+          "pixels": [
+            4899,
+            3245
+          ],
+          "sha1": "7bd73767297b83c32528d153dcbef9194e431e88",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Saint_Catherine%27s_Armenian_Church,_St_Petersburg,_Russia.jpg",
+          "pixels": [
+            6000,
+            4000
+          ],
+          "sha1": "da0a965e046db2fe336dee37a8a75d6d8576b6a8",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w60203074": {
+      "candidateQid": "Q118129190",
+      "point": [
+        30.332431,
+        59.93489
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:012._%D0%96%D0%B8%D0%BB%D0%BE%D0%B9_%D0%B4%D0%BE%D0%BC._%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80.,_42.JPG",
+          "pixels": [
+            3421,
+            2265
+          ],
+          "sha1": "7bf8b3a4e1c6580a7bcfd28351ce8c768504eb34",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w60203081": {
+      "candidateQid": "Q118129187",
+      "point": [
+        30.331739,
+        59.935008
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:014._%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3._%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D1%80.,_40.JPG",
+          "pixels": [
+            3233,
+            2142
+          ],
+          "sha1": "f25a52dd8d44b4f12e805964c333ee10af8006a7",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w61650354": {
+      "osmQid": "Q4504316",
+      "candidateQid": "Q121193715",
+      "point": [
+        30.3023,
+        59.9326
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Central_Telecommunications_Museum.jpg",
+          "pixels": [
+            3700,
+            2450
+          ],
+          "sha1": "e1ad746eb882c858578331efcdb08da87c933b4c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D1%87%D1%82%D0%B0%D0%BC%D1%82%D1%81%D0%BA%D0%B8%D0%B9_%D0%BF%D0%B5%D1%80.,_4,_%D0%9F%D0%BE%D1%87%D1%82%D0%B0%D0%BC%D1%82%D1%81%D0%BA%D0%B0%D1%8F_%D1%83%D0%BB.,_7_03.JPG",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "ae81f1ef5797c8766aca5148c5202c244f61174c",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w62295243": {
+      "osmQid": "Q1852398",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Philharmonics_Hall_SPB.jpg",
+          "pixels": [
+            2726,
+            2073
+          ],
+          "sha1": "a63aabe9523f0d7117de57ae4622b75c82cfc599",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w66233044": {
+      "osmQid": "Q7975611",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Aeroflot_building_01.JPG",
+          "pixels": [
+            2816,
+            2112
+          ],
+          "sha1": "1180dc98a72b4cd9fcc347c8e97a5a9dbfb32591",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:800._St._Petersburg._Nevsky_Prospect,_7-9.jpg",
+          "pixels": [
+            2977,
+            2233
+          ],
+          "sha1": "d85c51112c6196848173aca8b0d78436bf15108a",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_7-9_view_from_Malaya_Morskaya.jpg",
+          "pixels": [
+            2881,
+            2082
+          ],
+          "sha1": "ac92bbff19449004b632ed1fa73acffae1e09f77",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:7-9_Nevsky_10_fromBrLn.jpg",
+          "pixels": [
+            1000,
+            676
+          ],
+          "sha1": "eda1c1343ea38a1f087548fc6581237d850aed6b",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Prospect_7-9_2016-03_1459030645.jpg",
+          "pixels": [
+            5376,
+            2688
+          ],
+          "sha1": "8ae9d3875fb7049587616f68eb960b5bc47171c7",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        }
+      ]
+    },
+    "w66286149": {
+      "candidateQid": "Q118129111",
+      "point": [
+        30.338,
+        59.934825
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:M.Sadovaja,_6_fasad.jpg",
+          "pixels": [
+            1200,
+            1600
+          ],
+          "sha1": "4c19dc4f9293b6c5bea06a43ea906005a8057ad7",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w66309862": {
+      "candidateQid": "Q4525161",
+      "point": [
+        30.318,
+        59.9315
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:School211spb_2008.jpg",
+          "pixels": [
+            500,
+            392
+          ],
+          "sha1": "78298e5927f06e31e5f2e090ffd9cb9ca2e95983",
+          "license": "Public domain"
+        }
+      ]
+    },
+    "w66309907": {
+      "osmQid": "Q121501939",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Kazanskaja_ulitsa_7.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "f61622c7be1b11a222665ec20af4d2a9c7d42a8d",
+          "license": "Public domain"
+        }
+      ]
+    },
+    "w66331513": {
+      "osmQid": "Q130618807",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%97%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%93%D0%B5%D0%BE%D0%B3%D1%80%D0%B0%D1%84%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BE%D0%B1%D1%89%D0%B5%D1%81%D1%82%D0%B2%D0%B0_04.jpg",
+          "pixels": [
+            4624,
+            3468
+          ],
+          "sha1": "277b6652e0da0aed860dd0e04a6ebf02f9761fd9",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w66519297": {
+      "candidateQid": "Q50135339",
+      "point": [
+        30.334889,
+        59.931833
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:St._Petersburg_Municipal_Credit_Society_building_(May_2026).jpg",
+          "pixels": [
+            5355,
+            3230
+          ],
+          "sha1": "c23c3a8f27847365a6a1564f5b048d64c86af023",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w66691303": {
+      "osmQid": "Q124100408",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B0%D0%B6%D0%B4%D0%B0%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_1,_%D0%93%D1%80%D0%B8%D0%B2%D1%86%D0%BE%D0%B2%D0%B0_9.jpg",
+          "pixels": [
+            3054,
+            2282
+          ],
+          "sha1": "8b15b5308513a72b43f5ed8b05b511b35cf64192",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w66875027": {
+      "osmQid": "Q4407739",
+      "candidateQid": "Q125778662",
+      "point": [
+        30.332898,
+        59.936105
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Italianskaya_Street_13.jpg",
+          "pixels": [
+            2800,
+            2139
+          ],
+          "sha1": "3ce0ef8b086faf483d3596c55ef12db64b676219",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Italianskaia_ulitsa_2010_3090.jpg",
+          "pixels": [
+            2272,
+            1704
+          ],
+          "sha1": "07ad03778e03ac42b875d2029ba2a3866810d155",
+          "license": "CC BY 3.0",
+          "terms": "https://creativecommons.org/licenses/by/3.0"
+        }
+      ]
+    },
+    "w66925461": {
+      "osmQid": "Q118129159",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_31.jpg",
+          "pixels": [
+            3054,
+            2282
+          ],
+          "sha1": "6ef7d2edf6c74f58d3ec7ee092fb3c63a193ec3c",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w67548585": {
+      "osmQid": "Q4398057",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Millionnaja_36_fasad.jpg",
+          "pixels": [
+            1600,
+            1200
+          ],
+          "sha1": "97cc4f10c526b9f81c6a6b85dbbcba13238dad35",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w67548590": {
+      "candidateQid": "Q119247825",
+      "point": [
+        30.3192,
+        59.9407
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:San_Pietroburgo-Canali_sulla_Neva_15.jpg",
+          "pixels": [
+            2592,
+            1944
+          ],
+          "sha1": "93744dd8fdac1b3ef12b3647c8b5a553d06722b4",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w69741423": {
+      "candidateQid": "Q1093757",
+      "point": [
+        30.3049,
+        59.9319
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:St-Petersburg._Nabokovs_house.jpg",
+          "pixels": [
+            2182,
+            1553
+          ],
+          "sha1": "7c1c62ab261f46f8cad4daa9fd8f5aa0c059bbce",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w69907659": {
+      "osmQid": "Q124613895",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%91.%D0%9C%D0%BE%D1%80%D1%81%D0%BA%D0%B0%D1%8F61.JPG",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "455734b591bd2e508ce9962af46e1bacb3e52ac1",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w73269646": {
+      "osmQid": "Q1978478",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_20.jpg",
+          "pixels": [
+            3290,
+            2111
+          ],
+          "sha1": "8936cf653029f28ca31f8bbaf1555239b9fe76b8",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%93%D0%BE%D0%BB%D0%BB%D0%B0%D0%BD%D0%B4%D1%81%D0%BA%D0%BE%D0%B9_%D1%86%D0%B5%D1%80%D0%BA%D0%B2%D0%B8_%D0%BD%D0%B0_%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%BE%D0%BC.jpg",
+          "pixels": [
+            4856,
+            3620
+          ],
+          "sha1": "6b2405b5d6010ce72959077a36858f1df0d63dcc",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:4762._St._Petersburg._House_of_the_Dutch_Church.jpg",
+          "pixels": [
+            3520,
+            2248
+          ],
+          "sha1": "5d76c4734adfe4ff76ffefc62e43d1f8ce1288b1",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w75374317": {
+      "osmQid": "Q4232081"
+    },
+    "w75374318": {
+      "osmQid": "Q2097254",
+      "candidateQid": "Q118129154",
+      "point": [
+        30.323853,
+        59.936822
+      ],
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Petrikirche_SPb.jpg",
+          "pixels": [
+            3433,
+            3189
+          ],
+          "sha1": "d8e7e0e427b2d4616cd473fd8fde57a18b40d7f8",
+          "license": "CC0",
+          "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+        },
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Spb_06-2012_Nevsky_various_06.jpg",
+          "pixels": [
+            2936,
+            3241
+          ],
+          "sha1": "add8eb28006b7347036adf97d8cafb2683325b49",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w84734083": {
+      "osmQid": "Q118129152",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%B5%D0%B2%D1%81%D0%BA%D0%B8%D0%B9_22.jpg",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "b73320e8f3543d00e1dab8fa1895fef2001b6721",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Prospect_22_2016-06_1465337264.jpg",
+          "pixels": [
+            5376,
+            2688
+          ],
+          "sha1": "f9ec248cdd1dcd9ecee73cfdd3a0615e1b17ee4b",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:Nevsky_Prospect_22_2016-06_1465337364.jpg",
+          "pixels": [
+            5376,
+            2688
+          ],
+          "sha1": "cbda60876bdd7966ba9154c8dcdef6ba653860df",
+          "license": "CC BY 4.0",
+          "terms": "https://creativecommons.org/licenses/by/4.0"
+        },
+        {
+          "via": "curated",
+          "page": "https://commons.wikimedia.org/wiki/File:SPB_Newski_house_22.jpg",
+          "pixels": [
+            2304,
+            3456
+          ],
+          "sha1": "20b8a58323f44a5bd5f077fdec840b17b77c91e6",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    },
+    "w84734084": {
+      "osmQid": "Q2654217",
+      "files": [
+        {
+          "via": "osm:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:Saint_Mary%27s_Church_in_SPB.jpg",
+          "pixels": [
+            3200,
+            2119
+          ],
+          "sha1": "60c191352b7b9b15c998e3cedd178fa561e5f2e2",
+          "license": "CC BY-SA 4.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+        }
+      ]
+    },
+    "w97552311": {
+      "candidateQid": "Q117319960",
+      "point": [
+        30.30311,
+        59.94443
+      ],
+      "files": [
+        {
+          "via": "candidate:P18",
+          "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B0%D0%BA%D0%B0%D1%80%D0%BE%D0%B2%D0%B02_01.JPG",
+          "pixels": [
+            3072,
+            2304
+          ],
+          "sha1": "d39b8f2c814e60088499c908d9e9c15830a34247",
+          "license": "CC BY-SA 3.0",
+          "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+        }
+      ]
+    }
+  }
+}

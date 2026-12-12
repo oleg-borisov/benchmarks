@@ -1,0 +1,185 @@
+{
+  "bbox": [
+    30.294,
+    59.929,
+    30.338,
+    59.947
+  ],
+  "commons": {
+    "api": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch&gsnamespace=6",
+    "radiusMetres": 294,
+    "limitPerCircle": 500,
+    "pageIdsWithinBbox": 9482,
+    "coordinatePairs": 5575,
+    "atLimit": 14,
+    "queries": [
+      {
+        "lat": 59.9308,
+        "lon": 30.297667,
+        "hits": 279
+      },
+      {
+        "lat": 59.9344,
+        "lon": 30.297667,
+        "hits": 163
+      },
+      {
+        "lat": 59.938,
+        "lon": 30.297667,
+        "hits": 365
+      },
+      {
+        "lat": 59.9416,
+        "lon": 30.297667,
+        "hits": 138
+      },
+      {
+        "lat": 59.9452,
+        "lon": 30.297667,
+        "hits": 149
+      },
+      {
+        "lat": 59.9308,
+        "lon": 30.305,
+        "hits": 500
+      },
+      {
+        "lat": 59.9344,
+        "lon": 30.305,
+        "hits": 500
+      },
+      {
+        "lat": 59.938,
+        "lon": 30.305,
+        "hits": 384
+      },
+      {
+        "lat": 59.9416,
+        "lon": 30.305,
+        "hits": 500
+      },
+      {
+        "lat": 59.9452,
+        "lon": 30.305,
+        "hits": 500
+      },
+      {
+        "lat": 59.9308,
+        "lon": 30.312333,
+        "hits": 494
+      },
+      {
+        "lat": 59.9344,
+        "lon": 30.312333,
+        "hits": 321
+      },
+      {
+        "lat": 59.938,
+        "lon": 30.312333,
+        "hits": 500
+      },
+      {
+        "lat": 59.9416,
+        "lon": 30.312333,
+        "hits": 500
+      },
+      {
+        "lat": 59.9452,
+        "lon": 30.312333,
+        "hits": 57
+      },
+      {
+        "lat": 59.9308,
+        "lon": 30.319667,
+        "hits": 215
+      },
+      {
+        "lat": 59.9344,
+        "lon": 30.319667,
+        "hits": 500
+      },
+      {
+        "lat": 59.938,
+        "lon": 30.319667,
+        "hits": 500
+      },
+      {
+        "lat": 59.9416,
+        "lon": 30.319667,
+        "hits": 500
+      },
+      {
+        "lat": 59.9452,
+        "lon": 30.319667,
+        "hits": 220
+      },
+      {
+        "lat": 59.9308,
+        "lon": 30.327,
+        "hits": 202
+      },
+      {
+        "lat": 59.9344,
+        "lon": 30.327,
+        "hits": 500
+      },
+      {
+        "lat": 59.938,
+        "lon": 30.327,
+        "hits": 500
+      },
+      {
+        "lat": 59.9416,
+        "lon": 30.327,
+        "hits": 500
+      },
+      {
+        "lat": 59.9452,
+        "lon": 30.327,
+        "hits": 397
+      },
+      {
+        "lat": 59.9308,
+        "lon": 30.334333,
+        "hits": 360
+      },
+      {
+        "lat": 59.9344,
+        "lon": 30.334333,
+        "hits": 500
+      },
+      {
+        "lat": 59.938,
+        "lon": 30.334333,
+        "hits": 500
+      },
+      {
+        "lat": 59.9416,
+        "lon": 30.334333,
+        "hits": 400
+      },
+      {
+        "lat": 59.9452,
+        "lon": 30.334333,
+        "hits": 399
+      }
+    ]
+  },
+  "panoramax": {
+    "api": "https://api.panoramax.xyz/api/search?bbox=30.294,59.929,30.338,59.947&limit=500",
+    "pictures": 6,
+    "collections": 6,
+    "licences": {
+      "CC-BY-SA-4.0": 4,
+      "etalab-2.0": 2
+    },
+    "itemUrls": [
+      "https://api.panoramax.xyz/api/collections/c5c6c9d1-a641-484b-8e4c-d48c154d0ef1/items/36dba025-7dab-4031-a621-de34bc1575ff",
+      "https://api.panoramax.xyz/api/collections/20fcfcec-f99c-4dc1-a929-9d3278bfed8c/items/9bbe1873-7d60-4098-ad83-2da59c780b40",
+      "https://api.panoramax.xyz/api/collections/e8a172a1-de3b-42e5-ac9f-af5db107496e/items/0a11ff53-2870-4f25-a65f-8a85c2c9e22c",
+      "https://api.panoramax.xyz/api/collections/aa6e40a2-42ce-4eff-ac4b-9ef91d2a6a9f/items/d3750960-bcd4-41f8-bccb-ec2e9cf799eb",
+      "https://api.panoramax.xyz/api/collections/4f69e994-7988-4e37-8140-8eb645598449/items/bb2a7520-ab9a-4bcf-8899-33b114211273",
+      "https://api.panoramax.xyz/api/collections/a0e71852-42e9-4847-83a9-1de5182fec39/items/28d913a0-2551-4002-b155-131e4c660659"
+    ]
+  }
+}

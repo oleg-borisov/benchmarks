@@ -16,6 +16,7 @@ pre{white-space:pre-wrap;font-size:13px}li{margin-bottom:1em}
 <p>Прогулка по трёхмерной реконструкции центра Санкт-Петербурга. Виды в галерее сняты в этой сцене. Это не фотографии улиц. Окна, декор, профили зданий и оттенки кварталов частично восстановлены по архитектурной типологии.</p>
 <h2 id="карта-и-геометрия">Карта и геометрия</h2>
 <p>© <a href="https://www.openstreetmap.org/copyright">Участники OpenStreetMap</a>. Производная база картографических данных распространяется по <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License 1.0</a>. Скачать таблицы в JSON: <a href="./data/buildings.json">здания</a>, <a href="./data/roads.json">улицы</a>, <a href="./data/areas.json">покрытия и вода</a>, <a href="./data/props.json">городские объекты</a>. Единицы в плане: метры от Александровской колонны. X направлен на восток, Z на юг.</p>
+<p>Покрытие реконструкции: <a href="./data/building-inventory.json">реестр каждого контура</a> и <a href="./data/building-sources.json">проверенные карточки кандидатов в источники</a>. Реестр отдельно помечает типовые объёмы, индивидуальные участки фасадов и специальные модели. Наличие ссылок на снимки не означает готовую 3D-модель.</p>
 <h2 id="как-используются-фотографии">Как используются фотографии</h2>
 <p>В сцене изменены ракурс, кадрирование и освещение. Часть снимков служит только ориентиром для построения формы и подбора цвета. Снимки и их производные сопровождаются лицензиями, указанными ниже. Авторы исходных снимков не связаны с проектом. При публикации своих кадров из прогулки сохраняйте ссылки на авторов, источники и применимые лицензии.</p>
 <h1 id="фотографии-и-материалы">Фотографии и материалы</h1>
@@ -226,7 +227,7 @@ pre{white-space:pre-wrap;font-size:13px}li{margin-bottom:1em}
 </tbody>
 </table>
 <h2 id="что-изменено">Что изменено</h2>
-<p>Хранимые WebP перекодированы из полных кадров JPEG без увеличения разрешения. Для фасадов, перечисленных в <a href="CITY-MODELS.md">CITY-MODELS.md</a>, фотографии служат референсами; окна, колонны и архивольты построены в 3D. В остальных частях сцены отдельные фотоматериалы по-прежнему могут использоваться для передачи цвета или фактуры. Применимые лицензии указаны у источников.</p>
+<p>Хранимые WebP перекодированы из полных кадров JPEG без увеличения разрешения. Для фасадов, перечисленных в <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/CITY-MODELS.md">CITY-MODELS.md</a>, фотографии служат референсами; окна, колонны и архивольты построены в 3D. В остальных частях сцены отдельные фотоматериалы по-прежнему могут использоваться для передачи цвета или фактуры. Применимые лицензии указаны у источников.</p>
 <h1 id="казанский-собор-что-воспроизведено">Казанский собор: что воспроизведено</h1>
 <ul>
 <li>Модель расположена на Казанской площади. Поворот и размеры в плане привязаны к <a href="https://www.openstreetmap.org/relation/11763697">контуру r11763697</a>, центр барабана — к <a href="https://www.openstreetmap.org/way/827660972">w827660972</a>, © участники OpenStreetMap, <a href="https://www.openstreetmap.org/copyright">ODbL</a>. Геометрия проездов и дуг приближена по опорным точкам, а не занята сплошным объёмом, поэтому под колоннадой можно ходить.</li>
@@ -266,7 +267,7 @@ pre{white-space:pre-wrap;font-size:13px}li{margin-bottom:1em}
 </tbody>
 </table>
 <h1 id="десять-рельефов-источники-построение-и-проверка">Десять рельефов: источники, построение и проверка</h1>
-<p><a href="ADMIRALTY.md">Адмиралтейство и Исаакиевский собор</a> · <a href="KAZAN.md">Казанский собор</a></p>
+<p><a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/ADMIRALTY.md">Адмиралтейство и Исаакиевский собор</a> · <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/KAZAN.md">Казанский собор</a></p>
 <h3 id="где-здесь-настоящая-геометрия">Где здесь настоящая геометрия</h3>
 <p>У десяти рельефов две сетки разной плотности. Обе имеют лицевую поверхность, замкнутые торцы и тыльную сторону. Если снять материал, у фронтонов сохранятся разные группы фигур, у Флорентийских ворот — створки, десять филёнок, поперечины, розетки и скульптуры над перемычкой. Между крыльями фигур над Адмиралтейской аркой видна штукатурка самой стены: прямоугольника с жёлтым фоном больше нет. Оба уровня можно пересечь обычным лучом Three.js спереди и сбоку.</p>
 <p>За основу взяты <strong>одиночные снимки, не лазерные обмеры</strong>. Положение фигур, драпировок, рам и выступов размечено вручную по снимкам. Форму задают независимые профили в координатах каждого снимка, а не яркость пикселей. Локальный контраст добавляет только мелкие складки и резьбу. Для крылатых фигур цвет помогает отделить силуэт от стены. На дверях и фронтонах тонкие детали изображений, в том числе черты лиц, надписи и патина, остаются в материале. Точные скрытые поверхности и глубину всех фигур по одному виду определить нельзя. Отдельно стоящие статуи моделируются по силуэтам и позам, а не являются сканами произведений.</p>
@@ -316,17 +317,17 @@ pre{white-space:pre-wrap;font-size:13px}li{margin-bottom:1em}
 </tr>
 </tbody>
 </table>
-<p>Снимки и производные профили в <a href="src/cast-profiles.js">cast-profiles.js</a> распространяются по соответствующим условиям источников: <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> или общественное достояние. Подписи и исходные лицензии есть также в <a href="MATERIALS.md">MATERIALS.md</a>, <a href="FRONTAGES.md">FRONTAGES.md</a> и на <a href="public/kazan/credits.html">странице Казанского собора</a>.</p>
+<p>Снимки и производные профили в <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/src/cast-profiles.js">cast-profiles.js</a> распространяются по соответствующим условиям источников: <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> или общественное достояние. Подписи и исходные лицензии есть также в <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/MATERIALS.md">MATERIALS.md</a>, <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/FRONTAGES.md">FRONTAGES.md</a> и на <a href="./kazan/credits.html">странице Казанского собора</a>.</p>
 <p>Для поз, оснований и колец на сферах сверялись <a href="https://commons.wikimedia.org/wiki/File:Nymphs_Sculptures_at_Admiralty_Building_(left).jpg">левая</a> и <a href="https://commons.wikimedia.org/wiki/File:Nymphs_Sculptures_at_Admiralty_Building_(right).jpg">правая группы</a> на снимках Алексея Фёдорова. Эти два снимка в игру не включены. Отношения радиусов архивольтов, положение нимф, два ряда по три венка и 18 метоп сверены по <a href="https://commons.wikimedia.org/wiki/File:Admiralty_SPB.jpg">общему виду башни</a>. Отдельные эмблемы и венки упрощены; внутреннее убранство не воспроизводится.</p>
 <h3 id="как-повторить">Как повторить</h3>
 <ol type="1">
 <li>Для портала использован <a href="https://upload.wikimedia.org/wikipedia/commons/8/8b/The_Florentine_gate._Kazan_cathedral.jpg">оригинал 7360 × 4912</a> (SHA-256 <code>d3fa8deeb4ca41d001b9b0f229f8101390e10c7e8aeeca5fd87cc63b309ed7a2</code>). Фрагмент взят <strong>без увеличения</strong> из оригинала, а не из обзорного JPEG. Команда подготовки: <code>magick original.jpg -crop 1280x3600+3040+955 +repage -strip -quality 76 -define webp:method=6 public/kazan/florentine.webp</code>. Получилось 872 446 байт, SHA-256 <code>777badba02a77a5d06ef1b92de567d59fb8bd188317646e3bf5d3451b27793e8</code>. Фото целиком осталось на странице атрибуции.</li>
 <li>Запустить <code>python tools/cast_profiles.py</code> из каталога приложения (NumPy, SciPy, Pillow). Для остальных объектов используются уже включённые в проект снимки. Выход — один байт высоты на узел и координаты привязки. Все данные локальные.</li>
-<li><a href="src/cast-relief.js">Генератор</a> при загрузке строит индексированные сетки, без чтения пикселей экраном и без генерации в цикле кадра. Ближний и дальний варианты выбираются по расстоянию до объёма объекта. В режиме balanced переходы от 39 м для створок до 105 м для фронтонов, в ultra остаётся полная сетка. Замена деталей не требует новых материалов на каждом кадре.</li>
+<li><a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/src/cast-relief.js">Генератор</a> при загрузке строит индексированные сетки, без чтения пикселей экраном и без генерации в цикле кадра. Ближний и дальний варианты выбираются по расстоянию до объёма объекта. В режиме balanced переходы от 39 м для створок до 105 м для фронтонов, в ultra остаётся полная сетка. Замена деталей не требует новых материалов на каждом кадре.</li>
 <li><code>npm test</code>: среди прочего проверяются две плотности для всех десяти рельефов, торцы и парность рёбер, доступный подход к двери, 581 проба движения у Казанского и контрольные суммы иллюстраций. <code>npm run build</code> — сборка для сервера.</li>
 </ol>
 <h1 id="кварталы-что-измерено-а-что-реконструировано">Кварталы: что измерено, а что реконструировано</h1>
-<p>Координаты стен и дворов взяты из <a href="GEODATA.md">набора OpenStreetMap</a>. Проёмы, рамы и карнизы создаются из геометрии, а не из фотографий фасада или нарисованного атласа. Карты цвета и нормалей штукатурки содержат только материал. Остекление ближних окон отражает небо, но не соседние дома.</p>
+<p>Координаты стен и дворов взяты из <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/GEODATA.md">набора OpenStreetMap</a>. Проёмы, рамы и карнизы создаются из геометрии, а не из фотографий фасада или нарисованного атласа. Карты цвета и нормалей штукатурки содержат только материал. Остекление ближних окон отражает небо, но не соседние дома.</p>
 <h2 id="индивидуальные-фасады">Индивидуальные фасады</h2>
 <p>Модели строятся в метрах между вершинами контура. Ширину, высоту и ритм проёмов, положение колонн и ярусов оцениваем по снимкам. Контур на карте не определяет точную высоту карниза или глубину ниши. Это ручные реконструкции, не обмеры, не облака точек и не фотограмметрия. Орнаменты и капители упрощены; скульптуры не воспроизведены с музейной точностью.</p>
 <table>
@@ -390,7 +391,7 @@ pre{white-space:pre-wrap;font-size:13px}li{margin-bottom:1em}
 </tr>
 </tbody>
 </table>
-<p>Для первых шести зданий использованы как <strong>референсы</strong> девять фотографий из <a href="FRONTAGES.md">каталога источников</a>. Прежняя проекция этих кадров на дом в <code>src/frontages.js</code> удалена. Дополнительные референсы дома Мертенса: <a href="https://commons.wikimedia.org/wiki/File:520._St._Petersburg._Nevsky_Prospect,_21.jpg">прямой вид</a>, <a href="https://commons.wikimedia.org/wiki/File:Торговый_Дом_Мертенса.jpg">вид вдоль улицы</a>, <a href="https://commons.wikimedia.org/wiki/File:Дом_Мертенса,_детали_01.jpg">рельеф</a> и <a href="https://commons.wikimedia.org/wiki/File:Дом_Мертенса,_детали_02.jpg">капитель</a>. Эти изображения не загружаются клиентом и не включены в пакет. За витринами есть отдельные перекрытия, стойки, светильники и демонстрационные объёмы: они показывают параллакс через стекло, не представляют достоверную планировку магазина и не предназначены для входа.</p>
+<p>Для первых шести зданий использованы как <strong>референсы</strong> девять фотографий из <a href="https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/FRONTAGES.md">каталога источников</a>. Прежняя проекция этих кадров на дом в <code>src/frontages.js</code> удалена. Дополнительные референсы дома Мертенса: <a href="https://commons.wikimedia.org/wiki/File:520._St._Petersburg._Nevsky_Prospect,_21.jpg">прямой вид</a>, <a href="https://commons.wikimedia.org/wiki/File:Торговый_Дом_Мертенса.jpg">вид вдоль улицы</a>, <a href="https://commons.wikimedia.org/wiki/File:Дом_Мертенса,_детали_01.jpg">рельеф</a> и <a href="https://commons.wikimedia.org/wiki/File:Дом_Мертенса,_детали_02.jpg">капитель</a>. Эти изображения не загружаются клиентом и не включены в пакет. За витринами есть отдельные перекрытия, стойки, светильники и демонстрационные объёмы: они показывают параллакс через стекло, не представляют достоверную планировку магазина и не предназначены для входа.</p>
 <p>Соседние дома сверялись с фотографиями <a href="https://commons.wikimedia.org/wiki/File:527._St._Petersburg._Nevsky_Prospekt,_19.jpg">Невского, 19</a>, <a href="https://walkspb.ru/istoriya-peterburga/zd/nevskiy23">Невского, 23</a>, <a href="https://commons.wikimedia.org/wiki/File:Дом_Голландской_церкви_на_Невском.jpg">портика</a>, <a href="https://commons.wikimedia.org/wiki/File:SPB_Newski_house_20.jpg">купола со стороны переправы</a> и <a href="https://commons.wikimedia.org/wiki/File:4762._St._Petersburg._House_of_the_Dutch_Church.jpg">стороны Мойки</a>. На уличной стороне № 23 воспроизведены пять видимых ярусов, а на других стенах сохранены шесть этажей из данных OSM. У № 20 положение барабана оценено по дуге внутреннего контура. Типовые интерьеры, витрины, двери и современные вывески этих домов не представляют инвентаризации арендаторов.</p>
 <h2 id="остальные-кварталы-и-производительность">Остальные кварталы и производительность</h2>
 <ul>
@@ -399,6 +400,126 @@ pre{white-space:pre-wrap;font-size:13px}li{margin-bottom:1em}
 <li><code>src/cityBays.js</code> индексирует секции в ячейках 12 × 12 м. Ближний слой имеет объёмные откосы, фаски, переплёты, русты, филёнки дверей и подоконники. За ним остаются упрощённые проёмы, далее отдельные стёкла и силуэт дома. В Balanced границы первых двух слоёв — 27 и 98 м до ближайшей точки ячейки. Переупаковка происходит после перемещения на 2,5 м или смены качества. Разворот на месте не перестраивает город.</li>
 <li>Сведения о текущем билде доступны в режиме <code>?diagnostics</code>: <code>walkTest.scene.userData.frontageStats</code> считает индивидуальные участки; <code>cityStats</code> — контуры, типовые окна, двери и активные уровни детализации. Контур с индивидуальным фасадом всё ещё входит в счётчик кварталов: его стены двора, крыша и коллизии достраиваются там. Складывать эти два счётчика зданий нельзя.</li>
 </ul>
+<h1 id="четыре-барельефа-александровской-колонны">Четыре барельефа Александровской колонны</h1>
+<p>Раньше у всех сторон была одна сетка с тремя плавными выпуклостями. Теперь форма каждой стороны рассчитана отдельно по смещению деталей между ракурсами. У сеток есть тыльная поверхность и торцы. Вблизи на одну сторону приходится 44 832 треугольника, вдали 900. Текстура нужна для цвета и мельчайшего декора, но без неё рельеф остаётся.</p>
+<h2 id="источники-и-лицензия-1">Источники и лицензия</h2>
+<p>В качестве опорных кадров использованы четыре снимка Стивена Павлова. Для вычисления относительной глубины к ним добавлены 13 других ракурсов. Все оригиналы опубликованы на Wikimedia Commons. Производные данные геометрии, полученные после выпрямления, расчёта глубины, интерполяции и упрощения, распространяются по <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Лицензии на исходные фотографии указаны отдельно.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Сторона</th>
+<th>Оригинал на Wikimedia Commons</th>
+<th>Автор</th>
+<th>Лицензия</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Север</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Барельеф_на_пьедестале_Александровской_колонны.jpg">N14 · Барельеф на пьедестале Александровской колонны</a></td>
+<td>Steven Pavlov</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="even">
+<td>Север</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Base_of_the_Alexander_Column,_Palace_Square,_St._Petersburg_%2837014220096%29.jpg">N2 · Base of the Alexander Column, Palace Square, St. Petersburg (37014220096)</a></td>
+<td>Richard Mortel from Riyadh, Saudi Arabia</td>
+<td><a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></td>
+</tr>
+<tr class="odd">
+<td>Север</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Alexander_Column,_Palace_Square,_St._Petrersburg,_1834_%286%29_%2837062255421%29.jpg">N1 · Alexander Column, Palace Square, St. Petrersburg, 1834 (6) (37062255421)</a></td>
+<td>Richard Mortel from Riyadh, Saudi Arabia</td>
+<td><a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></td>
+</tr>
+<tr class="even">
+<td>Север</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Александровская_колонна_Дворцовая_пл._5.JPG">N9 · Александровская колонна Дворцовая пл. 5</a></td>
+<td>Надежда Пивоварова</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="odd">
+<td>Север</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Александровская_колонна_Детали_2026_02.jpg">N10 · Александровская колонна Детали 2026 02</a></td>
+<td>Tsyganov Sergey</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td>
+</tr>
+<tr class="even">
+<td>Восток</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:%28L%29_Барельеф_на_пьедестале_Александровской_колонны.jpg">E0 · (L) Барельеф на пьедестале Александровской колонны</a></td>
+<td>Steven Pavlov</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="odd">
+<td>Восток</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Column_of_Alexander_I_base_07_by_shakko.jpg">E2 · Column of Alexander I base 07 by shakko</a></td>
+<td>Shakko</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td>
+</tr>
+<tr class="even">
+<td>Восток</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Alexander_Column_Detail_NE_pedestal_decorations_Saint_Petersburg.jpg">E1 · Alexander Column Detail NE pedestal decorations Saint Petersburg</a></td>
+<td>Wolfgang Moroder</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="odd">
+<td>Восток</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Александровская_колонна_%28Санкт-Петербург_и_Лен.область,_Санкт-Петербург,_Дворцовая_площадь%29424.JPG">N8 · Александровская колонна (Санкт-Петербург и Лен.область, Санкт-Петербург, Дворцовая площадь)424</a></td>
+<td>Avi72</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="even">
+<td>Юг</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:%28B%29_Барельеф_на_пьедестале_Александровской_колонны.jpg">S0 · (B) Барельеф на пьедестале Александровской колонны</a></td>
+<td>Steven Pavlov</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="odd">
+<td>Юг</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Column_of_Alexander_I_base_01_by_shakko.jpg">S3 · Column of Alexander I base 01 by shakko</a></td>
+<td>Shakko</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td>
+</tr>
+<tr class="even">
+<td>Юг</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Александровская_колонна_Дворцовая_пл._9.JPG">S10 · Александровская колонна Дворцовая пл. 9</a></td>
+<td>Надежда Пивоварова</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="odd">
+<td>Юг</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Base_of_the_Alexander_Column_Winter_Palace_%2821152592231%29.jpg">S2 · Base of the Alexander Column Winter Palace (21152592231)</a></td>
+<td>Jorge Láscar from Melbourne, Australia</td>
+<td><a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></td>
+</tr>
+<tr class="even">
+<td>Запад</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:%28R%29_Барельеф_на_пьедестале_Александровской_колонны.jpg">W0 · (R) Барельеф на пьедестале Александровской колонны</a></td>
+<td>Steven Pavlov</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></td>
+</tr>
+<tr class="odd">
+<td>Запад</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Александрийская_колонна_2011_01.jpg">W6 · Александрийская колонна 2011 01</a></td>
+<td>Мазур Владимир</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td>
+</tr>
+<tr class="even">
+<td>Запад</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Column_of_Alexander_I_base_03_by_shakko.jpg">W2 · Column of Alexander I base 03 by shakko</a></td>
+<td>Shakko</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td>
+</tr>
+<tr class="odd">
+<td>Запад</td>
+<td><a href="https://commons.wikimedia.org/wiki/File:Александровская_колонна_Дворцовая_площадь_Санкт-Петербург_2026_05.jpg">W10 · Александровская колонна Дворцовая площадь Санкт-Петербург 2026 05</a></td>
+<td>Никонико962</td>
+<td><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="переход-через-зимнюю-канавку">Переход через Зимнюю канавку</h2>
+<p>Референс видеосъёмки: <a href="https://commons.wikimedia.org/wiki/File:Saint_Petersburg_Winter_Palace_Embankment_facade_en_2018.ogv">ролик с Невы, 2018, Pierre André Leclercq</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Фрагменты использованы для анализа нескольких положений камеры. В прогулке нет кадров и звука этого видео: переход построен в геометрии и сверён по фото.</p>
 <h2>Three.js</h2><pre>The MIT License
 
 Copyright © 2010-2025 three.js authors

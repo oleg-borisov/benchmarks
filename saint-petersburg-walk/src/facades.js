@@ -77,7 +77,8 @@ export function addBlocks(scene, buildings, reserved, collider) {
       Math.min(width,depth)*.24,(height-y0)*.20)
     const eave=b.cityFacadeEdges?height:height-rise
     const dy=(eave-y0)/levels
-    const roof=new T.Color(roofColors[Math.floor(rnd()*roofColors.length)])
+    const fallbackRoof=roofColors[Math.floor(rnd()*roofColors.length)]
+    const roof=new T.Color(b.cityRoofColor??fallbackRoof)
     if(!open&&y0<1.9)collider.obstacle(b.rings)
     for(const [x,z,r] of b.cityFacadeObstacles||[])collider.post(x,z,r)
     if(rise)stats.pitched++;else stats.flat++

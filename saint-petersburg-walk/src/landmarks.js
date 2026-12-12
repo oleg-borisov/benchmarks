@@ -1,3 +1,4 @@
+import { mountColumnStereo } from './column-stereo.js'
 import { staffSolids } from './staff-solid.js'
 import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling, palaceDetails, palaceVault, palaceBalcony } from './realism2.js'
 // Palace Square — exterior reconstruction from OSM footprints and licensed elevation photographs.
@@ -156,7 +157,10 @@ function workshop(T, scene) {
       const [u0,v0,u1,v1]=rect
       quad([[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],0xffffff,name,[[u0,v1],[u1,v1],[u1,v0],[u0,v0]],ao)
     }
-    return {p,child,box,cyl,ball,bar,quad,panel}
+    function columnRelief(name) {
+      mountColumnStereo(T, origin, p, name, material('alexander-'+name).map)
+    }
+    return {p,child,box,cyl,ball,bar,quad,panel,columnRelief}
   }
   return {frame,flush,origin}
 }
@@ -786,31 +790,14 @@ function alexanderColumn(work) {
   flush('Александровская колонна')
 }
 
-// Steven Pavlov's four separate 2008 plates. The upper and lower edges in
-// each photograph have different widths; interpolate a trapezoid in texture
-// space, not a crop repeated on four sides. The broad relief is an estimate.
+// Local +Z points south. Each bronze face uses its own stereo solution.
 function pedestalRelief(f,side) {
-  const [name,tl,tr,br,bl]=[
-    ['south',[142,280],[811,282],[849,638],[109,638]],
-    ['west',[145,287],[807,287],[847,643],[113,643]],
-    ['north',[151,262],[808,260],[849,616],[112,619]],
-    ['east',[140,261],[806,261],[848,623],[107,623]]
-  ][side]
-  const uv=(u,v)=>[0,1].map(k=>(1-v)*(bl[k]*(1-u)+br[k]*u)+v*(tl[k]*(1-u)+tr[k]*u))
-  const xyz=(u,v)=>{
-    const envelope=Math.pow(Math.max(0,Math.sin(PI*u)*Math.sin(PI*v)),.45)
-    const form=(x,y,w,h)=>Math.exp(-((u-x)**2/w+(v-y)**2/h))
-    const depth=.18*form(.19,.57,.010,.12)+.16*form(.81,.51,.015,.11)+.13*form(.48,.45,.026,.057)
-    return [(u-.50)*5.24,4.795+3.1*v,2.706+envelope*depth]
-  }
-  for(let ix=0;ix<42;ix++)for(let iy=0;iy<24;iy++) {
-    const s=[[ix,iy],[ix+1,iy],[ix+1,iy+1],[ix,iy+1]].map(([x,y])=>[x/42,y/24])
-    f.quad(s.map(q=>xyz(...q)),0xffffff,'alexander-'+name,s.map(q=>uv(...q)),.91)
-  }
+  const [name,top]=[['south',280],['west',287],['north',262],['east',261]][side]
+  f.columnRelief(name)
   // Individually modelled frame, leaf band and counter-curved festoon.
   const key='alexander-'+name
-  f.panel(-2.66,2.66,7.87,8.17,2.877,key,[146,tl[1]-38,807,tl[1]-3])
-  f.panel(-2.55,2.55,8.29,9.23,2.941,key,[187,tl[1]-174,765,tl[1]-91])
+  f.panel(-2.66,2.66,7.87,8.17,2.877,key,[146,top-38,807,top-3])
+  f.panel(-2.55,2.55,8.29,9.23,2.941,key,[187,top-174,765,top-91])
   for(const s of [-1,1]){
     f.ball(2.42*s,9.14,2.49,.34,.51,.28,bronze,'metal',9)
     f.ball(2.48*s,9.60,2.54,.137,.157,.18,0x685942,'metal',9)

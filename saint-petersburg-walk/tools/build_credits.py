@@ -26,6 +26,11 @@ intro = """# Петербург после дождя
 [городские объекты](./data/props.json). Единицы в плане: метры от
 Александровской колонны. X направлен на восток, Z на юг.
 
+Покрытие реконструкции: [реестр каждого контура](./data/building-inventory.json)
+и [проверенные карточки кандидатов в источники](./data/building-sources.json).
+Реестр отдельно помечает типовые объёмы, индивидуальные участки фасадов
+и специальные модели. Наличие ссылок на снимки не означает готовую 3D-модель.
+
 ## Как используются фотографии
 
 В сцене изменены ракурс, кадрирование и освещение. Часть снимков служит
@@ -42,11 +47,23 @@ arch = read("ARCH-RELIEF.md").split("## Как восстановлен объё
 arch = arch.replace('public/assets/arch/inner-relief.glb', './assets/arch/inner-relief.glb')
 casts = read("CASTS.md").split("## Проверка")[0]
 city = read("CITY-MODELS.md").split("## Проверка")[0]
+column = read("COLUMN-STEREO.md").split("## Метод")[0]
+video = """## Переход через Зимнюю канавку
+
+Референс видеосъёмки: [ролик с Невы, 2018, Pierre André Leclercq](https://commons.wikimedia.org/wiki/File:Saint_Petersburg_Winter_Palace_Embankment_facade_en_2018.ogv), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Фрагменты использованы для анализа нескольких положений камеры. В прогулке нет кадров и звука этого видео: переход построен в геометрии и сверён по фото.
+"""
 content = subprocess.run(
     ["pandoc", "-f", "gfm", "-t", "html5", "--wrap=none"],
-    input="\n\n".join([intro, materials, facades, kazan, arch, casts, city]),
+    input="\n\n".join([intro, materials, facades, kazan, arch, casts, city, column, video]),
     check=True, text=True, capture_output=True,
 ).stdout
+# Static deployment includes the geodata and in-app credits, but not source files.
+for target in ("CITY-MODELS.md", "ADMIRALTY.md", "KAZAN.md", "src/cast-profiles.js",
+               "MATERIALS.md", "FRONTAGES.md", "src/cast-relief.js", "GEODATA.md"):
+    source_url = "https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/" + target
+    content = content.replace(f'href="{target}"', f'href="{source_url}"')
+    content = content.replace(f'href="./{target}"', f'href="{source_url}"')
+content = content.replace('href="public/kazan/credits.html"', 'href="./kazan/credits.html"')
 license_text = escape(read("node_modules/three/LICENSE"))
 page = """<!doctype html>
 <html lang="ru"><head>

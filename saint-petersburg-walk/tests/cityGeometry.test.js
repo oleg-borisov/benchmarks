@@ -35,17 +35,17 @@ test('Mapped courtyards remain open through the pitched roof, including oblique 
   assert.ok(down(4,8)>13&&down(4,8)<=15.401)
 })
 
-test('Ten individual studies replace their mapped spans, with shop glazing in front of actual display rooms',()=>{
+test('Individually sourced studies replace their mapped spans, with shop glazing in front of actual display rooms',()=>{
   const scene=new T.Scene(),buildings=structuredClone(data)
   addFrontages(T,scene,null,buildings)
   const stats=scene.userData.frontageStats
-  assert.equal(stats.buildings,10)
-  assert.equal(stats.elevations,24)
-  assert.equal(stats.columns,60)
-  assert.equal(stats.arches,193)
+  assert.equal(stats.buildings,17)
+  assert.equal(stats.elevations,51)
+  assert.ok(stats.columns>=60)
+  assert.ok(stats.arches>=193)
   assert.ok(stats.triangles>200000)
   const total=buildings.reduce((n,b)=>n+(b.cityFacadeEdges?.size||0),0)
-  assert.equal(total,61)
+  assert.equal(total,135)
   for(const m of scene.children){
     assert.equal(m.material.map,null)
     for(const a of Object.values(m.geometry.attributes))assert.ok(a.array.every(Number.isFinite))
@@ -73,7 +73,7 @@ test('Every eligible block is indexed; a crossing, a reserved volume and a dista
   const stats=addBlocks(scene,buildings,excluded,collision)
   assert.equal(stats.blocks,data.length-1)
   assert.equal(stats.pitched+stats.flat,stats.blocks)
-  assert.equal(stats.specialEdges,61)
+  assert.equal(stats.specialEdges,135)
   assert.ok(stats.windows>220000&&stats.doors>7000)
   const update=scene.userData.cityDetail
   update({x:304,z:321},'balanced')

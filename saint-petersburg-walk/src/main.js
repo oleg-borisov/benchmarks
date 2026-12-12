@@ -1,3 +1,4 @@
+import { addWinterCanal } from './winterCanal.js'
 import { addFrontages } from './frontages.js'
 import { addKazan } from './kazan.js'
 import { makeReflections } from './reflections.js'
@@ -204,7 +205,7 @@ async function start(){
   resize()
   await stage(.38,'Зимний дворец и Главный штаб')
   const reserved=new Set()
-  for (const create of [addPalaceSquare,addAdmiralty,addKazan,addFrontages]){
+  for (const create of [addPalaceSquare,addAdmiralty,addKazan,addFrontages,addWinterCanal]){
     const result=create(T,scene,project,buildings)
     for(const id of result.exclude)reserved.add(id)
     for(const poly of result.obstacles)collider.obstacle([poly])

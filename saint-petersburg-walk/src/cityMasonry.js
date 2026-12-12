@@ -12,11 +12,41 @@ const glass=[0x47535d,0x69767b,0x4e575c,0x485253,0x59645f,0x384446].map(C)
 // The endpoints are OSM vertex indices. The other walls remain in addBlocks.
 export function elevation(scene,b,left,right,label,stats) {
   const loop=b.rings[0],[x,z]=loop[left], [u,v]=loop[right]
-  const L=Math.hypot(u-x,v-z),dx=(u-x)/L,dz=(v-z)/L,H=b.height
+  const chord=Math.hypot(u-x,v-z),dx=(u-x)/chord,dz=(v-z)/chord,H=b.height
+  let L=chord
   const wall=C(b.color)
   for(let i=right;i!==left;i=(i+1)%loop.length)b.cityFacadeEdges.add(i)
   const body=new Batch(),finish=new Batch(),detail=new Batch(),lights=new Batch(),storefront=new Batch(),bulbs=new Batch()
-  const P=([s,y,d])=>[x+dx*s-dz*d,y,z+dz*s+dx*d]
+  let P=([s,y,d])=>[x+dx*s-dz*d,y,z+dz*s+dx*d]
+  // Opt in before emitting geometry. Preserve the plan's intermediate points
+  // on a rounded corner instead of running a straight wall across its chord.
+  // Cache a local frame every ~12 cm, shared by masonry, panes and collisions.
+  function followContour(){
+    if(body.xyz.length||finish.xyz.length||detail.xyz.length||lights.xyz.length||
+      storefront.xyz.length||bulbs.xyz.length)throw Error('Choose the contour before drawing')
+    const points=[]
+    for(let i=left;i!==right;i=(i+loop.length-1)%loop.length)
+      points.push(new T.Vector3(loop[i][0],0,loop[i][1]))
+    if(points.length<2)return
+    points.push(new T.Vector3(u,0,v))
+    const path=new T.CatmullRomCurve3(points)
+    L=path.getLength()
+    const n=Math.ceil(L*8),sample=path.getSpacedPoints(n)
+    const tangent=sample.map((p,i)=>{
+      const a=i?sample[i-1]:sample[0],c=i<n?sample[i+1]:sample[n]
+      return new T.Vector3().subVectors(c,a).normalize()
+    })
+    P=([s,y,d])=>{
+      const t=s*n/L,i=Math.max(0,Math.min(n-1,Math.floor(t))),w=t-i
+      const a=sample[i],c=sample[i+1],m=tangent[i],q=tangent[i+1]
+      return [a.x+w*(c.x-a.x)-d*(m.z+w*(q.z-m.z)),y,
+        a.z+w*(c.z-a.z)+d*(m.x+w*(q.x-m.x))]
+    }
+  }
+  function post(s,d,r){
+    const [px,,pz]=P([s,0,d])
+    b.cityFacadeObstacles.push([px,pz,r])
+  }
   function quad(target,a,b,c,d,color) {
     if(target===body){
       const n=target.xyz.length/3
@@ -75,24 +105,50 @@ export function elevation(scene,b,left,right,label,stats) {
     panel(detail,cx-.18*r,cx+.18*r,y-.18*r,y+.18*r,depth+.048,white)
   }
   // Turned bases, tapered shaft, astragal, spreading capital and an abacus.
-  function column(cx,y0,y1,r,d=.19,col=white) {
+  function column(cx,y0,y1,r,d=.19,col=white,order='') {
     stats.columns++
-    if(y0<1.88){
-      const [x0,,z0]=P([cx,y0,d])
-      b.cityFacadeObstacles.push([x0,z0,r*1.12])
-    }
+    if(y0<1.88)post(cx,d,r*1.12)
     block(finish,cx-r*1.29,cx+r*1.29,y0-.112,y0+.096,d-1.27*r,d+1.27*r,col)
     const profile=[[y0,r*1.25],[y0+r*.27,r*1.25],[y0+r*.33,r],
       [y0+r*.47,r*1.11],[y0+r*.58,r],[y1-1.42*r,r*.84],[y1-1.35*r,r*.97],
       [y1-1.24*r,r*.97],[y1-1.2*r,r*.88],[y1-.48*r,r*1.26],[y1-.26*r,r*1.27]]
-    const N=20
+    if(order==='tuscan'){
+      profile[5]=[y1-r*.82,r*.86]
+      profile[6]=[y1-r*.79,r*.936]
+      profile[7]=[y1-r*.705,r*.936]
+      profile[8]=[y1-r*.675,r*.89]
+      profile[9]=[y1-r*.339,r*1.131]
+      profile[10]=[y1-r*.281,r*1.131]
+    }
+    const N=order?24:20
     const point=(i,[h,rad])=>[cx+Math.cos(i*Math.PI*2/N)*rad,h,d+Math.sin(i*Math.PI*2/N)*rad]
+    if(order){
+      // A shaft needs shared ring vertices for continuous normals at eye level.
+      // Keep the cornices, abacus and astragals hard edged.
+      const offset=finish.xyz.length/3
+      const rings=[[0,.701],[.118,.974],[.846,.959],[1,.558]]
+      for(let i=0;i<N;i++){
+        // Approximate sky occlusion behind the shaft and under the abacus.
+        // This is local to the wall, not a directional shadow baked for one sun.
+        const outward=Math.sin(i*Math.PI*2/N)
+        const sky=.415+.585*Math.max(0,outward)
+        for(const [t,falloff] of rings){
+          const section=profile[4].map((lo,k)=>lo+(profile[5][k]-lo)*t)
+          finish.vertex(...P(point(i,section)),0,0,col.clone().multiplyScalar(sky*falloff))
+        }
+        for(let j=1;j<rings.length;j++){
+          const a=offset+i*rings.length+j-1,b=offset+((i+1)%N)*rings.length+j-1
+          finish.indices.push(a,a+1,b+1,a,b+1,b)
+        }
+      }
+    }
     for(let i=0;i<N;i++)for(let j=1;j<profile.length;j++){
+      if(order&&j===5)continue
       const lo=profile[j-1],hi=profile[j]
       quad(finish,point(i,lo),point(i,hi),point(i+1,hi),point(i+1,lo),j===3||j===7?bone:col)
     }
     block(finish,cx-r*1.34,cx+r*1.34,y1-r*.28,y1,d-1.27*r,d+1.27*r,col)
-    for(let i=-1;i<=1;i++)rosette(cx+i*r*.71,y1-.75*r,.31*r,d+(i?.94:1.13)*r,col,7)
+    if(!order)for(let i=-1;i<=1;i++)rosette(cx+i*r*.71,y1-.75*r,.31*r,d+(i?.94:1.13)*r,col,7)
   }
   function balcony(cx,y,w) {
     const a=cx-w*.5,c=cx+w*.5
@@ -194,6 +250,6 @@ export function elevation(scene,b,left,right,label,stats) {
     }
     stats.elevations++
   }
-  return {L,H,wall,body,finish,detail,lights,bulbs,quad,panel,block,beam,band,cornice,
+  return {get L(){return L},followContour,post,H,wall,body,finish,detail,lights,bulbs,quad,panel,block,beam,band,cornice,
     pediment,rosette,column,balcony,opening,build}
 }

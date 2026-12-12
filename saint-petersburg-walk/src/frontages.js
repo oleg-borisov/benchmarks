@@ -1,3 +1,6 @@
+import { addMoika } from './moika-r4.js'
+import { addNeva } from './neva-r4.js'
+import { registerChicherin } from './chicherin.js'
 import { C, elevation } from './cityMasonry.js'
 
 // Elevation studies identified by their OSM ring vertices, not photos projected
@@ -357,11 +360,12 @@ export function addFrontages(T,scene,project,buildings) {
   const byId=new Map(buildings.map(b=>[b.id,b]))
   const stats=scene.userData.frontageStats={buildings:0,elevations:0,windows:0,
     doors:0,arches:0,columns:0,triangles:0}
-  const register=(id,height,levels,color,label,spans)=>{
+  const register=(id,height,levels,color,label,spans,roofColor)=>{
     const b=byId.get(id)
     if(!b)return
     b.cityOriginal??={height:b.height,levels:b.levels,color:b.color}
     Object.assign(b,{height,levels,color,cityFacadeEdges:new Set(),cityFacadeObstacles:[]})
+    if (roofColor) b.cityRoofColor=roofColor
     stats.buildings++
     for(const [left,right,draw,option] of spans){
       const face=elevation(scene,b,left,right,label,stats)
@@ -384,5 +388,8 @@ export function addFrontages(T,scene,project,buildings) {
   register('r1268113',23.56,6,'#d59d79','Невский, 23',[[3,1,nevsky23]])
   register('w73269646',16.23,3,'#e1ddc8','Дом Голландской церкви',[
     [54,50,dutch,'river'],[50,37,dutch,'left'],[37,34,dutch,'portico'],[34,30,dutch,'right']])
+  registerChicherin(register)
+  addNeva(register)
+  addMoika(register,byId)
   return {exclude:[],obstacles:[]}
 }

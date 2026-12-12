@@ -34,8 +34,8 @@ test('Every local material has a matching source, license and SHA-256', () => {
   assert.match(credits, /\.\/kazan\/credits.html/)
 })
 
-test('All 14 starts are distinct, inside the city, and have a unique WebP still', () => {
-  assert.equal(places.length, 14)
+test('All published starts are distinct, inside the city, and have a unique WebP still', () => {
+  assert.equal(places.length, 19)
   assert.equal(new Set(places.map(p => p.name)).size, places.length)
   const hashes = new Set()
   const [x0, z0, x1, z1] = extent

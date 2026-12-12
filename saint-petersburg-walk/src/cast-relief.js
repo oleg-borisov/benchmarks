@@ -6,7 +6,8 @@ import { castProfiles } from './cast-profiles.js'
 // Corners: bottom left, bottom right, top left in the viewer's frame. For a
 // tympanum the last point is its apex. Works with either facade orientation.
 export function castGeometry(T, name, [origin, right, top], step = 1, inscription) {
-  const { w, h, depth, back, uv, bytes } = castProfiles[name]
+  const { w, h, depth, back, uv, bytes } =
+    typeof name === 'string' ? castProfiles[name] : name
   const sample = atob(bytes), triangular = uv.length === 3
   const p = new T.Vector3(...origin)
   const x = new T.Vector3(...right).sub(p)

@@ -1,6 +1,7 @@
 // Kazan Cathedral: a walk-through Pudost stone colonnade,
 // cruciform temple, apsidal east end, ribbed sheet-metal cupola. See KAZAN.md.
 // All coordinates in metres from the crossing, local +u towards the altar and +v south.
+import { mountCast } from './cast-relief.js'
 export function addKazan(T, scene, project, buildings) {
   const {sin, cos, atan, atan2, PI, hypot} = Math;
   const tau = 2*PI, angle = atan(.3035), ca = cos(angle), sa = sin(angle);
@@ -9,20 +10,13 @@ export function addKazan(T, scene, project, buildings) {
   root.position.set(x0, 0, z0);
   root.rotation.y = -angle;
   root.name = 'Казанский собор · Невский проспект';
-  // Only three small image surfaces use photographs; all files are local.
-  // Projection, creators, source links and share-alike terms: public/kazan/credits.html.
-  function relief(name, corners, uv, gain) {
-    if(typeof document==='undefined')return;
-    const texture=new T.TextureLoader().load('./kazan/'+name+'.jpg');
-    texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
-    const g=new T.BufferGeometry();
-    g.setAttribute('position',new T.Float32BufferAttribute(corners.flat(),3));
-    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
-    const m=new T.MeshStandardMaterial({map:texture,side:T.DoubleSide,roughness:.82,
-      color:new T.Color().setRGB(gain,gain*.975,gain*.92)});
-    const mesh=new T.Mesh(g,m);mesh.name='Казанский собор · '+name;
-    mesh.receiveShadow=true;root.add(mesh);
+  // Three independently traced casts in the north facade's local -v frame.
+  // Source photos and share-alike terms: CASTS.md and public/kazan/credits.html.
+  function relief(name, corners, gain) {
+    if(typeof document==='undefined') return;
+    const path = name==='gate' ? 'florentine.webp' : name+'.jpg';
+    const mesh = mountCast(T,root,name,corners,'./kazan/'+path,gain);
+    mesh.name='Казанский собор · '+name;
   }
   function world(x,z) { return [x0+x*ca-z*sa,z0+x*sa+z*ca]; }
 
@@ -226,8 +220,7 @@ export function addKazan(T, scene, project, buildings) {
     const nv=-78.948;
     relief(s>0?'left':'right',[
       [s*51.75+6.49,16.36,nv],[s*51.75-6.49,16.36,nv],
-      [s*51.75-6.49,18.05,nv],[s*51.75+6.49,18.05,nv]],
-      [0,0,1,0,1,1,0,1],1.45);
+      [s*51.75+6.49,18.05,nv]],1.45);
     for(const x of [-6.68,6.68])centre.box(s*51.75+x,16.36,nv,.28,1.71,.32,pale);
     for(let n=0;n<3;n++)centre.box(s*51.75,n*.07,-77.2,16.12-.27*n,.08,4.9-.3*n,plinth);
     for(let n=0;n<18;n++)centre.box(s*51.75+(n-8.5)*.84,15.68,-79.04,.45,.37,.45,bone,.46,.88);
@@ -272,8 +265,9 @@ export function addKazan(T, scene, project, buildings) {
     panel(u,base+.14,v-.05,w,h-.04,glass);
     box(u,base-.17,v-.12,w+.95,.26,.58,pale);
     box(u,base+h+.18,v-.13,w+.82,.31,.57,pale);
-    panel(u,base+.17,v-.09,.105,h-.15,tan);
-    for(let j=1;j<4;j++)panel(u,base+h*j/4,v-.088,w,.10,tan);
+    for (const sign of [-1,1]) box(u+sign*(w/2+.098),base+.06,v-.085,.188,h+.13,.273,pale);
+    box(u,base+.17,v-.09,.105,h-.15,.118,tan);
+    for(let j=1;j<4;j++)box(u,base+h*j/4,v-.081,w,.10,.10,tan);
   }
   for(const side of [-1,1]){
     const f=frame(-28.45,1.1+side*15.42,side<0?0:PI);
@@ -325,13 +319,17 @@ export function addKazan(T, scene, project, buildings) {
     }
     panel(0,.32,-.28,6.4,10.45,shade);
     if(ornament) {
-      // The portal is projected directly from the open photograph; geometry conceals
-      // the image perimeter behind mouldings. No partial people or neighbouring bays.
-      const z=-.76;
-      relief('gate',[pt(2.42,.29,z),pt(-2.42,.29,z),pt(-2.42,13.43,z),pt(2.42,13.43,z)],
-        [404/960,61/641,552/960,61/641,545/960,508/641,410/960,508/641],1.36);
+      // Fit both bronze leaves and their carved header to the door casing.
+      const z=-.386;
+      relief('gate',[pt(2.42,.29,z),pt(-2.42,.29,z),pt(2.42,13.43,z)],1.49);
+      box(0,.27,-.175,5.16,13.19,.366,bronze);
+      box(0,11.38,-.50,5.53,.145,1.02,pale);
+      box(0,11.56,-.52,5.73,.106,1.10,bone);
+      // The cast and pedestals extend in front of the mapped crossing wall.
+      // Keep the passage open, but do not admit the camera inside the bronze.
+      f.block(0,-.212,5.25,.424);
       for(const dir of [-1,1]){
-        box(dir*2.52,.27,-.67,.27,13.41,.4,pale,.61,.90);
+        box(dir*2.52,.27,-.31,.27,13.41,.4,pale,.61,.90);
         for(const x of [4.1,7.53,11.44]) {
           box(dir*x,1.28,-.38,.99,12.47,.72,stone,.42,.71);
           box(dir*x,12.82,-.36,1.58,1.12,.99,pale,.48,.85);
@@ -358,8 +356,8 @@ export function addKazan(T, scene, project, buildings) {
       box(dir*3.06,.27,-.32,.6,10.19,.46,pale);
       box(dir*1.35,.27,-.38,2.67,9.33,.16,bronze);
       for(let j=0;j<5;j++){
-        panel(dir*1.35,.58+j*1.79,-.49,2.16,1.48,tan);
-        panel(dir*1.35,.67+j*1.79,-.52,2.0,1.31,bronze);
+        box(dir*1.35,.58+j*1.79,-.46,2.16,1.48,.082,tan);
+        box(dir*1.35,.67+j*1.79,-.504,2.0,1.31,.085,bronze);
       }
     }
     box(0,10.42,-.28,7.14,.57,.97,bone);

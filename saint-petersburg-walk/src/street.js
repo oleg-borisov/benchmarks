@@ -36,7 +36,8 @@ export function addStreet(scene,data,collider){
     }else if(type==='street_lamp'){
       const h=p.height||5.3
       cylinder.add(x,h*.49,z,.13,h,.13,iron)
-      cylinder.add(x,.51,z,.30,1.02,.30,iron)
+      // Subgrade footings: some mapped furniture sits on the lower asphalt.
+      cylinder.add(x,.465,z,.30,1.11,.30,iron)
       for(const [y,w] of [[.11,.48],[.94,.39],[1.08,.27],[h-.52,.25],[h-.12,.31]])cylinder.add(x,y,z,w,.135,w,iron)
       lamps.add(x,h+.23,z,.67,.68,.67)
       cone.add(x,h+.73,z,.89,.34,.89,iron)
@@ -61,10 +62,10 @@ export function addStreet(scene,data,collider){
       }
       for(const s of [-.66,0,.66])collider.post(...offset(s,0),.25)
     }else if(type==='waste_basket'){
-      cylinder.add(x,.36,z,.445,.74,.445,iron)
+      cylinder.add(x,.32,z,.445,.82,.445,iron)
       cylinder.add(x,.73,z,.49,.09,.49,base)
     }else if(type==='bus_stop'){
-      cylinder.add(x,1.7,z,.095,3.4,.095,base)
+      cylinder.add(x,1.655,z,.095,3.49,.095,base)
       box.add(x,2.88,z, .62,.62,.16,new T.Color('#416d90'),angle)
       const [u,v]=offset(0,.1)
       box.add(u,2.90,v,.46,.39,.01,pale,angle)
@@ -75,7 +76,7 @@ export function addStreet(scene,data,collider){
       collider.post(x,z,1.95)
     }
   }
-  trees.finish(scene)
+  scene.userData.canopyDetail=trees.finish(scene)
   for(const obj of [lamps,cylinder,box,cone])obj.build(scene,true,true,180,170)
   const monuments=monumentLighting(scene)
   return day=>{glass.emissiveIntensity=.1+2.6*(1-day);monuments(day)}

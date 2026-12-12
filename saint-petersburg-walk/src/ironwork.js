@@ -1,8 +1,8 @@
 import * as T from 'three'
-import { Batch, Instances } from './geometry.js'
+import { Instances } from './geometry.js'
 import { inside } from './geography.js'
 
-export function addIronwork(scene, areas, collider, roadPolygons){
+export function addIronwork(scene, areas, collider){
   const iron=new T.MeshStandardMaterial({roughness:.48,metalness:.27})
   const rails=new Instances(new T.BoxGeometry(),iron)
   const castings=new Instances(new T.CylinderGeometry(.42,.48,1,7),iron)
@@ -66,16 +66,4 @@ export function addIronwork(scene, areas, collider, roadPolygons){
   }
   rails.build(scene,true,true,120,176);castings.build(scene,true,true,120,155)
   rings.build(scene,true,true,120,96);globes.build(scene,true,true,140,266)
-  const kerbs=new Batch(),color=new T.Color('#98938a')
-  for(const polygon of roadPolygons)for(const ring of polygon){
-    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
-      const [x,z]=ring[j],[u,v]=ring[i],len=Math.hypot(u-x,v-z)
-      // Skip tile seams; non-feature edges coincide exactly with the tiling grid.
-      if(len<.38||(Math.abs(x-u)<.005&&Math.abs(x/260-Math.round(x/260))<.0001)||
-          (Math.abs(z-v)<.005&&Math.abs(z/260-Math.round(z/260))<.0001))continue
-      kerbs.strip(x,z,u,v,.176,.085,color,1,.028)
-      kerbs.quad([x,0,z],[u,0,v],[u,.084,v],[x,.084,z],color)
-    }
-  }
-  kerbs.mesh(scene,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.7}),false,true)
 }

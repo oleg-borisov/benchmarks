@@ -122,6 +122,9 @@ function drawFrame(dt=0,interval=0) {
   if(interval&&!moving&&!dirty&&idleMs<50)return
   idleMs=0
   env.tick(clock)
+  scene.userData.pavingDetail(camera.position,options.quality)
+  scene.userData.canopyDetail(camera.position,options.quality)
+  scene.userData.cityDetail?.(camera.position,options.quality)
   visibility(camera.position,options.quality)
   rain.draw()
   optics.render()
@@ -194,7 +197,7 @@ async function start(){
   const surfaces=await surfaceData()
   await stage(.21,'Мостовые, реки и мосты')
   const level=new T.Group();scene.add(level)
-  addGround(level,surfaces,roads,collider)
+  scene.userData.pavingDetail=addGround(level,surfaces,roads,collider)
   // Let opaque architecture reject expensive pavement samples first.
   level.traverse(m=>{if(m.isMesh)m.renderOrder=5})
   rain=makeReflections(renderer,scene,camera,level,env,options)
@@ -210,7 +213,7 @@ async function start(){
   await stage(.56,'Фасады и дворы')
   addBlocks(scene,buildings,reserved,collider)
   await stage(.71,'Сады, фонари и набережные')
-  addIronwork(scene,areas,collider,surfaces.asphalt)
+  addIronwork(scene,areas,collider)
   street=addStreet(scene,data,collider);street(env.common.daylight.value)
   visibility=makeVisibility(scene)
   sealed=true;manager.itemEnd('city:build')

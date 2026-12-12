@@ -1,5 +1,6 @@
 // Historic waterfront, metres, y up. See ADMIRALTY.md for measured vs. inferred details.
 // Outline anchors and bearings from © OpenStreetMap contributors (ODbL).
+import { mountCast } from './cast-relief.js'
 const PI = Math.PI
 const TAU = 2 * PI
 const { sin, cos, atan2, hypot } = Math
@@ -86,7 +87,7 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
   group.name = name
   group.position.set(ox, 0, oz)
   group.rotation.y = rotation
-  const batches = materials.map(() => ({ xyz: [], rgb: [], uv: [], index: [], seams: [] }))
+  const batches = materials.map(() => ({ xyz: [], rgb: [], uv: [], index: [], seams: [], trim: [] }))
   const colors = new Map(), panels = new Map()
   function vertex(batch, x, y, z, color, ao, u, v) {
     let c = colors.get(color)
@@ -138,6 +139,13 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
       face(color, [[a,t,d],[b,t,d],[b,t,c],[a,t,c]], shade)
       face(color, [[a,bottom,c],[b,bottom,c],[b,bottom,d],[a,bottom,d]], shade*.71)
     }
+    // A close sash has four returns and a back. Outside the detail radius
+    // keep the facing course in the main batch; tile the invisible returns.
+    function joinery(color, ...args) {
+      const b = batches[finishIndex(color)], start = b.index.length
+      box(color,...args)
+      b.trim.push([start+6,b.index.length])
+    }
     function strip(color, x0, y0, x1, y1, z, width) {
       const f = width*.5 / (hypot(x1-x0,y1-y0) || 1)
       const u = (y1-y0)*f, v = (x0-x1)*f
@@ -164,6 +172,21 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
         }
       }
     }
+    // A non-circular ruled surface. Shared normals keep the pleats rounded.
+    function drape(color, height, segments, shape) {
+      const b=batches[finishIndex(color)]
+      for(let j=0;j<height;j++) {
+        const row=b.xyz.length/3
+        b.seams.push([row,row+segments])
+        for(let i=0;i<=segments;i++) {
+          const [x,y,z,shade]=shape(j,i*TAU/segments)
+          vertex(b,dx+ca*x+sa*z,y,dz-sa*x+ca*z,color,shade,i*2.35/segments,y)
+          if (i===0 || j===0) continue
+          const a=row+i-segments-2
+          b.index.push(a,a+1,row+i,row+i,row+i-1,a)
+        }
+      }
+    }
     // Caps are separate: the underside of an entablature must hide the sky
     // and a cut stone edge should not borrow the barrel's curved normals.
     function drum(color, x, y, z, radius, h, sides = 16) {
@@ -186,8 +209,14 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
       const pts = Array.from({length:n}, (_,i) => [x+cos(i*TAU/n)*radius,y+sin(i*TAU/n)*radius,z])
       face(color, pts)
     }
-    // A real frieze or tympanum is draped onto a recessed panel. Its source
-    // remains an independently credited image; no city imagery is fetched remotely.
+    function cast(asset, vertices, lettering) {
+      if (typeof document === 'undefined') return
+      const transform = points => points.map(([x,y,z]) => [dx+ca*x+sa*z,y,dz-sa*x+ca*z])
+      const inscription = lettering && { xyz:transform(lettering.xyz), uv:lettering.uv }
+      mountCast(T,group,asset,transform(vertices),'./assets/materials/'+asset+'.webp',
+        asset.startsWith('isaac-') ? 1.48 : 1.14,inscription)
+    }
+    // The four faces of the clock share their circular dial material.
     function reliefMap(asset, vertices, uvs, indices) {
       if (typeof document === 'undefined') return
       if(!panels.has(asset)) panels.set(asset,{xyz:[],uv:[],idx:[]})
@@ -196,10 +225,6 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
       for(const [x,y,z] of vertices) xyz.push(dx+ca*x+sa*z,y,dz-sa*x+ca*z)
       uv.push(...uvs.flat())
       idx.push(...indices.map(i=>offset+i))
-    }
-    function panel(asset,x,y,z,w,h,uv) {
-      reliefMap(asset,[[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z]],
-        uv,[0,1,2,0,2,3])
     }
     // A tapered solid between two arbitrary points for arms and carved branches.
     function limb(color, a, b, r0, r1, n=5) {
@@ -231,7 +256,7 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
         }
       }
     }
-    return { origin: [dx, dz], move, block, face, box, rect, strip, lathe, drum, orb, arch, dial, pediment, reliefMap, panel, limb }
+    return { origin: [dx, dz], move, block, face, box, rect, joinery, strip, lathe, drape, drum, orb, arch, dial, pediment, reliefMap, cast, limb }
   }
   function finish() {
     batches.forEach((b, i) => {
@@ -252,6 +277,41 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
         n.setXYZ(q,x*scale,y*scale,z*scale)
       }
       const mesh = new T.Mesh(g, materials[i])
+      if (b.trim.length) {
+        // A world AABB around all 400 m of the Admiralty covers most of the
+        // park. Use local cells so approaching one window does not turn on the
+        // returns on every other wing. Vertex buffers and materials are shared.
+        const cells = new Map(), main = [], p = new T.Vector3()
+        const point = k => p.fromBufferAttribute(g.attributes.position,b.index[k])
+        let cursor=0
+        for (const [from,to] of b.trim) {
+          while(cursor<from) main.push(b.index[cursor++])
+          const {x,z}=point(from)
+          const key=Math.floor((x+16)/32)+':'+Math.floor((z+16)/32)
+          if (!cells.has(key)) cells.set(key,{indices:[],box:new T.Box3()})
+          const cell=cells.get(key)
+          while(cursor<to) {
+            cell.box.expandByPoint(point(cursor))
+            cell.indices.push(b.index[cursor++])
+          }
+        }
+        while(cursor<b.index.length) main.push(b.index[cursor++])
+        g.setIndex(main)
+        for (const [key,{indices,box}] of cells) {
+          const close=new T.BufferGeometry()
+          for (const [k,v] of Object.entries(g.attributes)) close.setAttribute(k,v)
+          close.setIndex(indices)
+          close.boundingBox=box
+          close.boundingSphere=box.getBoundingSphere(new T.Sphere())
+          // A zero-index LOD still submits a WebGL draw. The range test
+          // instead culls complete batches of sub-pixel jamb returns.
+          const detail=new T.Mesh(close,materials[i])
+          detail.userData.range=48
+          detail.name=name+': откосы '+key
+          detail.castShadow=detail.receiveShadow=true
+          group.add(detail)
+        }
+      }
       mesh.name = name + ': ' + ['камень и штукатурка','металл и стекло','блоки цоколя','рапакиви'][i]
       mesh.castShadow = mesh.receiveShadow = true
       group.add(mesh)
@@ -279,19 +339,19 @@ function atelier(T, scene, materials, name, [ox, oz], rotation, obstacles) {
   return { f: frame(), finish }
 }
 
-function statue(f, x, y, z, h, color, winged = false, supporting = false) {
+function statue(f, x, y, z, h, color, winged = false) {
   // Contrapposto, folded robes and irregularly raised arms. These are silhouettes,
-  // not scans of the originals. The six closer caryatids have finer folds.
-  const bias = sin(x*1.7+z*2.7+y), q = supporting ? 10 : 6
-  const drape = supporting ? .036 : .031
+  // not scans of the originals. The entrance groups have a separate model.
+  const bias = sin(x*1.7+z*2.7+y), q = 6
+  const drape = .031
   const at = (u,v,d) => [x+h*u,y+h*v,z+h*d]
   const tilt = .045*bias
-  const limb = (a,b,ra,rb) => f.limb(color,a,b,ra*h,rb*h,supporting?7:4)
+  const limb = (a,b,ra,rb) => f.limb(color,a,b,ra*h,rb*h,4)
   f.lathe(color,x,z,[[y,.133*h,.64],[y+h*.064,h*.138],[y+h*.334,h*.101,.83],
     [y+h*.51,h*.115,.94],[y+h*.63,h*.076,.69],[y+h*.745,h*.105],
     [y+h*.816,h*.066],[y+h*.845,h*.035]],q)
-  for(let k=0;k<(supporting?14:7);k++) {
-    const a=TAU*k/(supporting?14:7), u=sin(a), v=cos(a)
+  for(let k=0;k<7;k++) {
+    const a=TAU*k/7, u=sin(a), v=cos(a)
     const b=at(u*.133,.045,v*.133), t=at(u*.102+tilt*.23,.47,v*.109)
     const mid=at(.109*sin(a+.24),.296,.116*cos(a+.24))
     f.face(color,[[b[0]+drape*h*v,b[1],b[2]-drape*h*u],t,mid],[.86,.52,1])
@@ -300,21 +360,11 @@ function statue(f, x, y, z, h, color, winged = false, supporting = false) {
   limb(at(0,.801,0),at(tilt,.913,.015),.044,.037)
   f.orb(color,x+h*tilt,y+.91*h,z+h*.012,.065*h,.086*h,q)
   f.orb(color,x+h*tilt,y+.944*h,z-.013*h,.075*h,.063*h,q)
-  if(supporting) {
-    limb(at(tilt,.946,.061),at(tilt,.893,.098),.014,.016)
-    f.orb(color,x+h*tilt,y+.93*h,z-.061*h,.054*h,.067*h,8)
-    for(const a of [-1,1]) {
-      const raised=at(tilt+a*.045,.882,.029)
-      limb(raised,at(tilt+a*.034,.868,.047),.03,.024)
-      limb(at(a*.061,0,.172),at(a*.055,.23,.036),.037,.041)
-    }
-  }
   for(const s of [-1,1]) {
     const a = at(s*.085,.786,0)
     const pose = s*bias
-    const elbow = supporting ? at(s*.174,.866,.06) : at(s*(.139+.045*pose),.64+.1*pose,.057)
-    const hand = supporting ? at(s*.102,.991,-.025) :
-      pose>.64 ? at(.23*s,.879,.085) : at((.059+.048*pose)*s,.692+.19*pose,.112)
+    const elbow = at(s*(.139+.045*pose),.64+.1*pose,.057)
+    const hand = pose>.64 ? at(.23*s,.879,.085) : at((.059+.048*pose)*s,.692+.19*pose,.112)
     limb(a,elbow,.046,.032)
     limb(elbow,hand,.034,.022)
     f.orb(color,...hand,.024*h,.034*h,5)
@@ -328,23 +378,76 @@ function statue(f, x, y, z, h, color, winged = false, supporting = false) {
   }
 }
 
-function globe(f,x,y,z,r) {
+// The two groups in Fedorov's left/right photos each have a long hanging
+// shawl and an arm reaching across the sphere, not three identical pillars.
+function bearer(f, pose) {
+  const skew = pose===0 ? -.14 : .082
+  const mantle = pose===0 ? -1 : 1
+  const profile=[
+    // height, width-radius, depth-radius, displacement from plinth axis
+    [0,.381,.302,.959],[.13,.418,.319,.96],[.51,.360,.285,.934],
+    [.96,.32,.275,.966],[1.37,.337,.326,1.016],[1.68,.388,.312,.986],
+    [1.777,.43,.341,.986],[1.843,.438,.364,.99],[1.962,.39,.336,1],
+    [2.28,.302,.249,1.02],[2.358,.348,.296,1.02],[2.437,.323,.269,1.024],
+    [2.716,.433,.28,1.035],[2.885,.348,.203,1.06],[2.968,.159,.138,1.09],
+  ]
+  function fold(i,a) {
+    const [y,rx,rz,z]=profile[i]
+    const radius=1+.088*sin(9*a+3*y)+.034*sin(4*a-4*y)
+    const sag=(y<2.1 ? .069 : .034)*cos(a+.86)*sin(y*2)
+    return [sin(a)*rx*radius+skew*sin(y*1.89),4.05+y+sag,z+cos(a)*rz*radius,.88+.13*sin(9*a+3*y)]
+  }
+  f.drape(cream,profile.length,48,fold)
+  const link=(a,b,ra,rb)=>f.limb(cream,a,b,ra,rb,8)
+  const head=-skew
+  link([head,6.937,1.088],[head,7.209,1.148],.135,.121)
+  f.orb(cream,head,7.215,1.161,.175,.239,12)
+  f.orb(stone,head,7.325,1.125,.202,.171,10)
+  for(let k=0;k<12;k++) {
+    const a=TAU*k/12
+    f.orb(cream,head+.156*sin(a),7.321+.033*cos(a),1.135+.159*cos(a),.067,.076,6)
+  }
+  link([head,7.253,1.299],[head,7.159,1.354],.021,.028)
+  for(const s of [-1,1]) {
+    link([head+.022*s,7.251,1.327],[head+.111*s,7.25,1.287],.017,.015)
+    const shoulder=[head+.318*s,6.811,1.049]
+    const elbow=[s*(s===mantle?.698:.632),s===mantle?7.317:7.09,1.24]
+    const dx=s*(s===mantle?.665:.395), dy=s===mantle?-.249:-.476
+    const dz=Math.sqrt(1.31**2-dx**2-dy**2)
+    const palm=[dx,8.52+dy,dz+.025]
+    f.orb(cream,...shoulder,.151,.157,8)
+    link(shoulder,elbow,.151,.107)
+    f.orb(cream,...elbow,.108,.107,8)
+    link(elbow,palm,.111,.066)
+    f.orb(cream,...palm,.088,.106,8)
+    for (let n=-2;n<=2;n++) {
+      const px=dx+.041*n, py=dy+.196-.021*Math.abs(n)
+      const pz=Math.sqrt(1.31**2-px**2-py**2)
+      link([dx+.03*n,8.553+dy,dz+.045],[px,8.52+py,pz+.014],.019,.014)
+    }
+  }
+  for (let i=0;i<5;i++) {
+    const x=mantle*(.20+.048*i)
+    link([head+x,6.875,1.223],[x,5.616,1.352],.061,.077)
+    link([x,5.616,1.352],[x+.033*i,4.089,1.229],.073,.099)
+  }
+}
+
+function globe(f,x,y,z,r,side) {
   const profile=[]
-  for(let j=0;j<=18;j++) {
-    const t=-PI*.5+j*PI/18
+  for(let j=0;j<=24;j++) {
+    const t=-PI*.5+j*PI/24
     profile.push([y+r*sin(t),r*cos(t),1+.2*sin(t)])
   }
-  f.lathe(stone,x,z,profile,32)
-  for(const t of [-.61,0,.61]) {
-    const band=y+r*sin(t), width=r*cos(t)
-    f.lathe(buff,x,z,[[band-.026,width+.011],[band+.026,width+.011]],32)
+  f.lathe(stone,x,z,profile,36)
+  const tilt=.54*side
+  function point(a,b) {
+    const u=(r+.008)*cos(b)*sin(a),v=(r+.008)*sin(b)
+    return [x+cos(tilt)*u-sin(tilt)*v,y+sin(tilt)*u+cos(tilt)*v,z+(r+.008)*cos(b)*cos(a)]
   }
-  for(let i=0;i<8;i++) {
-    const side=f.move(x,z,i*TAU/8)
-    for(let j=0;j<18;j++) {
-      const [a,u]=profile[j], [b,v]=profile[j+1]
-      side.face(buff,[[-.012,a,u+.01],[.012,a,u+.01],[.012,b,v+.01],[-.012,b,v+.01]])
-    }
+  for(const t of [-.118,.218,.314]) for(let i=0;i<36;i++) {
+    const a=TAU*i/36,b=TAU*(i+1)/36
+    f.face(buff,[point(a,t),point(b,t),point(b,t+.016),point(a,t+.016)])
   }
 }
 
@@ -367,11 +470,6 @@ function column(f, x, z, y, h, r, col, trim, n=10) {
   }
 }
 
-// UV coordinates from a reference preview at its unskewed source aspect.
-// No photograph of a street or a sky is projected onto a whole building.
-function crop(width,height,x0,y0,x1,y1) {
-  return [[x0/width,1-y1/height],[x1/width,1-y1/height],[x1/width,1-y0/height],[x0/width,1-y0/height]]
-}
 function clock(f, z, y, r) {
   f.dial(bronze,0,y,z,r*1.13,32)
   f.dial(gold,0,y,z+.04,r*1.05,32)
@@ -384,6 +482,16 @@ function clock(f, z, y, r) {
     indices.push(0,(i+1)%32+1,i+1)
   }
   f.reliefMap('admiralty-clock',vertices,uvs,indices)
+  // Brass moulding, raised hands and axle. Hand angles follow Fedorov's dial.
+  for(let i=0;i<32;i++) {
+    const a=TAU*i/32,b=TAU*(i+1)/32
+    const at=(t,s,d)=>[r*s*cos(t),y+r*s*sin(t),z+d]
+    f.face(brass,[at(a,1.025,.115),at(a,1.102,.045),at(b,1.102,.045),at(b,1.025,.115)])
+    f.face(bronze,[at(a,1.102,.045),at(a,1.102,-.15),at(b,1.102,-.15),at(b,1.102,.045)])
+  }
+  f.limb(dark,[0,y,z+.175],[r*.609,y+r*.37,z+.175],.045,.019,6)
+  f.limb(dark,[0,y,z+.196],[r*.632,y+r*.663,z+.196],.042,.016,6)
+  f.orb(brass,0,y,z+.202,.078,.078,8)
 }
 
 // A single bay used across the three tiers of the Admiralty.
@@ -397,11 +505,12 @@ function sash(f, x, y, z, w, h, floor, index) {
   }
   f.rect(shadow,x,y-.08,z+.11,w+.19,h+.17)
   f.rect(glass,x,y,z+.145,w,h,[.4*shade,.54*shade,shade,1.31*shade])
-  f.rect(stone,x,y,z+.18,.063,h)
-  f.rect(stone,x,y+h*.63,z+.18,w,.066)
-  if (floor !== 2) f.rect(stone,x,y+h*.31,z+.18,w,.047)
+  for (const side of [-1,1]) f.joinery(cream,x+side*(w/2+.065),y-.044,z+.144,.135,h+.102,.255)
+  f.joinery(stone,x,y,z+.173,.063,h,.114)
+  f.joinery(stone,x,y+h*.63,z+.166,w,.066,.094)
+  if (floor !== 2) f.joinery(stone,x,y+h*.31,z+.166,w,.047,.094)
   if (floor === 1) f.box(cream,x,y-.20,z+.21,w+.68,.21,.53)
-  else f.rect(cream,x,y-.16,z+.17,w+.32,.1)
+  else f.joinery(cream,x,y-.16,z+.142,w+.32,.114,.331)
 }
 
 // The mass has its main façade facing +z. Flanking façades use the same local frame.
@@ -422,7 +531,7 @@ function wing(f, x, z, w, depth, bays, h = 16.25) {
     for (const [j, bottom, hw] of [[0,1.68,2.44],[1,6.12,3.8],[2,11.93,2.06]]) {
       sash(f,xx,bottom,z,1.63,hw,j,i)
       inyard.rect(glass,x-xx,bottom,.035,1.52,hw,[.43,.5,.75,.9])
-      inyard.rect(cream,x-xx,bottom,.093,.076,hw)
+      inyard.joinery(cream,x-xx,bottom,.067,.076,hw,.113)
     }
     if ((i+1)%5===0) {
       f.box(cream,xx,ridge-.57,mid,1.31,1.68,.78)
@@ -454,14 +563,14 @@ function admiraltyPortico(f, x, z, w, d, n, gable) {
   else f.box(lead,x,16.16,z+d/2,w+.68,.17,d+.32)
 }
 
-function admiraltyGate(f, half, depth, top, r, spring) {
+function admiraltyGate(f, half, depth, top, r, spring, central=false) {
   // Deep, gated recess with actual archivolt/soffit geometry rather than a painted opening.
   const face = depth/2
   for (const sign of [-1,1]) {
     const center = sign*(half+r)/2
     f.box(yellow,center,0,0,half-r,top,depth)
     f.box(slab,center,0,.03,half-r,.91,depth+.22)
-    for (let i=0; i<Math.floor((top-2)/.51); i++) {
+    for (let i=0; i<Math.floor(((central ? spring : top)-1.12)/.51); i++) {
       f.rect(buff,center,1.03+i*.51,face+.026,half-r,.047,.9)
     }
     f.rect(cream,sign*(r+.18),0,face+.069,.36,spring)
@@ -473,17 +582,22 @@ function admiraltyGate(f, half, depth, top, r, spring) {
     const a=PI*i/n,b=PI*(i+1)/n
     const l=cos(b)*r, h=cos(a)*r, yl=spring+sin(b)*r, yh=spring+sin(a)*r
     f.face(yellow,[[l,yl,face],[h,yh,face],[h,spring+r,face],[l,spring+r,face]])
-    f.face(stone,[[l,yl,face],[l,yl,face-2.08],[h,yh,face-2.08],[h,yh,face]], [1,.38,.38,1])
+    f.face(stone,[[l,yl,face],[l,yl,central?-face:face-2.08],[h,yh,central?-face:face-2.08],[h,yh,face]], [1,.38,.38,1])
   }
   f.arch(cream,0,spring,face+.063,r,.39,n)
-  f.box(dark,0,0,-.96,r*2,spring+r,depth-2)
+  if (!central) f.box(dark,0,0,-.96,r*2,spring+r,depth-2)
   f.block(0,0,half*2,depth)
   for (let i=-12;i<=12;i++) {
     const x=i*r/12
-    f.rect(bronze,x,.06,face-1.84,.086,spring+Math.sqrt(Math.max(0,r*r-x*x))-.08)
-    if(i%3===0) f.rect(brass,x,.66,face-1.78,.11,spring-.94)
+    const h=central ? 1.75+1.01*(x/r)**2 : spring+Math.sqrt(Math.max(0,r*r-x*x))-.08
+    f.box(bronze,x,.06,face-1.84,.069,h,.09)
+    if(i%3===0) f.box(brass,x,.66,face-1.78,.086,h-.68,.074)
+    if(central && i>-12) {
+      const t=(i-1)*r/12
+      f.limb(bronze,[t,1.79+1.01*(t/r)**2,face-1.84],[x,h+.04,face-1.84],.046,.046,6)
+    }
   }
-  for (const y of [1.01,spring-.61,spring-.31]) f.rect(brass,0,y,face-1.75,r*2,.087)
+  for (const y of central ? [.37,.65,1.52] : [1.01,spring-.61,spring-.31]) f.box(brass,0,y,face-1.75,r*2,.087,.134)
   f.box(cream,0,top-.89,0,half*2+.57,.38,depth+.72)
   f.box(cream,0,top-.55,0,half*2+1.12,.62,depth+1.23)
 }
@@ -504,47 +618,98 @@ function pavilion(f, x, z, depth) {
   }
 }
 
+// Fedorov, Admiralty SPB.jpg: the two wreath panels sit over the two
+// foundations, not directly above the opening. The outer archivolt is about
+// twice the radius of the actual passage. The attic has eighteen metopes.
+function towerOrder(f) {
+  const centre=3.92
+  const point=(a,r,z)=>[r*cos(a),centre+r*sin(a),z]
+  function course(a,b,r,R,z,material) {
+    const l=point(a,r,z),u=point(a,R,z),v=point(b,R,z),m=point(b,r,z)
+    f.face(material,[l,u,v,m],[.81,1,1,.81])
+    f.face(material,[l,m,point(b,r,11.89),point(a,r,11.89)],.69)
+    f.face(material,[u,point(a,R,11.89),point(b,R,11.89),v],.85)
+    f.face(material,[l,point(a,r,11.89),point(a,R,11.89),u],.78)
+    f.face(material,[m,v,point(b,R,11.89),point(b,r,11.89)],.78)
+  }
+  for (let i=0;i<35;i++) {
+    const a=PI*i/35,b=PI*(i+1)/35
+    course(a,b,3.14,3.53,12.065,cream)
+    course(a,b,3.53,4.82,11.986,stone)
+    course(a,b,4.82,5.08,12.145,buff)
+    course(a+.004,b-.004,5.08,6.64,12.083,i===17 ? cream : yellow)
+    course(a,b,6.64,6.74,12.162,stone)
+    const t=(a+b)/2
+    // Bunches around the recessed inner ring run tangentially to the arch.
+    for(const sign of [-1,1]) {
+      const lo=point(a,4.1,12.053), tip=point(b,4.11+sign*.44,12.084)
+      f.limb(cream,lo,tip,.129,.054,5)
+    }
+    f.orb(stone,...point(t,4.12,12.083),.142,.158,6)
+  }
+  for(const s of [-1,1]) {
+    const x=s*9.74
+    f.box(stone,x,11.31,11.976,3.97,1.38,.22)
+    f.box(cream,x,11.24,12.003,4.09,.12,.32)
+    for (let i=-1;i<=1;i++) {
+      const ox=x+1.26*i
+      const ring=a=>[ox+.493*cos(a),11.97+.423*sin(a),12.165]
+      for(let j=0;j<14;j++) {
+        const a=TAU*j/14, b=TAU*(j+1)/14
+        f.limb(cream,ring(a),ring(b),.105,.074,5)
+      }
+      f.box(cream,ox,12.34,12.159,.154,.397,.133)
+    }
+    for (let i=0;i<5;i++) {
+      const y=.96+i*.51
+      for(let j=0;j<10;j++) f.box(cream,s*(3.25+j*1.17+.58*(i%2)),y,11.931,.033,.51,.069)
+    }
+  }
+  f.box(cream,0,13.86,11.972,30.48,.139,.32)
+  f.box(cream,0,15.10,12.025,30.59,.195,.46)
+  for(let i=0;i<=18;i++) {
+    const x=(i-9)*1.648
+    f.box(cream,x,13.98,12.01,.636,1.14,.258)
+    for(const j of [-1,0,1]) f.joinery(stone,x+j*.165,14.01,12.158,.085,1.06,.092)
+    f.box(cream,x,15.31,12.07,.75,.235,.54)
+    if(i===18) continue
+    const u=x+.824
+    f.box(buff,u,14.024,11.945,.983,1.052,.09)
+    const ring=a=>[u+.302*cos(a),14.54+.293*sin(a),12.082]
+    for(let j=0;j<10;j++) f.limb(stone,ring(TAU*j/10),ring(TAU*(j+1)/10),.063,.063,5)
+    if(i%3!==1) f.limb(cream,[u-.363,14.20,12.067],[u+.363,14.89,12.067],.058,.041,6)
+    if(i%3!==2) f.limb(cream,[u+.363,14.20,12.065],[u-.363,14.89,12.065],.056,.042,6)
+    f.orb(cream,u,14.54,12.09,.155,.187,6)
+  }
+}
+
 function admiralsTower(f) {
-  admiraltyGate(f,15.18,23.82,16.44,4.39,5.85)
+  admiraltyGate(f,15.18,23.82,16.44,3.14,3.92,true)
+  towerOrder(f)
   f.box(yellow,0,16.45,0,30.05,3.39,23.4)
   f.box(cream,0,19.76,0,30.84,.47,24.16)
-  // Low relief in the central attic and gilded keystone.
-  f.rect(stone,0,16.88,11.75,24.9,2.52)
-  f.rect(cream,0,16.97,11.81,24.34,2.29)
-  f.reliefMap('admiralty-frieze',
-    [[-12.14,16.98,12.25],[12.14,16.98,12.25],[12.14,19.24,12.25],[-12.14,19.24,12.25]],
-    [[.019,.225],[.981,.225],[.981,.78],[.019,.78]], [0,1,2,0,2,3])
-  for(let i=-16;i<=16;i++) {
-    const x=i*.719, h=1.58+.46*cos(i*.92)
-    f.face(stone,[[x-.36,17.13,11.85],[x+.28,17.13,11.85],
-      [x+.42,17.09+h*.74,12.05],[x-.06,17.09+h*.81,12.05]], [.58,.91,1,.65])
-    f.orb(cream,x+.16,17.1+h*.9,11.99,.18,.22,6)
-  }
-  f.face(cream,[[-.55,10.48,12.07],[.55,10.48,12.07],[.86,12.1,12.11],[-.86,12.1,12.11]])
-  // The relief fills the two spandrels above the opening. Crop along
-  // the arch itself rather than putting an opaque photo across the gate.
-  for(const s of [-1,1]) {
-    const vertices=[], uvs=[], indices=[]
-    for(let i=0;i<=12;i++) {
-      const t=i/12
-      const y=10.96-1.42*t*t
-      vertices.push([s*4.86*t,y,12.12],[s*4.86*t,14.18,12.12])
-      uvs.push([.5+s*.499*t,.315-.208*t*t],[.5+s*.499*t,.746])
-      if(i) {
-        const a=2*i-2, b=a+1, c=a+2, d=a+3
-        if(s>0) indices.push(a,c,d,a,d,b)
-        else indices.push(a,d,c,a,b,d)
-      }
-    }
-    f.reliefMap('admiralty-victory',vertices,uvs,indices)
-  }
+  // The cast runs back into the masonry. Do not retain the old second row
+  // of proxy figures or the coloured rectangular backdrop around the wings.
+  f.box(stone,0,16.88,11.76,24.9,2.52,.20)
+  f.box(cream,0,16.97,11.84,24.34,2.29,.13)
+  f.cast('admiralty-frieze',
+    [[-12.14,16.98,11.937],[12.14,16.98,11.937],[-12.14,19.24,11.937]])
+  for (const y of [16.87,19.23]) f.box(cream,0,y,11.89,24.95,.13,.43)
+  f.cast('admiralty-victory',
+    [[-4.94,10.025,11.962],[4.94,10.025,11.962],[-4.94,13.581,11.962]])
   // Paired groups of nymphs holding celestial spheres at the gate.
   for (const s of [-1,1]) {
-    f.box(pink,s*6.79,0,13.13,3.34,1.65,2.72)
-    f.box(slab,s*6.79,1.6,13.13,3.57,.28,2.89)
-    f.block(s*6.79,13.13,3.57,2.89)
-    for(let i=0;i<3;i++) statue(f,s*6.79+sin(i*TAU/3)*.65,1.88,13.13+cos(i*TAU/3)*.61,2.69,cream,false,true)
-    globe(f,s*6.79,5.65,13.13,1.31)
+    const x=s*9.74
+    f.box(pink,x,0,13.13,3.34,3.69,2.72)
+    for(const y of [.53,1.28,2.035,2.788,3.54]) f.box(slab,x,y,13.13,3.39,.044,2.775)
+    f.box(slab,x,3.63,13.13,3.57,.28,2.89)
+    f.box(stone,x,3.88,13.13,3.12,.17,2.64)
+    f.block(x,13.13,3.57,2.89)
+    for(let i=0;i<3;i++) {
+      const a=(i-.5)*TAU/3
+      bearer(f.move(x,13.13,a),i)
+    }
+    globe(f,x,8.52,13.13,1.31,s)
     for(const t of [-1,1]) {
       f.box(cream,s*13.97,20.14,t*10.54,1.69,.69,1.65)
       statue(f,s*13.97,20.81,t*10.54,3.51,cream)
@@ -622,10 +787,10 @@ function admiralsYard(f) {
 // The four bronze tympana are not interchangeable. UVs follow the different
 // viewing angles of the public-domain originals, including their inscriptions.
 const pediments = [
-  ['south', [[.031,.289],[.968,.223],[.533,.607]], [[.282,.067],[.782,.029],[.782,.101],[.282,.136]]],
-  ['east',  [[.077,.378],[.902,.271],[.505,.665]], [[.256,.089],[.774,.032],[.774,.102],[.256,.161]]],
-  ['north', [[.145,.251],[.863,.247],[.524,.595]], [[.318,.067],[.742,.066],[.742,.134],[.318,.132]]],
-  ['west',  [[.12,.316],[.823,.229],[.50,.604]], [[.337,.065],[.683,.026],[.683,.091],[.337,.128]]],
+  ['south', [[.282,.067],[.782,.029],[.782,.101],[.282,.136]]],
+  ['east',  [[.256,.089],[.774,.032],[.774,.102],[.256,.161]]],
+  ['north', [[.318,.067],[.742,.066],[.742,.134],[.318,.132]]],
+  ['west',  [[.337,.065],[.683,.026],[.683,.091],[.337,.128]]],
 ]
 
 function templeWindow(f, x, y, z, width, body, margin = .4, bars = 3, open = false) {
@@ -643,21 +808,22 @@ function templeWindow(f, x, y, z, width, body, margin = .4, bars = 3, open = fal
   if (open) return
   for (let k=1;k<=bars;k++) {
     const barOffset = width*(k/(bars+1)-.5)
-    f.rect(bronze,x+barOffset,y,z+.17,.077,body+Math.sqrt(r*r-barOffset*barOffset))
+    f.joinery(bronze,x+barOffset,y,z+.163,.077,body+Math.sqrt(r*r-barOffset*barOffset),.135)
   }
   const lines = Math.max(3, Math.floor(body/1.53))
-  for (let k=1;k<=lines;k++) f.rect(bronze,x,y+k*body/lines,z+.171,width,.083)
+  for (let k=1;k<=lines;k++) f.joinery(bronze,x,y+k*body/lines,z+.155,width,.083,.101)
 }
 
-function oakDoor(f, z) {
+function oakDoor(f, z, north) {
   f.rect(bronze,0,2.52,z+.05,7.63,8.39,.59)
   f.rect(dark,0,2.61,z+.096,6.18,7.41)
   for(const s of [-1,1]) {
     f.box(slab,s*3.58,2.56,z+.32,.62,8.34,.73)
-    f.rect(bronze,s*1.52,2.67,z+.14,2.95,6.85)
+    if(north) continue // Unique sculptural leaves rather than two stacked doors.
+    f.box(bronze,s*1.52,2.67,z+.14,2.95,6.85,.16)
     for (let k=0;k<4;k++) {
-      f.rect(shadow,s*1.52,2.81+k*1.67,z+.18,2.57,1.39)
-      f.rect(bronze,s*1.52,2.94+k*1.67,z+.23,2.35,1.21,.69)
+      f.box(shadow,s*1.52,2.81+k*1.67,z+.213,2.57,1.39,.046)
+      f.box(bronze,s*1.52,2.94+k*1.67,z+.235,2.35,1.21,.045,.69)
       f.dial(brass,s*1.52,3.54+k*1.67,z+.26,.33,12)
     }
     f.box(brass,s*.27,3.64,z+.31,.19,.74,.38)
@@ -706,19 +872,23 @@ function isaacPortico(f, side) {
       f.box(pale,sign*t*half,peak-(peak-base)*t-.59,z+.12,.49,.39,.45)
     }
   }
-  const [aspect, sculptureUV, textUV] = pediments[side]
+  const [aspect, textUV] = pediments[side]
   const lineLeft = [-.545,-.607,-.566,-.431][side] * half
   const lineRight = -lineLeft
   const tx = z+.132, ty = beam+.91, tz=front+.26
-  f.reliefMap('isaac-'+aspect,[
-    [-half*.877,base+.14,tx],[half*.877,base+.14,tx],[0,peak-.87,tx],
-    [lineLeft,ty,tz],[lineRight,ty,tz],[lineRight,ty+1.11,tz],[lineLeft,ty+1.11,tz],
-  ],[...sculptureUV,...textUV],[0,1,2,3,4,5,3,5,6])
+  f.cast('isaac-'+aspect,
+    [[-half*.877,base+.14,tx],[half*.877,base+.14,tx],[0,peak-.87,tx]], {
+      xyz: [[lineLeft,ty,tz],[lineRight,ty,tz],[lineRight,ty+1.11,tz],[lineLeft,ty+1.11,tz]],
+      uv: textUV,
+    })
   f.box(pale,0,peak-.22,front-.52,2.75,.97,2.74)
   statue(f,0,peak+.74,front-.52,3.87,0x4b594e,true)
-  if(side!==1) oakDoor(f,wall+.02)
+  if(side!==1) oakDoor(f,wall+.02,side===2)
   else templeWindow(f,0,6.3,wall+.06,5.75,10.47,.85)
-  if(side===2) f.panel('isaac-doors',0,2.7,wall+.33,5.91,6.85,crop(191,271,39,69,154,228))
+  if(side===2) {
+    const z=wall+.268
+    f.cast('isaac-doors',[[-2.955,2.7,z],[2.955,2.7,z],[-2.955,10.49,z]])
+  }
   for(const s of [-1,1]) {
     templeWindow(f,s*10.15,6.31,wall+.06,4.63,10.61,.71)
     if(!main) templeWindow(f,s*18.37,6.31,wall+.06,4.32,10.61,.65)

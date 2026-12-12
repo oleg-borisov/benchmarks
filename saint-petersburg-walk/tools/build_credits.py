@@ -14,7 +14,7 @@ intro = """# Петербург после дождя
 
 Прогулка по трёхмерной реконструкции центра Санкт-Петербурга. Виды в галерее
 сняты в этой сцене. Это не фотографии улиц. Окна, декор, профили зданий и
-оттенки вне участков фотопроекции частично восстановлены по аналогии.
+оттенки кварталов частично восстановлены по архитектурной типологии.
 
 ## Карта и геометрия
 
@@ -38,9 +38,13 @@ materials = read("MATERIALS.md").split("## Воспроизведение")[0]
 facades = read("FRONTAGES.md").split("Для проверки и воспроизведения см.")[0]
 facades = facades.replace(" Другие материалы описаны в [MATERIALS.md](./MATERIALS.md).", "")
 kazan = read("KAZAN.md").replace("public/kazan/credits.html", "./kazan/credits.html")
+arch = read("ARCH-RELIEF.md").split("## Как восстановлен объём")[0]
+arch = arch.replace('public/assets/arch/inner-relief.glb', './assets/arch/inner-relief.glb')
+casts = read("CASTS.md").split("## Проверка")[0]
+city = read("CITY-MODELS.md").split("## Проверка")[0]
 content = subprocess.run(
     ["pandoc", "-f", "gfm", "-t", "html5", "--wrap=none"],
-    input="\n\n".join([intro, materials, facades, kazan]),
+    input="\n\n".join([intro, materials, facades, kazan, arch, casts, city]),
     check=True, text=True, capture_output=True,
 ).stdout
 license_text = escape(read("node_modules/three/LICENSE"))

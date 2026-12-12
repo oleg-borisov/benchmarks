@@ -4,6 +4,7 @@
 import { mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { random } from '../src/geography.js'
+import { diabaseCourses } from '../src/diabase.js'
 
 const N=1024, metres=6.10, pixel=metres/N, seed=random(0xd1aba5e)
 const folder='public/assets/paving'
@@ -29,21 +30,7 @@ function grain(size) {
   }
 }
 const wear=grain(80),chips=grain(361),vein=grain(17)
-const courses=[]
-for(let i=0,inner=0;inner<4.4;i++){
-  const depth=i===0?.064:.103+rnd()*.009
-  const n=i===0?1:Math.round(tau*(inner+depth/2)/(.106+.008*rnd()))
-  const stones=[]
-  for(let j=0;j<n;j++){
-    stones.push({
-      light:rnd()*23,temperature:rnd()*4,
-      offset:rnd()*.089,tilt:rnd()*.0017,
-      depth:.0047+rnd()*.0013,chip:.0043+rnd()*.0015,
-    })
-  }
-  courses.push({inner,outer:inner+depth,n,phase:seed(),stones})
-  inner+=depth
-}
+const courses=diabaseCourses(seed)
 
 for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const id=y*N+x

@@ -1,8 +1,11 @@
 import * as T from 'three'
+import { settField } from './setts.js'
+import { slabField } from './slabs.js'
+import { carriagewayY, curbs } from './curbs.js'
 import { Batch, Instances } from './geometry.js'
 import { inside, segmentDistance2, random } from './geography.js'
 const white = new T.Color(0xffffff)
-const names=['square','asphalt','foot','lawn','sidewalk','bank','bridge']
+const names=['square','asphalt','foot','lawn','sidewalk','bank','bridge','granite-joints']
 const loading = new T.TextureLoader()
 export function matTexture(name, linear=false, folder='materials') {
   const img = loading.load('./assets/'+folder+'/'+name+'.webp')
@@ -16,7 +19,8 @@ async function surface(name) {
   const r=await fetch('./data/'+layer+'.bin')
   if(!r.ok)throw Error('Missing ground: '+name)
   const stream=r.body.pipeThrough(new DecompressionStream('gzip'))
-  return [name,await new Response(stream).json()]
+  const response=new Response(stream)
+  return [name,name==='granite-joints'?new Int16Array(await response.arrayBuffer()):await response.json()]
 }
 export async function surfaceData() {
   return Object.fromEntries(await Promise.all(names.map(surface)))
@@ -43,16 +47,23 @@ export function addGround(scene, data, roads, collider) {
     lawn:[paving('grass',new T.Color(.79,1.18,.79),.83,.9),2.51],
     sidewalk:[granite,1.802],
   }
+  const setts=settField(scene,surfaces.square[0],square.metres)
+  const inlays={
+    gray:new T.Color(1.30,1.80,2.20),
+    rose:new T.Color(1.48,1.55,1.65),
+    base:new T.Color(1.14,.86,.83),
+  }
+  const slabs=slabField(scene,data['granite-joints'],bearing,granite,Object.values(inlays))
   scene.userData.moist = [surfaces.square[0],surfaces.asphalt[0],sidewalk,granite]
   scene.userData.moist.forEach((m,i)=>m.userData.damp=[.84,.49,.5,.38][i])
   for(const [kind,[mat,scale,angle]] of Object.entries(surfaces)){
     const batches=new Map()
-    function floor(rings,color=white,pitch=scale,rotation=angle,grout=false){
+    function floor(rings,color=white,pitch=scale,rotation=angle,grout=false,height=0){
       const [x,z]=rings[0][0]
       const key=Math.floor((x+1300)/520)+','+Math.floor((z+1040)/520)
       if(!batches.has(key))batches.set(key,new Batch())
       const batch=batches.get(key),first=batch.uv.length
-      batch.floor(rings,0,color,pitch,rotation)
+      batch.floor(rings,height,color,pitch,rotation)
       // Center the granite slabs over the inlay rather than splitting a
       // narrow strip down its entire length with a false grout line.
       if(grout)for(let i=first;i<batch.uv.length;i+=2){
@@ -67,17 +78,14 @@ export function addGround(scene, data, roads, collider) {
       // the repetition of chipped edges / light stones from bay to bay.
       for(const rings of square.diabase){
         const rotation=bearing+Math.floor(vary()*4)*Math.PI/2
+        setts.add(rings,rotation)
         floor(rings,new T.Color().setScalar(.92+.16*vary()),scale,rotation)
       }
     }else{
-      for(const rings of data[kind])floor(rings)
+      for(const rings of data[kind])floor(rings,white,scale,angle,false,kind==='asphalt'?carriagewayY:0)
       if(kind==='asphalt')for(const rings of square.asphalt)floor(rings)
       if(kind==='sidewalk'){
-        for(const [key,tint] of [
-          ['gray',new T.Color(1.30,1.80,2.20)],
-          ['rose',new T.Color(1.48,1.55,1.65)],
-          ['base',new T.Color(1.14,.86,.83)],
-        ])for(const rings of square[key])floor(rings,tint,square.metres*.30,bearing,true)
+        for(const [key,tint] of Object.entries(inlays))for(const rings of square[key])floor(rings,tint,square.metres*.30,bearing,true)
       }
     }
     for(const batch of batches.values())batch.mesh(scene,mat,false,true)
@@ -121,10 +129,16 @@ export function addGround(scene, data, roads, collider) {
       const dx=(u-x)/len,dz=(v-z)/len
       for(let d=.7;d<len-1;d+=8){
         const q=Math.min(d+2.55,len-1)
-        if(q>d)lanes.strip(x+d*dx,z+d*dz,x+q*dx,z+q*dz,.106,.017,white)
+        if(q>d)lanes.strip(x+d*dx,z+d*dz,x+q*dx,z+q*dz,.106,carriagewayY+.003,white)
       }
     }
   }
   const paint=new T.MeshStandardMaterial({color:'#ddd5bf',roughness:.89,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
   lanes.mesh(scene,paint,false,true)
+  const edging=curbs(scene,data.asphalt,roads,granite)
+  return (position,quality)=>{
+    setts.update(position,quality)
+    slabs(position,quality)
+    edging(position,quality)
+  }
 }

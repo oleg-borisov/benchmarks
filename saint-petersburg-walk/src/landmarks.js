@@ -1,4 +1,5 @@
-import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling } from './realism2.js'
+import { staffSolids } from './staff-solid.js'
+import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling, palaceDetails, palaceVault, palaceBalcony } from './realism2.js'
 // Palace Square — exterior reconstruction from OSM footprints and licensed elevation photographs.
 // See LANDMARKS.md for survey anchors, photographic credits and intentional approximations.
 // Distances in metres. The square's local U,V axes are rotated 36.04° from east/south.
@@ -8,7 +9,7 @@ const world = ([u,v]) => [u*C+v*S,-u*S+v*C]
 const TAU = 2*Math.PI
 const cream=0xf5ebd8, shade=0xb9ae9e, mint=0x75af9e, ochre=0xe6b66e, gold=0xc49743
 const dark=0x262724, bronze=0x4c4940, stone=0x89847e, roof=0x667970
-const plate = {...entrancePlates, winter:331.75, 'winter-river':344.5, staff:640.75,
+const plate = {...entrancePlates, winter:331.75, 'winter-river':344.5,
   'alexander-north':720,'alexander-south':720,'alexander-east':720,'alexander-west':720}
 const PI = Math.PI
 const architecturalIds = ['r69424','r1453436','r1453435','w309796655','w100016301','w102048766','r2000648','w827660977']
@@ -216,7 +217,8 @@ function dome(f,x,y,z,r,h,col,metal=true) {
   const pt=(a,t)=>[x+Math.cos(a)*r*Math.cos(t),y+Math.sin(t)*h,z+Math.sin(a)*r*Math.cos(t)]
   for(let i=0;i<32;i++)for(let j=0;j<8;j++){
     const a=TAU*i/32, b=TAU*(i+1)/32, u=j*PI/16, v=(j+1)*PI/16
-    f.quad([pt(a,u),pt(a,v),pt(b,v),pt(b,u)],i%4?col:0x626963,metal?'metal':'masonry')
+    const profile=j===7?[pt(a,u),pt(a,v),pt(b,u)]:[pt(a,u),pt(a,v),pt(b,v),pt(b,u)]
+    f.quad(profile,i%4?col:0x626963,metal?'metal':'masonry')
     if(i%2===0)f.bar(pt(a,u),pt(a,v),.036,col,'metal',.035,4)
   }
 }
@@ -246,12 +248,12 @@ function balustrade(f,w,front) {
   for(let j=0;j<count;j++){
     const x=(j+.5)*w/count-w/2
     if(j%8===0)f.box(x,23,.02,.47,1.1,.56,cream)
-    else f.cyl(x,22.63,.06,.134,.82,cream,.077,5)
+    else f.cyl(x,22.63,.06,.134,.82,cream,.077,5,'masonry',true)
   }
 }
-function palacePortal(f,x,w) {
+function palacePortal(f,x,w,details) {
   const r=w/2, spring=6.28, h=2.28
-  f.box(x,4.44,-2.60,w+.24,8.95,.36,0x282625)
+  palaceVault(f,x,w)
   f.box(x,8.78,-1.26,w,.29,2.88,shade)
   for(const side of [-1,1]) {
     f.box(x+side*(r+.18),3.18,-1.23,.42,6.36,2.98,shade)
@@ -263,24 +265,23 @@ function palacePortal(f,x,w) {
     const px=x+r*Math.cos(a),qx=x+r*Math.cos(b),py=spring+h*Math.sin(a),qy=spring+h*Math.sin(b)
     f.quad([[px,py,.03],[px,8.78,.03],[qx,8.78,.03],[qx,qy,.03]],mint)
     portalCeiling(f,x,r,spring,h,a,b)
-    f.quad([[px,py,-2.47],[x,spring-.05,-2.47],[qx,qy,-2.47]],0x262727)
   }
   lineArch(f,x,spring,.36,r,h,.36,cream,24,.34)
   lineArch(f,x,spring,.40,r+.29,h+.29,.095,shade,24,.17)
-  palaceGate(f,x,w)
+  palaceGate(f,x,w,details,palaceCapital)
 }
 function winterPalace(T,work,building) {
   const {frame,flush}=work, root=frame(), rings=building.rings.map(r=>r.map(local))
   baseRoof(T,root,rings,22.08,roof)
+  const details=palaceDetails(work)
   // Y registration: sill/plinth, intermediate cornice, upper cornice.
-  function bay(f,x0,x1,u0,u1,base=248,top=134,river=false) {
+  function bay(f,x0,x1,u0,u1,top=134,river=false,exposed=true) {
     const name=river?'winter-river':'winter'
     // Avoid pedestrians, vehicles and pavement below the basement windows.
-    const bottom=river?211.8:236
-    f.panel(x0,x1,1.56,22.05,.001,name,[u0,top,u1,bottom], [.75,.75,.98,.98])
+    if(exposed)palaceWindows(f,x0,x1,u0,u1,top,false,river,details,palacePier)
+    else f.panel(x0,x1,1.56,22.05,.001,name,[u0,top,u1,236],[.75,.75,.98,.98])
     if(river)f.box((x0+x1)/2,.83,-.065,x1-x0,1.62,.31,0x93806a)
     else if(u1-u0>20) {
-      palaceWindows(f,x0,x1,u0,u1,top)
       // Continue each sill down the same axis before the basement; avoid
       // the lowest part of the photograph containing visitors and vehicles.
       f.panel(x0,x1,.16,1.56,.005,name,[u0,236,u1,243.2],[.55,.55,.75,.75])
@@ -302,7 +303,7 @@ function winterPalace(T,work,building) {
     if(isFront)balustrade(f,w,true)
     else f.box(0,22.32,0,w,.46,.54,mint)
   }
-  function row(f,w,front=false,river=false) {
+  function row(f,w,front=false,river=false,exposed=true) {
     if(w<2.8) {
       f.box(0,11,-.05,w,22,.1,mint)
     } else {
@@ -311,10 +312,10 @@ function winterPalace(T,work,building) {
         const a=j*w/n-w/2,b=(j+1)*w/n-w/2
         if(river){
           const u=351+(j%3)*15.9
-          bay(f,a,b,u,u+15.9,221,127,true)
+          bay(f,a,b,u,u+15.9,127,true)
         } else {
           const u=[349.2,364.8,382.4][j%3]
-          bay(f,a,b,u,u+[15.6,17.6,15][j%3])
+          bay(f,a,b,u,u+[15.6,17.6,15][j%3],134,false,exposed)
         }
       }
       if(front) {
@@ -339,36 +340,44 @@ function winterPalace(T,work,building) {
     const a=ring[(j+1)%ring.length],b=ring[j], [f,w]=face(frame,a,b)
     if(w<.025)continue
     const outer=!index,south=outer&&a[1]>-112&&b[1]>-112&&b[0]-a[0]>2.5
+    // The rear springing opens onto the Grand Courtyard. Trim only the
+    // south edge of this inner ring, leaving the other five courts intact.
+    if(!outer&&Math.abs(a[1]+125.72)<.11&&Math.abs(b[1]+125.72)<.11&&a[0]>b[0]){
+      const left=Math.max(b[0],13.53),right=Math.min(a[0],-15.64)
+      if(a[0]>left)row(frame((a[0]+left)/2,-125.72,PI),a[0]-left,false,false,false)
+      if(right>b[0])row(frame((right+b[0])/2,-125.72,PI),right-b[0],false,false,false)
+      continue
+    }
     if(south) {
       if(a[0]>-38.9&&b[0]<38.01)continue
       const rect=ranges.find(([lo,hi])=>Math.abs(a[0]-lo)<.2&&Math.abs(b[0]-hi)<.2)
       if(!rect){row(f,w,true);continue}
       const [,,u0,u1,top]=rect
-      bay(f,-w/2,w/2,u0,u1,248,top)
+      bay(f,-w/2,w/2,u0,u1,top)
       palacePier(f,-w/2+.38,.35,.45);palacePier(f,w/2-.38,.35,.45)
       cornice(f,w,true)
     } else {
       const river=outer&&a[1]<-272&&b[1]<-272&&a[0]-b[0]>6
       if(river) {
         const map=u=>55+(109.5-u)*3.816
-        bay(f,-w/2,w/2,map(a[0]),map(b[0]),221,127,true)
+        bay(f,-w/2,w/2,map(a[0]),map(b[0]),127,true)
         cornice(f,w,true)
-        const n=Math.max(2,Math.round(w/5.05))
-        for(let i=0;i<n;i++)palacePier(f,-w/2+(i+.16)*w/n,.34,.40)
-      } else row(f,w,outer&&w>5.5)
+      } else row(f,w,outer&&w>5.5,false,outer)
     }
   }
   const front=frame(0,-101.48)
   for(const [lo,hi,u0,u1,top] of ranges.slice(5,10)){
     if(lo===-15.58){
-      front.panel(lo,hi,8.84,22.05,0,'winter',[u0,top,u1,201.65])
-      palaceWindows(front,lo,hi,u0,u1,top,true)
-      for(const [l,r] of [[-15.64,-13.94],[-8.17,-5.27],[3.1,6.07],[11.74,13.53]])
-        front.box((l+r)/2,4.46,-1.38,r-l,8.95,2.8,mint)
-    }else bay(front,lo,hi,u0,u1,248,top)
+      palaceWindows(front,lo,hi,u0,u1,top,true,false,details)
+      const rear=frame(0,-125.73,PI)
+      rear.panel(-13.53,15.64,8.84,22.05,0,'winter',[u0,top,u1,201.65])
+      for(const [l,r] of [[-15.64,-14.01],[-8.13,-5.46],[3.26,5.94],[11.82,13.53]])
+        front.box((l+r)/2,4.46,-12.1,r-l,8.95,24.27,mint)
+    }else bay(front,lo,hi,u0,u1,top)
   }
-  for(const x of [-11.07,8.88])palacePortal(front,x,5.76)
-  palacePortal(front,-1.1,8.6)
+  for(const x of [-11.07,8.88])palacePortal(front,x,5.76,details)
+  palacePortal(front,-1.1,8.6,details)
+  palaceBalcony(front,details)
   for(const x of [-38.3,-33.5,-28.3,-27.3,-16.2,-14.63,-7.59,-6.02,3.92,5.5,12.41,13.95,25.58,26.6,31.5,37.36])
     palacePier(front,x,.52,.535)
   const central=front.child(-.455,0)
@@ -387,9 +396,18 @@ function winterPalace(T,work,building) {
   clock.ball(0,27.30,0,.59,.65,.56,gold)
   flag(clock,0,26.97,-.98,9.81,4.20)
   // Chimneys, vases and statues set the irregular silhouette above the balustrade.
-  function sculptureRow(f,len,n) {
+  function sculptureRow(cx,river,len,n) {
     for(let j=0;j<n;j++){
-      const x=-len/2+(j+.50)*len/n
+      const x=cx-len/2+(j+.50)*len/n
+      // The stepped risalits are metres apart in depth. Project each
+      // pedestal down onto the actual balustrade rather than a mean line.
+      const depths=[]
+      for(let k=0;k<rings[0].length;k++){
+        const [u,v]=rings[0][k],[a,b]=rings[0][(k+1)%rings[0].length]
+        if(x>=Math.min(u,a)&&x<Math.max(u,a))depths.push(v+(x-u)*(b-v)/(a-u))
+      }
+      const z=river?Math.min(...depths):Math.max(...depths)
+      const f=frame(0,z)
       f.box(x,23.43,0,.95,.77,.94,cream)
       f.box(x,23.87,0,1.10,.14,1.06,roof)
       if(j%3===0)human(f,x,23.95,0,2.80,0xa49d88,0,'masonry')
@@ -403,7 +421,7 @@ function winterPalace(T,work,building) {
     }
   }
   for(const [x,z,len,n] of [[-71,-104.3,67,12],[71,-105.4,68,12],[-24,-101.48,30,6],[24,-101.48,30,6],[-80,-280.24,54,10],[79,-279.84,58,11],[0,-274.1,94,15]])
-    sculptureRow(frame(x,z),len,n)
+    sculptureRow(x,z<-190,len,n)
   for(const x of [-92,-83,-78,-66,-44,-32,-21,-17,-9,10,14,25,46,54,61,72,77,91])for(const z of [-115.6,-268]){
     root.box(x,23.3,z,1.41,3.23,1.56,mint)
     root.box(x,24.83,z,1.75,.34,1.92,roof)
@@ -426,6 +444,7 @@ function winterPalace(T,work,building) {
     root.bar([x-.63,34.59,z],[x+.63,34.59,z],.085,gold)
   }
   flush('Зимний дворец')
+  details.flush()
 }
 
 export function addPalaceSquare(THREE, scene, project, buildings) {
@@ -441,6 +460,11 @@ export function addPalaceSquare(THREE, scene, project, buildings) {
   alexanderColumn(work)
   squareLights(work,obstacles)
   obstacles.push([[-12.49,-12.29],[-12.2,11.87],[12.63,11.61],[12.34,-12.55]].map(world))
+  // The cut-stone pedestals stand proud of the wall, below the bronze.
+  for(const s of [-1,1]) {
+    const x=1.09-s*10.85, z=130.23-s*10.85*.0114
+    obstacles.push([[x-1.46,z-1.13],[x+1.46,z-1.13],[x+1.46,z+.06],[x-1.46,z+.06]].map(world))
+  }
   // Projecting arch jambs do not occupy the clear passage.
   for(const [x0,x1,z0,z1] of [[-11.8,-7.41,129.6,140.38],[9.61,14.4,129.8,140.19],[-9,-6.8,161.57,172.5],[10.23,12.6,161.6,177.95]])
     obstacles.push([[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(world))
@@ -448,126 +472,97 @@ export function addPalaceSquare(THREE, scene, project, buildings) {
 }
 
 function staffColumn(f,x,z=.45,r=.46) {
-  f.box(x,10.43,z,r*2.48,.35,r*2.48,shade)
+  f.box(x,10.359,z,r*2.48,.502,r*2.48,shade)
   f.cyl(x,10.61,z,r*1.17,.23,cream,r*1.12,12)
   f.cyl(x,10.83,z,r,9.24,cream,r*.83,12)
   f.cyl(x,19.84,z,r*.87,.24,shade,r*1.02,12)
   f.cyl(x,20.06,z,r*1.03,.68,cream,r*1.39,10)
   f.box(x,20.79,z,2.88*r,.17,2.87*r,cream)
 }
-function staffCornice(f,w,front) {
+function staffCornice(f,w,front,passage) {
   for(const [y,h,depth,c] of [[.20,.42,.18,0x897566],[3.17,.22,.35,cream],[9.53,.20,.49,shade],[9.84,.33,.62,cream],[10.23,.20,.32,cream],[20.86,.24,.49,cream],[22.75,.41,.72,shade],[23.15,.28,1.10,cream],[23.52,.23,1.21,roof]])
-    f.box(0,y,depth*.34,w+.095,h,depth,c)
+    if(!passage||y>3.2)f.box(0,y,depth*.34,w+.095,h,depth,c)
   if(front) {
     for(let i=0;i<Math.floor(w/.60);i++)f.box(-w/2+.24+i*.60,22.55,.47,.21,.23,.49,cream)
   }
 }
-function staffFootprint(T,work,building) {
+function staffFootprint(T,work,building,solids) {
   const {frame,flush}=work, root=frame(), rings=building.rings.map(r=>r.map(local))
   baseRoof(T,root,rings,23.54,0x727978)
+  // Two survey stations on each passage wall represent one straight run
+  // of five bays, not six. Do not duplicate the bay at the join.
+  rings[0]=rings[0].filter(([x,z])=>!(Math.abs(x)<13&&z>149&&z<152))
   for(const [inner,ring] of rings.entries())for(let j=0;j<ring.length;j++){
-    const a=ring[(j+1)%ring.length],b=ring[j], [f,w]=face(frame,a,b)
-    if(w<.025)continue
+    const a=ring[(j+1)%ring.length],b=ring[j]
     const front=!inner&&((building.id==='r1453436'&&a[1]<=131&&b[1]<=131&&a[0]>-90&&a[0]>b[0]) ||
       (building.id==='w309796655'&&a[0]>b[0]&&a[1]<131&&b[1]<131) ||
       (building.id==='r1453435'&&a[1]<74&&b[1]<74))
+    // At the two tangencies clip bays to the outer columns. Continuing the
+    // OSM wing underneath a projecting pier would slice through the casting.
+    const trim=p=>front&&Math.abs(p[0])<13&&p[1]>126?
+      [1.09+Math.sign(p[0])*13.179,130.23+Math.sign(p[0])*.15]:p
+    const [f,w]=face(frame,trim(a),trim(b))
+    if(w<.025)continue
     const colonnade=front&&Math.max(a[1],b[1])>116.1
-    if(w<2.10)f.box(0,11.76,-.1,w,23.52,.20,ochre)
-    else {
-      const n=Math.max(1,Math.round(w/(colonnade?3.23:3.98)))
-      // Avoid street level plate artifacts: an actual granite basement with iron
-      // bars, not a crop containing passersby. Increase detail on public fronts.
-      const publicSide=front||(!inner&&Math.min(Math.abs(a[0]),Math.abs(b[0]))<17&&Math.min(a[1],b[1])<191)
-      f.box(0,1.525,-.106,w+.016,3.09,.25,0xe3baa9,'porphyry')
-      // Near the curved wings use narrower paired columns; broad plain bays farther out.
-      for(let i=0;i<n;i++){
-        const l=-w/2+i*w/n,r=l+w/n
-        const rect=colonnade?[[190,221,220.3,440],[220,221,250.9,440],[251,221,281.6,440],[281.8,221,310.5,440]][i%4]:
-          [[31,211,74.9,440],[74.9,211,116.8,440],[906.5,209,944.9,440]][i%3]
-        f.panel(l,r,3.05,23.55,.001,'staff',[rect[0],rect[1],rect[2],410.85],[.83,.83,1,1])
-        const mid=(l+r)/2, opening=Math.min(1.60,(r-l)*.51)
-        f.box(mid,1.41,.039,opening,1.37,.04,0x171d1d,'metal')
-        if(publicSide){
-          f.box(mid,.697,.065,opening+.13,.097,.18,0x877566)
-          f.box(mid,2.095,.055,opening+.11,.083,.15,0x776a5d)
-          for(let k=0;k<8;k++)f.box(mid+((k+.5)/8-.5)*opening,1.4,.091,.044,1.34,.056,0x494848,'metal')
-          for(let k=0;k<2;k++)f.box(mid,.91+k*.97,.117,opening,.049,.043,bronze,'metal')
-          for(const [floor,width] of [[4.29,.50],[10.48,.57],[16.65,.53]]){
-            f.box(mid,floor,.107,(r-l)*width,.109,.22,cream)
-            f.box(mid,floor-.083,.083,(r-l)*width*.9,.061,.17,shade)
-          }
-          f.box(mid,3.31,.055,(r-l)*.53,.24,.14,cream)
-        }
-        if(colonnade)staffColumn(f,l,.31,.43)
-        else if(front) {
-          f.box((l+r)*.5,16.79,.15,(r-l)*.67,.24,.4,cream)
-          f.box((l+r)*.5,10.81,.12,(r-l)*.65,.12,.33,shade)
-        }
-      }
+    const passage=!inner&&w>20&&Math.max(Math.abs(a[0]),Math.abs(b[0]))<13&&Math.min(a[1],b[1])>=140&&Math.max(a[1],b[1])<162
+    const covered=!inner&&Math.max(Math.abs(a[0]),Math.abs(b[0]))<13&&Math.min(a[1],b[1])>=130&&Math.max(a[1],b[1])<187&&!passage
+    if(w<2.10||covered) {
+      f.box(0,11.76,-.123,w,23.52,.20,ochre)
+      continue
     }
-    staffCornice(f,w,front)
+    const n=passage?5:Math.max(1,Math.round(w/(colonnade?3.23:3.98)))
+    const style=passage?'passage':colonnade?'arched':front?'street':'court'
+    for(let i=0;i<n;i++){
+      const l=-w/2+i*w/n
+      solids.bay(f,l+w/(2*n),w/n,passage&&i===2?'door':style)
+      if(colonnade&&Math.abs(f.p(l,0,0)[0])>14.5)staffColumn(f,l,.31,.43)
+    }
+    staffCornice(f,w,front,passage)
   }
   flush(building.id==='w309796655'?'Восточное крыло':'Главный штаб')
 }
 
-// A true vault, open at both ends. Coordinates for the keystone and the spring line
-// also drive the UV projection so a photograph never blocks the passage itself.
-function archEnd(f,r,top,primary=false) {
-  const h=9.76, width=primary?13.18:r+2.10, edge=primary?26.80:top
-  const project=(x,y)=>[516.8+x*86.3/r,443.2-y*9.89]
-  const surface=(verts,ao=1)=>f.quad(verts,0xffffff,'staff',verts.map(([x,y])=>project(x,y)),ao)
+// The opening is cut out of the ochre field up to the spring line. All
+// metalwork casts its own shadow, with no second image on the wall behind.
+function archEnd(f,r,top,primary,solids) {
+  const h=9.76, width=primary?13.18:r+2.10
   for(let j=0;j<42;j++){
     const a=j*PI/42,b=(j+1)*PI/42
     const x=r*Math.cos(a),y=h+r*Math.sin(a),xx=r*Math.cos(b),yy=h+r*Math.sin(b)
-    surface([[xx,yy,.02],[x,y,.02],[x,top,.02],[xx,top,.02]])
+    f.quad([[xx,yy,.02],[x,y,.02],[x,top,.02],[xx,top,.02]],ochre)
   }
-  for(const s of [-1,1]){
-    const lo=s>0?r:-width,hi=s>0?width:-r
-    // Separate pedestal plinth so no people or cars from the plate are projected at eye level.
-    f.panel(lo,hi,3.0,top,.02,'staff',[project(lo,top)[0],project(lo,top)[1],project(hi,3.0)[0],413])
-    f.box((lo+hi)/2,1.48,-.01,hi-lo,3.04,.26,0xe0b19d,'porphyry')
-    for(const x of [lo+.48,hi-.48])staffColumn(f,x,.34,.44)
-    f.box((lo+hi)/2,9.73,.42,hi-lo+.22,.50,.92,cream)
-    f.box((lo+hi)/2,9.34,.25,hi-lo,.27,.68,shade)
-    f.box((lo+hi)/2,3.07,.27,hi-lo,.19,.59,cream)
-    const mx=(lo+hi)/2
-    f.box(mx,3.14,.6,1.87,.39,1.10,stone)
-    f.box(mx,10.57,.63,1.68,.37,1.24,stone)
-    // Place separate shallow reliefs over each pedestal, mapped to the relevant side.
-    const real=s<0?[[397.3,353,418,408],[397.3,287,418.4,340]]:[[614.9,353,637,408],[614,287,637.3,340]]
-    for(const [k,rect] of real.entries()){
-      const [u0,v0,u1,v1]=rect
-      const x0=mx-(u1-u0)*.049,x1=mx+(u1-u0)*.049
-      const bottom=k?10.66:3.29, high=k?15.70:8.73
-      const field=(u,v)=>{
-        const mids=k?.47:.54, bell=Math.sin(PI*u)*Math.sin(PI*v)
-        const envelope=k?Math.exp(-((u-mids)**2/.058)):Math.exp(-((u-mids)**2/.085))
-        return [x0+(x1-x0)*u,bottom+(high-bottom)*v,.034+(.35+.39*envelope)*Math.pow(Math.max(0,bell),.56)]
-      }
-      for(let j=0;j<12;j++)for(let i=0;i<24;i++){
-        const samples=[[j,i],[j+1,i],[j+1,i+1],[j,i+1]].map(([x,y])=>[x/12,y/24])
-        f.quad(samples.map(p=>field(...p)),0xffffff,'staff',samples.map(([u,v])=>[u0+u*(u1-u0),v1+v*(v0-v1)]),1.12)
-      }
-    }
-    f.box(s*(r+.09),h/2,.27,.17,h,.52,cream)
+  for(const side of [-1,1]){
+    solids.pier(f,r,width,side,top,primary)
+    if(primary)for(const x of [r+.55,width-.50])staffColumn(f,side*x,.34,.44)
   }
   lineArch(f,0,h,.53,r,r,.26,cream,40,.52)
   lineArch(f,0,h,.61,r+.26,r+.26,.12,shade,40,.43)
   lineArch(f,0,h,.49,r+.38,r+.38,.19,cream,40,.41)
   f.box(0,h+r+.30,.56,.67,.91,.39,cream)
   for(const [y,d,c] of [[20.98,.60,cream],[22.62,.66,shade],[23.02,.97,cream],[23.50,1.13,roof]])f.box(0,y,.27,width*2+.16,.23,d,c)
+  for(let i=-Math.floor(width/.58);i<=Math.floor(width/.58);i++)
+    f.box(i*.58,22.378,.338,.228,.273,.438,cream)
   if(primary) {
-    f.panel(-width+.42,width-.42,23.52,edge,.10,'staff',[391,175,643,207])
+    f.box(0,25.15,-.06,2*width-.84,3.271,.316,ochre)
+    // Twelve separately modelled festoons and a dentilled attic course.
+    for(let i=0;i<12;i++){
+      const x=(i-5.5)*1.579
+      const pt=t=>[x+t*.784,25.692-.813*(1-t*t),.223]
+      for(let j=-4;j<4;j++)f.bar(pt(j/4),pt((j+1)/4),.117,bronze,'metal',.117,6)
+      f.ball(x,25.417,.181,.227,.232,.13,bronze)
+      f.ball(x-.788,25.652,.192,.208,.229,.116,bronze)
+    }
+    for(const y of [24.497,25.978])f.box(0,y,.128,19.715,.146,.338,cream)
     f.box(0,26.72,.22,26.84,.48,1.13,cream)
     f.box(0,27.03,.25,26.87,.18,1.25,roof)
   }
 }
-function staffVault(work,front,back,r1,r2,primary) {
+function staffVault(work,front,back,r1,r2,primary,solids) {
   const common=work.frame()
   const transform=(f,x,y,z=0)=>f.p(x,y,z)
   const span=(a,b,c,d,col,ao=1)=>common.quad([a,b,c,d],col,'masonry',undefined,ao)
-  archEnd(front,r1,23.54,primary)
-  archEnd(back,r2,23.54,false)
+  archEnd(front,r1,23.54,primary,solids)
+  archEnd(back,r2,23.54,false,solids)
   const interp=(x,y,t)=>{
     const a=transform(front,x*r1,y,0),b=transform(back,-x*r2,y,0)
     return a.map((q,i)=>q+(b[i]-q)*t)
@@ -614,7 +609,7 @@ function staffVault(work,front,back,r1,r2,primary) {
     liningFrame.box(0,3.30,-.10,2.09,.43,.69,stone)
     liningFrame.box(0,7.50,-.13,2.1,.15,.66,shade)
     for(const s of [-1,1])liningFrame.box(s*1.05,5.34,-.16,.09,4.52,.49,0xaf8450)
-    liningFrame.panel(-.89,.89,3.52,7.49,-.282,'staff',side<0?[397.5,288,418,341]:[614,288,637,341],.79)
+    solids.niche(liningFrame)
     for(let i=0;i<Math.floor(ln/.63);i++){
       const x=-ln*.5+i*.63+.32
       for(const [dx,dy,w,h] of [[-.26,.01,.055,.4],[-.015,.19,.54,.055],[.23,.035,.055,.30],[.10,-.1,.26,.055],[-.03,-.039,.055,.17]])
@@ -669,11 +664,14 @@ function coronation(f) {
 }
 function generalStaff(T,work,buildings) {
   const {frame,flush}=work
-  for(const b of buildings)staffFootprint(T,work,b)
+  const start=work.origin.children.length
+  const solids=staffSolids(T,work,workshop(T,new T.Group()))
+  for(const b of buildings)staffFootprint(T,work,b,solids)
+  solids.flush()
   // Two OSM overhead footprints: first faces the square, second turns towards the street.
   const entry=frame(1.09,130.23,PI+.0114)
-  staffVault(work,entry,frame(1.46,140.27,-.011),8.52,8.52,true)
-  staffVault(work,frame(1.72,161.69,PI-.003),frame(-.84,180.88,.653),8.51,8.21,false)
+  staffVault(work,entry,frame(1.46,140.27,-.011),8.52,8.52,true,solids)
+  staffVault(work,frame(1.72,161.69,PI-.003),frame(-.84,180.88,.653),8.51,8.21,false,solids)
   coronation(entry)
   const top=frame(-43.69,142.84)
   top.cyl(0,22.75,0,8.65,1.82,roof,8.61,36)
@@ -681,6 +679,10 @@ function generalStaff(T,work,buildings) {
   top.cyl(0,31.20,0,.89,.54,stone,.80,16)
   flag(top,0,31.67,0,4.59,2.52)
   flush('Арки Главного штаба')
+  // Match the plaster on the piers and cornices to the infill between them.
+  for(const m of work.origin.children.slice(start)){
+    if(m.material.name==='Palace Square: masonry')m.material=solids.finish
+  }
 }
 
 function candelabrum(f,scale=1) {

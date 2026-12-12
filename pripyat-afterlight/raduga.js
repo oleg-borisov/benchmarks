@@ -536,9 +536,12 @@
        w.field.register([[left-.17,-3.55],[right+.17,-3.55],[right+.17,2.95],[left-.17,2.95]].map(([u,v])=>{
          const [x,y,z]=p(u,0,v);return [x,z];
        }),'covered');
+       // This approach owns only its covered landing. Keep any steps
+       // already installed by the other buildings in the shared field.
+       const previous=w.field.stepAt?.bind(w.field);
        w.field.stepAt=(x,z)=>{
          const X=c*(x-x0)-s*(z-z0),Z=s*(x-x0)+c*(z-z0);
-         return Math.abs(X)<=span*.5&&Z>-3.62&&Z<2.96?(Z>2.65?.081:.157):0;
+         return Math.abs(X)<=span*.5&&Z>-3.62&&Z<2.96?(Z>2.65?.081:.157):previous?.(x,z)??0;
        };
        b.label('РАДУГА',m,H+.747,.57,13.07,1.31,0x985938);
        for(let k=0;k<8;k++)b.box(m-6.092+k*1.743,H+.515,.33,.062,1.1,.063,0x745a48,'rust');

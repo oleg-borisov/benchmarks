@@ -61,7 +61,11 @@ const matches=checks.map(([way,card,x,z])=>{
   return {id:a.id,card,offsetM:+a.d.toFixed(2),nextM:+b.d.toFixed(2),family,evidence};
 });
 assert.equal(matches.filter(o=>o.offsetM<=0).length,24);
-assert.equal(matches.filter(o=>o.evidence==='photo').length,7);
+// v9 addresses the previously series-only w84141480 using the named
+// comparison in RESIDENTIAL-DISTRICT-FIVE.md; retain all earlier matches.
+assert.deepEqual(matches.filter(o=>o.evidence==='photo').map(o=>o.id).sort(),[
+  'w84141257','w84141266','w84141372','w84141388','w84141480','w84141646','w84141888','w84141956'
+]);
 // Projection of the roof corners on a 960x640 reference, estimated using
 // ONLY the two foreground roofs, not the three background roofs.
 // Dana Sacchetti / IAEA 02710148, see RESIDENTIAL-STREETS.md for details.

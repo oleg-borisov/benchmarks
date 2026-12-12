@@ -576,18 +576,23 @@
   }
   soda(-17.54,4.114,-.17,0);soda(-16.563,4.04,-.033,1);soda(-15.582,4.175,.121,2);
 
-  // A low landing continuing the mapped shoreline steps. Approximate
-  // extents; no modern pier or ship is asserted by this reconstruction.
-  const quay=[[-19.29,-27.65],[13.17,-27.84],[13.13,-23.28],[-11.91,-23.23],
-    [-11.91,-17.94],[-16.85,-17.94],[-16.85,-23.24],[-19.29,-23.25]].map(p=>xz(...p));
-  w.field.register(quay,'paving');w.parcel(quay,.082,'paving',0xa9a89a,3.8);
-  for(let i=0;i<18;i++){
-   const x=-18.43+1.805*i,z=-27.52-i*.011;
-   b.box(x,.042,z,1.791,.19,.308,shade(0x989585),'civicMasonry',0,0,(r()-.5)*.021);
-   if(i%4===0){
-    b.box(x,.15,z+.14,.334,.119,.342,0x735640,'rust');
-    b.rod(x,.179,z+.14,x,.456,z+.14,.111,0x74503a,'rust',12);
-    b.rod(x-.192,.45,z+.14,x+.192,.45,z+.14,.068,0x714833,'rust',10);
+  // The mapped landing installs only after finding its real water-edge seam.
+  if(window.buildRiverPier?.(host)){
+   for(let j=0;j<36;j++)r(); // Preserve the original local planting sequence.
+  }else{
+   // A low landing continuing the mapped shoreline steps. Approximate
+   // extents; no modern pier or ship is asserted by this reconstruction.
+   const quay=[[-19.29,-27.65],[13.17,-27.84],[13.13,-23.28],[-11.91,-23.23],
+     [-11.91,-17.94],[-16.85,-17.94],[-16.85,-23.24],[-19.29,-23.25]].map(p=>xz(...p));
+   w.field.register(quay,'paving');w.parcel(quay,.082,'paving',0xa9a89a,3.8);
+   for(let i=0;i<18;i++){
+    const x=-18.43+1.805*i,z=-27.52-i*.011;
+    b.box(x,.042,z,1.791,.19,.308,shade(0x989585),'civicMasonry',0,0,(r()-.5)*.021);
+    if(i%4===0){
+     b.box(x,.15,z+.14,.334,.119,.342,0x735640,'rust');
+     b.rod(x,.179,z+.14,x,.456,z+.14,.111,0x74503a,'rust',12);
+     b.rod(x-.192,.45,z+.14,x+.192,.45,z+.14,.068,0x714833,'rust',10);
+    }
    }
   }
   // Young birch, willow-like volunteer growth and shrubs visible on the

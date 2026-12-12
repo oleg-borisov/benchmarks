@@ -23,10 +23,14 @@
     w84141237:{family:'court60',evidence:'photo',refs:[303029],wall:0xe0dacd,band:0x8e8172,blue:0x485153,
       runs:{1:'wWwSwwRwwRwwSwWw',3:'wRwwSwwRRwwSwwRw'},masts:true},
     // 121: twin service recesses, unlike the offset 121-60-25 point blocks.
-    w84141629:{family:'double121',evidence:'series',refs:[298407],wall:0xdedacc,band:0xab8b72,
-      runs:{0:'Ww',2:'wLw',4:'WwwW',6:'wLw',8:'wW',9:'_Gg_',10:'GgWwWGGWwWgG',11:'_gG_'}},
-    w84141865:{family:'double121',evidence:'series',refs:[298657],wall:0xdbd6c6,band:0x97755d,
-      runs:{0:'wW',2:'wLw',4:'WwwW',6:'wLw',8:'Ww',9:'_Gg_',10:'GgGwwwGgGwwwGg',11:'_gG_'}},
+    // See tools/RESIDENTIAL-DISTRICT-FIVE.md. The cup-shaped fronts of
+    // these two buildings are individually identifiable in the same frame.
+    w84141629:{family:'double121',evidence:'photo',refs:[298407],wall:0xe4e1d7,band:0xd9d3c7,
+      fifth:'pleat',archive:['M518'],seen:[10],blue:0x676863,
+      runs:{0:'Ww',2:'wSw',4:'WwwW',6:'wSw',8:'wW',10:'GgwwwGggGwwwgG'}},
+    w84141865:{family:'double121',evidence:'photo',refs:[298657],wall:0xdcded5,band:0xc9c9bf,
+      fifth:'pleat',archive:['M518','M520'],seen:[10],blue:0x636b71,
+      runs:{0:'wW',2:'wSw',4:'WwwW',6:'wSw',8:'Ww',10:'GgwwwGggGwwwgG'}},
     w84141469:{family:'double121',evidence:'series',refs:[298662],wall:0xddd8cd,band:0x71808b,
       runs:{1:'Ww',3:'wLw',5:'wwww',7:'s',8:'wLw',10:'wW',12:'GgwwwGgGgwwwGg'}},
     w84141887:{family:'tower',evidence:'series',refs:[235665],study:191,wall:0xd3cdbf,pitch:2.8,main:2.17},
@@ -39,8 +43,9 @@
     w84141265:{family:'fold84',evidence:'series',refs:[307232,335213],study:189,wall:0xddd4c6,band:0x998474,
       runs:{0:'wW',2:'wwSww',4:'Ww',5:'GG',6:'ww',8:'wwSww',10:'W',12:'Ww',14:'wwSwW',16:'ggG',18:'wwSww',
         20:'Ggg',22:'wwSww',24:'ggG',26:'WwSwW',28:'GgWwwGg'.repeat(4),31:'W',32:'w',34:'GgWwWGg',35:'GgWwwGg'}},
-    w84141677:{family:'fold84',evidence:'series',refs:[307272],study:190,wall:0xc9c5b6,band:0x92725e,
-      runs:{1:'wSw',3:'wGgww',5:'wSw',7:'wwGgw',9:'wW',11:'GGWwwGg'.repeat(3),13:'WwSww'}},
+    w84141677:{family:'fold84',evidence:'photo',refs:[307272],study:190,wall:0xd6c9bf,band:0x9a7768,
+      fifth:'shield',archive:['M512','M516','M520'],seen:[11,13,1,3,5,7,9],blue:0x756a5b,
+      runs:{1:'wwW',3:'wWSWw',5:'wwW',7:'wWSWw',9:'ww',11:'GgwwwwGggGwwwwGggGwwwwW',13:'wWSWw'}},
     w84141330:{family:'fold84',evidence:'series',refs:[298087],wall:0xd6cdb9,band:0x948271,
       runs:{1:'Ww',3:'wwSww',5:'wW',7:'GgWwWGg'}},
     w84141713:{family:'brick85',evidence:'series',refs:[106761],wall:0xcfbfa8,band:0x945f49,skin:'exposed',
@@ -74,14 +79,17 @@
     w84141858:{family:'hall',evidence:'study',study:21,refs:[334939],analog:'w84141556',dorm:17,main:-.96,skin:'exposed',wall:0xc2ac94,band:0x875b46},
     w84141294:{family:'offsetDorm',evidence:'study',study:20,refs:[335026],analog:'ЭЖИП-П5-374-4',
       wall:0xdad7bf,band:0xb89c63,runs:{0:'wwwwSwGwwww',1:'___',2:'wwwwwSGwwww',3:'__s__',4:'wwwwGgwwwwww',5:'___',6:'wwwwGgwwwww',7:'__s__'}},
-    // Remaining conflicts and unlabelled outlines. A catalogue pin with
-    // contradictory length is kept as a note and not accepted as a subtype.
-    w84141561:{family:'broken96',evidence:'outline',refs:[298462],analog:'96',wall:0xd6ccaf,band:0xa57556,
-      runs:{0:'GgWwwGg'.repeat(2),2:'GgWwwGg',4:'Ww',6:'wLw',8:'wW',10:'Ww',12:'wLw',14:'wGgw',16:'wLw',18:'ww'}},
-    w84141647:{family:'broken96',evidence:'outline',refs:[298463],analog:'96',wall:0xd6c9ac,band:0x97644f,
-      runs:{1:'wLw',3:'WGgW',5:'wLw',7:'Ww',9:'ww',11:'GgWw',13:'wwW',15:'GgWwwG',17:'wW'}},
-    w84141623:{family:'broken96',evidence:'outline',refs:[298464],analog:'96',wall:0xd2c6af,band:0xaa7055,
-      runs:{1:'wLw',3:'WGgW',5:'wLw',7:'Ww',9:'GgWwwGg'.repeat(2),11:'wW'}},
+    // Marked as photos on the strength of the aligned elevations. Their
+    // catalogue section counts still do not establish an exact subtype.
+    w84141561:{family:'broken96',evidence:'photo',refs:[298462],wall:0xdcded4,band:0xc9cac2,
+      fifth:'offset',archive:['M512','M520','M525','M522'],seen:[0,1,2,3],blue:0x686c6c,
+      runs:{0:'GgwwwGggGwwwgG',2:'GgwwwgG',4:'Ww',6:'wSw',8:'wW',10:'Ww',12:'wSw',14:'GggG',16:'wSw',18:'ww'}},
+    w84141647:{family:'broken96',evidence:'photo',refs:[298463],wall:0xdfe1d9,band:0xcccfc2,
+      fifth:'offset',archive:['M512','M516','M520','M525'],seen:[17,1,3,5,7,8,9,11,13,15],
+      runs:{1:'wwSw',3:'GggG',5:'wSww',7:'wW',9:'Gg',11:'wwww',13:'GggG',15:'wwwwgG',17:'Ww'}},
+    w84141623:{family:'broken96',evidence:'photo',refs:[298464],wall:0xddddda,band:0xc3c4bb,
+      fifth:'pleat',archive:['M512','M516','M520','M525'],seen:[11,1,3,5,7,8,9],
+      runs:{1:'wSw',3:'GggG',5:'wSw',7:'wW',9:'GgwwwGggGwwwgG',11:'Ww'}},
     w84141398:{family:'courtBend',evidence:'photo',archive:['SS01','SS09','SS10','SS11','SN05','SN11'],
       seen:[24,27,30,32,34,36,38,40,42,45,47,49,51,52,53],wall:0xe6e5dd,band:0xb88276,blue:0x505054,
       runs:{2:'GgwwwgG'.repeat(2),4:'WW',6:'wSw',8:'WWWW',10:'wSw',12:'WWWW',14:'wSw',16:'WWWW',18:'wSw',20:'WWw',
@@ -111,7 +119,18 @@
     w84141598: {family:'offset438',evidence:'series',wall:0xdacdb9, band:0x9a8679, floors:9, pitch:2.8, skin:'exposed'},
     w84141888: {family:'corner96',evidence:'photo',wall:0xded6c4, band:0xa35e45, blue:0x735848},
     w84141760: {family:'panel84',evidence:'series',wall:0xc8c3b4, band:0x977662, slots:true},
-    w84141480: {family:'panel84',evidence:'series',wall:0xddd6c9, band:0xa37c6c, slots:true},
+    w84141480:{family:'panel84',evidence:'photo',refs:[335218],wall:0xddd6c9,band:0xa37c6c,
+      fifth:'middle',archive:['M517','M518','M520'],seen:[6,7],
+      runs:{0:'wwSww',2:'wwww',4:'wwSww',6:'WwwwwGggGwwwwW',7:'_Gg_'}},
+    w84141430:{family:'panel84',evidence:'photo',refs:[335215],wall:0xdedacc,band:0xab8676,
+      fifth:'paired',archive:['M517','M518','M520','M516'],seen:[2,4,6,7],
+      runs:{0:'WwwwwGggGwwwwW',2:'WwSwW',4:'wwww',6:'WwSwW',7:'_Gg_'}},
+    w84141727:{family:'panel84',evidence:'photo',refs:[317139],wall:0xdccfbd,band:0xaf7463,
+      fifth:'paired',archive:['M512','M516','M520'],seen:[15,1,3,5,7,9,11,13],
+      runs:{1:'WSWww',3:'www',5:'WSWww',7:'www',9:'WSWww',11:'ww',13:'GgwwwwGggGwwwwGggGwwwwgG',15:'ww'}},
+    w84141850:{family:'panel84',evidence:'photo',refs:[298413],wall:0xd3cdbf,band:0x997362,
+      fifth:'shield',archive:['M518','M516','M520'],seen:[0,13],
+      runs:{0:'_Gg_',1:'wwSww',3:'wwW',5:'wwSww',7:'Www',9:'wwSww',11:'ww',13:'GgwwwwGggGwwwwGggGwwwwW'}},
     w84141524: {family:'panel84',evidence:'series',wall:0xd0c8b7, band:0x9e8077, slots:true},
     w173565364:{family:'panel84',evidence:'series',wall:0xcac1b2, band:0x947f6d, slots:true},
     w84141544: {family:'panel84',evidence:'series',wall:0xdcd6bc, band:0xb58a72, slots:true},
@@ -827,6 +846,7 @@
   // attic; the stepped return carries the stair lights. Keep every mapped
   // fold, including short offsets on multi-section wings.
   function panel84(c) {
+    if(c.fifth)return surveyedRun(c);
     const {box,H,L,n,base,pitch,tint,band,faces,ix,f}=c;
     const prev=faces[(ix+faces.length-1)%faces.length];
     const next=faces[(ix+1)%faces.length];
@@ -1304,15 +1324,92 @@
     }
   }
 
+  // The new fifth-district elevations use the same wall coordinate system
+  // as facadeRun. The leading edge is a polyline, NOT a flat window texture.
+  // Local +z is outward. Match corners in x/z even across a fold of the rail.
+  function fifthBalcony(c,pattern,i,left,span,j,z) {
+    const {box,base,pitch,n,ix,fifth,b,tint,shade,R}=c;
+    let start=i, end=i+1;
+    while(start>0 && /[Gg]/.test(pattern[start-1]))start--;
+    while(end<pattern.length && /[Gg]/.test(pattern[end]))end++;
+    const index=i-start,len=end-start,wide=pattern.length>8;
+    const folded=fifth==='pleat' && wide;
+    const shield=fifth==='shield' && wide;
+    const x=left+span/2,y=base+j*pitch;
+    // In M512 the break is confined to the front of no.17; the separate
+    // stepped building at no.15 has planar rails on offset OSM wall planes.
+    const tip=t=>!folded ? (shield?.473:.446) :
+      len===4 ? .224+.309*Math.abs(t-2) : start===0 ? .233+.294*t : .821-.294*t;
+    const a=tip(index),d=tip(index+1),mid=(a+d)*.5;
+    const angle=Math.atan2(a-d,span),len3=Math.hypot(span,a-d);
+    const sx=Math.sin(angle),cz=Math.cos(angle);
+    const finish=shade(shield?0x65574c:0xd9d6c9,.92+.09*R());
+    // Align the slab's outer edge with the rail. Leave a small overlap
+    // behind it so two angled plates never reveal sky between the bays.
+    function slab(h){
+      const depth=(Math.max(a,d)-z+.081)/cz;
+      box(x-sx*depth/2,h,mid-cz*depth/2,len3+.135,.153,depth,0xa9a397,'concrete',angle);
+      box(x,h-.012,mid,len3+.017,.174,.165,0xb7b2a7,'stone',angle);
+    }
+    slab(y);
+    if(j===n-1)slab(y+pitch-.027);
+    if(!index || index%2===0)box(left+.033,y+pitch*.5,(a+z)/2,.101,pitch,a-z+.085,!index?tint:0x968b7e,'aggregate');
+    if(index===len-1)box(left+span-.038,y+pitch*.5,(d+z)/2,.107,pitch,d-z+.085,tint,'aggregate');
+    box(x,y+.539,mid,len3-.012,.853,.093,finish,shield?'ribs':'aggregate',angle);
+    box(x,y+1.079,mid,len3+.014,.051,.098,0x645446,'rust',angle);
+    for(const s of directions){
+      const u=s*(len3*.5-.148);
+      box(x+u*cz,y+.987,mid-u*sx,.038,.195,.054,iron,'metal',angle);
+    }
+    if(shield && index%2===0){
+      // A pale screen spans the center of each two-bay loggia; the two
+      // darker flanks remain visible through the gaps between storeys.
+      const panel=span*.685,px=left+span;
+      box(px,y+.595,mid+.119,panel,1.109,.108,shade(0xd1cdc0,.917+.097*R()),'aggregate');
+      for(const s of directions)box(px+s*(panel/2-.039),y+.602,mid+.178,.044,1.053,.046,0x887b6a,'metal');
+    }
+    if(j<3) {
+      // Below the sill: joint seal, exposed edge return and cap fixings.
+      box(x,y-.039,mid+.097,len3-.035,.039,.037,0x776b5d,'metal',angle);
+      for(const s of directions) {
+        const u=s*(len3*.5-.177);
+        box(x+u*cz,y+.145,mid-u*sx+.069,.081,.099,.063,iron,'rust',angle);
+      }
+    }
+  }
+
+  function fifthStair(c,left,span,j){
+    const {box,pitch,base,b,fifth,tint}=c, x=left+span/2, y=base+j*pitch;
+    // M516 / M517: short paired lights in the inset panel. The scale of
+    // the lower doorstep, downstands and metal rails is an interpretation.
+    if(fifth==='paired'||fifth==='middle')landingPair(c,left,span,j,false);
+    else bay(c,left,span,j,'stair',fifth==='shield'?0xa59788:tint,1.294);
+    if(j){
+      if(fifth!=='paired')box(x,y+.144,.027,1.667,.092,.146,0xb3ada0,'stone');
+      return;
+    }
+    for(const s of directions) {
+      const px=x+s*1.231;
+      box(px,.147,.791,.131,.284,1.419,0x8e8373,'stone',0,.154);
+      box(px,2.573,.712,.068,.084,1.511,iron,'metal');
+      box(px,2.111,.077,.131,.246,.143,0x887c6a,'concrete');
+      if(fifth!=='paired' && fifth!=='middle')b.rod(px,2.074,.095,px,2.546,1.176,.031,iron,'rust');
+    }
+    // A channel beside the steps and an angled double strip along one side.
+    for(const shift of [.711,.923])box(x-shift,.225,.811,.113,.054,1.288,0x837a69,'rust',0,.209);
+    box(x+1.43,.046,.73,.208,.082,1.515,0x665c50,'concrete');
+    for(let i=0;i<8;i++)box(x+1.43,.092,.129+i*.17,.163,.022,.035,0x938772,'metal');
+  }
+
   function facadeRun(c,pattern) {
     const {L,n,base,pitch,H,tint,band,box,b,family,ix}=c;
     const attic=base+n*pitch, height=H+.18-attic,brick=family==='brick85';
     const low=family==='court60',modules=family==='offsetDorm';
     if(!pattern)pattern='_'.repeat(Math.max(1,Math.round(L/3.6)));
     const span=L/pattern.length;
-    const roofPaint=low||family==='fold84'||family==='double121'||brick ? band : tint;
+    const roofPaint=c.fifth||low||family==='fold84'||family==='double121'||brick ? band : tint;
     const k18=low && c.archive, sports10=family==='courtBend' && c.archive;
-    if(c.archive)archiveCrown(c);
+    if(c.archive && !c.fifth)archiveCrown(c);
     for(let i=0;i<pattern.length;i++){
       const ch=pattern[i],left=i*span,x=left+span/2,isCore=ch==='S'||ch==='L';
       const inset=ch==='g'||ch==='G',open=ch==='R',blank=ch==='_';
@@ -1321,7 +1418,8 @@
       for(let j=0;j<n;j++){
         const y=base+j*pitch;
         if(isCore){
-          if(c.archive && !low)archiveLanding(c,left,span,j);
+          if(c.fifth)fifthStair(c,left,span,j);
+          else if(c.archive && !low)archiveLanding(c,left,span,j);
           else landingPair(c,left,span,j,ch==='L');
           continue;
         }
@@ -1331,7 +1429,8 @@
         const z=inset?(low?-.296:-.824):0;
         bay(c,left,span,j,kind,finish,width,z);
         if(rail)gallery(c,x,y,0,span-.196,1.071,'rail',j===n-1);
-        if(inset){
+        if(inset && c.fifth)fifthBalcony(c,pattern,i,left,span,j,z);
+        else if(inset){
           // One floor plate per bay; a true return only at the two ends of
           // a group. One internal partition every two openings.
           const reach=low?.863:brick?.497:sports10?.608:.361;
@@ -1383,7 +1482,19 @@
         box(x,attic+height*.337,.048,.449,.189,.044,dark,'dark');
         box(x,attic+height*.337-.102,.077,.482,.031,.107,grey,'metal');
       }
-      if(isCore && n>5 && family!=='fold84'){
+      if(c.fifth){
+        // Two taller heads on type 121, modest service boxes over the
+        // stepped wings and tiny staggered vents on the flatter series 84.
+        if(isCore && (family==='double121' || family==='broken96')){
+          roofRoom(c,x,-3.041,Math.min(span+.443,3.876),3.347,1.317);
+          box(x-.853,H+1.095,-4.994,1.137,1.931,.816,0xb6aea1,'concrete');
+          box(x-.853,H+2.106,-4.994,1.274,.109,.956,cap,'metal');
+        }else if(isCore)vent(c,x,-4.814,.535,1.417);
+        else if(pattern.length>8 && i%4===1){
+          vent(c,x,-2.682,.419,1.186);
+          vent(c,x+.513,-6.216,.468,1.027);
+        }
+      }else if(isCore && n>5 && family!=='fold84'){
         roofRoom(c,x,-3.293,Math.min(span+.744,4.379),3.783,sports10?1.339:1.817);
         if(sports10){
           box(x-.888,H+2.202,-2.671,1.084,1.383,.917,0xb7a088,'exposed');

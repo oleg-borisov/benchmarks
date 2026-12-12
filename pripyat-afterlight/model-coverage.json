@@ -452,6 +452,95 @@
       "unknown": [
         "measured heights, complete historic lettering on the long side, exact roof equipment, missing glass, west bay and floor plan behind the publicly visible strip; photos show different dates."
       ]
+    },
+    {
+      "osm": "r2815667",
+      "label": "Школа № 4",
+      "evidence": "Sportyvna 5A, 224-1-314: published 1978 elevation, historic oblique view, Forgotten Chernobyl photos 01, 02, 11, 13, OSM courtyard, raised annex, both entrance nodes",
+      "source": [
+        "https://www.openstreetmap.org/relation/2815667",
+        "https://www.openstreetmap.org/way/783679736",
+        "https://www.openstreetmap.org/node/7316863929",
+        "https://www.openstreetmap.org/node/7316863930",
+        "https://photobuildings.com/object/307233/",
+        "https://tipdoc.ru/catalog/14067/1634920/",
+        "https://habr.com/ru/companies/timeweb/articles/1029190/",
+        "https://www.forgottenchernobyl.net/pripyat-middle-school-no-4"
+      ],
+      "unknown": [
+        "exterior passage only; number of steps, landing and ceiling heights, rear recess depth, hidden elevations, stage placement and exact 2010 state of doors and glazing are estimated"
+      ]
+    },
+    {
+      "osm": "w84141649",
+      "label": "«Культтовары», ул. Героев Сталинграда, 3А",
+      "evidence": "Six-vertex plan including the 6.27 m return, two floors; 1984 address entry and 1976 GiproTorg 272-12-33 elevation. The historical street photo shows ТОВАРЫ ДЛЯ ДОМА above two rows of three four-sash windows. An independent tower photo confirms that elevation, the projecting double-height glass corner and an elongated rooftop volume. Five roof controls, 2.72 px fit RMS in the 700 × 467 reproduction.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141649",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/298401/",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/projects/7156/",
+        "https://tipdoc.ru/catalog/14095/1641515/",
+        "https://tipdoc.ru/upload/iblock/4e6/5yvdgzkontvarh29h264imz2jz0is1mv.webp",
+        "https://habr.com/ru/companies/timeweb/articles/1029190/",
+        "https://habrastorage.org/r/w1560/getpro/habr/upload_files/cf7/253/322/cf725332264aad19c667a241141adff1.png",
+        "https://frontier.net.ua/vid-na-pripyat-shho-vidkrivayetsya-z-16-pov/",
+        "https://frontier.net.ua/images/chernobl_05.jpg"
+      ],
+      "unknown": [
+        "Historic exterior, not present survival or date-specific damage. Colours, precise heights, entrance recess, stairs and unseen elevations inferred. No full secondary inscription. Adjacent canteen, pharmacy and grocery are separate and unchanged."
+      ]
+    },
+    {
+      "osm": "w84141463",
+      "label": "Детская поликлиника · Лазарева, 5",
+      "evidence": "12-point mapped shell; address record identifies 252-4-16. Published standard elevation, Pripyat-specific archival front and two oblique roof views plus close-ups marked © 2013 / © 2016. Window pairs, tapered portico piers, sign, stepped roofline and autumn vines reconstructed in geometry.",
+      "source": [
+        "CHILDRENS-CLINIC.md",
+        "https://www.openstreetmap.org/way/84141463",
+        "https://xn--d1aqfbaa1ao.xn--p1ai/building/378102/",
+        "https://tipdoc.ru/catalog/14084/1619287/",
+        "https://tipdoc.ru/upload/iblock/997/534kx5lfi6vbf06ljg1jgarv5te2lmmr.webp",
+        "https://static.wikia.nocookie.net/pripyat/images/a/a2/При5_детская_поликлиника_22.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/6/60/При5_детская_поликлиника_сверху_08.jpg/revision/latest?path-prefix=ru&format=original",
+        "https://static.wikia.nocookie.net/pripyat/images/4/4f/При5_детская_поликлиника_07.jpg/revision/latest?path-prefix=ru&format=original"
+      ],
+      "unknown": [
+        "heights, optical calibration, low annex openings and less visible elevations",
+        "precise exposure dates, 2010 state of vegetation and damage; camera fit is not a survey"
+      ]
+    },
+    {
+      "osm": "w209561884",
+      "label": "Детский сад № 7 «Золотой ключик»",
+      "evidence": "51-edge ring in campus w306554080. Joosse, Kindergarten-GoldenKey-01 (published 2020) and Abandoned Kansai, The Terrace (EXIF 2010-08-29): two-tier facade with recessed upper wall, salmon cladding, terrace end, vents, transoms. Metal cots from Another Bedroom. See tools/GOLDEN-KEY.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/209561884",
+        "https://www.openstreetmap.org/way/306554080",
+        "https://www.chernobyl.one/pripyat-kindergarten-no-7-golden-key/",
+        "https://abandonedkansai.com/2011/03/10/zone-of-alienation-pripyat-kindergarten-zolotoj-kluchik-golden-key/"
+      ],
+      "unknown": [
+        "height and depth of setback; side placement estimated from neighbouring footprints",
+        "openings on hidden faces, lower wall and composition of steel frame",
+        "room use by wing, damage and terrain; no accessible interior or invented playground furniture"
+      ]
+    },
+    {
+      "osm": "w84141240",
+      "label": "Детский сад № 6 «Дружба»",
+      "evidence": "All 50 outer vertices inside w306554081. Mapped upper gallery w529047100 with building:min_level=1, lower link w529047098. Forgotten Chernobyl 2020-11-15: 01–05 entrances, tiled loggia, elevated gallery and pink brick playground; 17–20 roof, 51–53 tyres. See tools/FRIENDSHIP.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/84141240",
+        "https://www.openstreetmap.org/way/306554081",
+        "https://www.openstreetmap.org/way/529047098",
+        "https://www.openstreetmap.org/way/529047100",
+        "https://www.forgottenchernobyl.net/kindergarten-no-6-druzhba-friendship-in-pripyat"
+      ],
+      "unknown": [
+        "exact pier count, roof profile, glazing, interior dimensions and state before 2020",
+        "assignment of terrace and service entrance to specific wings",
+        "positions and dimensions of castle, play hut and tyre frame on grounds"
+      ]
     }
   ],
   "otherObjects": [
@@ -489,6 +578,21 @@
       "osm": "w775421317",
       "label": "Площадка у детского сада № 4",
       "evidence": "Nearby mapped playground; two slides, swing, shelter and curved ladder based on photographs dated 2015-04-10. Assignment and placement within the polygon inferred."
+    },
+    {
+      "osm": "w531017926",
+      "label": "Пассажирская пристань",
+      "evidence": "OSM platform + two guardrail alignments + path to the landing, dock photographs dated 19 May 2019 and published 26 June 2014. Level, post spacing and gaps estimated. See tools/RIVER-PIER.md.",
+      "source": [
+        "https://www.openstreetmap.org/way/531017926",
+        "https://www.openstreetmap.org/way/776529185",
+        "https://www.openstreetmap.org/way/776529186",
+        "https://alexgavrilenko.blogspot.com/2019/12/2019-5.html",
+        "https://photodocumentalist.org.ua/2014/pripyat/2/"
+      ],
+      "unknown": [
+        "absolute height, full rail count, missing sections, precise gate placement, submerged elements and condition on any one date"
+      ]
     }
   ]
 }

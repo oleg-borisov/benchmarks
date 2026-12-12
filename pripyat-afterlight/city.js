@@ -70,9 +70,11 @@ Object.assign(Zone, (()=>{
     if(window.buildGoldfish?.(w,a))continue;
     if(skip.has(a.landmark))continue;
     if(a.id==='w291269234'){window.buildSchoolOne(w,a);continue;}
+    if(a.id==='r2815667'){window.buildSchoolFour(w,a);continue;}
     if(a.id==='r7618286'){window.buildSchoolTwo(w,a);continue;}
     if(a.id==='r2815251'){window.buildSchoolThree(w,a);continue;}
     if(window.buildHospital126?.(w,a))continue;
+    if(window.buildChildrensClinic?.(w,a))continue;
     if(window.buildSolnechny?.(w,a))continue;
     if(window.buildHospitalEast?.(w,a))continue;
     if(window.buildYubileyny?.(w,a))continue;
@@ -93,6 +95,9 @@ Object.assign(Zone, (()=>{
     if(a.landmark==='cafe'&&window.buildRiverCafe){window.buildRiverCafe(w,a);continue;}
     if(window.buildKindergartenFour?.(w,a))continue;
     if(window.buildYablonka?.(w,a))continue;
+    if(window.buildGoldenKey?.(w,a))continue;
+    if(window.buildFriendship?.(w,a))continue;
+    if(window.buildKulttovary?.(w,a))continue;
     if(window.buildNeighborhoodShop?.(w,a))continue;
     if(window.buildMarket?.(w,a))continue;
     if(window.buildMunicipal?.(w,a))continue;

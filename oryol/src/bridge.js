@@ -307,7 +307,40 @@ function fretwork(g, w, h, rand) {
   g.fill(bird)
   stroke(bird, 4)
   for (let x = 463; x < 510; x += 8) stroke(new Path2D('M' + x + ' 199 l20 -13'), 2)
-  grit(g, w, h, rand, 17)
+  // Paint is thinner over high points; narrow brown chips stay within the
+  // silhouette, including on the raised lip of the cast medallion.
+  g.globalCompositeOperation = 'source-atop'
+  for (let i = 0; i < 2450; i++) {
+    g.fillStyle = i % 4 ? '#6347337c' : '#f2efe27b'
+    g.fillRect(rand() * 1050, rand() * 462, 0.6 + rand() ** 3 * 5, 0.6 + rand() * 2.2)
+  }
+  grit(g, w, h, rand, 21)
+}
+
+// Mottled enamel common to the rail caps, lamp pedestals, cast-iron panels and
+// brackets; the tiny exposed undercoat and scratches have a separate roughness.
+function weathered(g, w, h, rand) {
+  g.fillStyle = '#edece5'
+  g.fillRect(0, 0, w, h)
+  for (let n = 0; n < 128; n++) {
+    const x = rand() * w,
+      y = rand() * h,
+      r = 2 + rand() * 22
+    const fleck = g.createRadialGradient(x, y, 0, x, y, r)
+    fleck.addColorStop(0, n % 2 ? '#7456372e' : '#ffffff66')
+    fleck.addColorStop(1, '#85736000')
+    g.fillStyle = fleck
+    g.fillRect(x - r, y - r, 2 * r, 2 * r)
+  }
+  for (let n = 0; n < 350; n++) {
+    const x = rand() * w,
+      y = rand() * h
+    g.fillStyle = n % 4 ? '#77432a8a' : '#757c8270'
+    g.fillRect(x, y, 0.6 + rand() * 1.65, 1 + rand() ** 3 * 7)
+    g.fillStyle = '#ffffffe5'
+    g.fillRect(x - 0.65, y, 0.75, 0.7 + rand())
+  }
+  grit(g, w, h, rand, 25, true)
 }
 
 function heraldry(g, w, h) {
@@ -352,6 +385,50 @@ function heraldry(g, w, h) {
   raised('M166 45 L151 50 L162 39', 6, '#c48c32')
 }
 
+// One baked outer face common to HD troughs and their travel silhouettes:
+// rolled lip, two vertical ribs, fasteners, water staining and soft side shading.
+function trough(g, w, h, rand) {
+  const edge = g.createLinearGradient(0, 0, w, 0)
+  ;['#998f84', '#e6e5df', '#f7f7f3', '#e5e3d9', '#948a7e'].forEach((value, i) =>
+    edge.addColorStop([0, 0.045, 0.36, 0.95, 1][i], value),
+  )
+  g.fillStyle = edge
+  g.fillRect(0, 0, w, h)
+  const lip = g.createLinearGradient(0, 0, 0, h)
+  for (const [t, col] of [
+    [0, '#ffffff28'],
+    [0.065, '#ffffff90'],
+    [0.08, '#292824bb'],
+    [0.155, '#64605733'],
+    [0.52, '#fefefa00'],
+    [0.9, '#a6a29652'],
+    [1, '#514f4bb8'],
+  ])
+    lip.addColorStop(t, col)
+  g.fillStyle = lip
+  g.fillRect(0, 0, w, h)
+  for (let i = 0; i < 38; i++) {
+    g.fillStyle = '#5048310c'
+    g.fillRect(rand() * w, 10, 1 + rand() * 5, rand() ** 3 * h)
+  }
+  for (const x of [0.18 * w, 0.82 * w]) {
+    g.fillStyle = '#39352d88'
+    g.fillRect(x - 1, 10, 2, h - 12)
+    g.fillStyle = '#fffffe95'
+    g.fillRect(x + 1, 10, 1.2, h - 12)
+    for (const [radius, shift, color] of [
+      [3, 0, '#56554e'],
+      [2, -0.6, '#deded5'],
+    ]) {
+      g.fillStyle = color
+      g.beginPath()
+      g.arc(x + shift, 19 + shift, radius, 0, TAU)
+      g.fill()
+    }
+  }
+  grit(g, w, h, rand, 16)
+}
+
 function garden(g, w, h, rand) {
   // Four disjoint patches in one atlas, shared by hanging troughs and centre tubs.
   for (let j = 0; j < 4; j++) {
@@ -374,15 +451,21 @@ function garden(g, w, h, rand) {
       g.beginPath()
       g.ellipse(0, 0, 9 + rand() * 8, 18 + rand() * 13, 0, 0, TAU)
       g.fill()
+      g.beginPath()
+      g.moveTo(0, -17)
+      g.quadraticCurveTo(2, 1, 0, 23)
+      g.lineWidth = 1.15
+      g.strokeStyle = '#d7e68570'
+      g.stroke()
       g.restore()
     }
     const palette = [
       ['#fa669e', '#e31c75', '#ffecfa'],
       ['#fff8dd', '#ee5d96', '#ff96cd'],
-      ['#f63b61', '#f9697a', '#bd143e'],
+      ['#f51079', '#ffe8fd', '#b50175'],
       ['#f2a0f4', '#ba36b0', '#f8faf2'],
     ][j]
-    for (let n = 0; n < 31; n++) {
+    for (let n = 0; n < 13 + 2 * j; n++) {
       const x = 31 + rand() * 450,
         y = 44 + 17 * Math.sin(x * 0.031) + rand() ** 1.35 * 122
       g.beginPath()
@@ -393,7 +476,7 @@ function garden(g, w, h, rand) {
       g.stroke()
       g.save()
       g.translate(x, y)
-      const sc = 0.57 + 0.63 * rand()
+      const sc = 0.63 + 0.51 * rand()
       g.scale(sc, sc * (0.55 + 0.5 * rand()))
       g.rotate(rand() * 4)
       const shade = g.createRadialGradient(0, 0, 2, 0, 0, 24)
@@ -407,6 +490,12 @@ function garden(g, w, h, rand) {
         g.beginPath()
         g.ellipse(10, 0, 12, 10, 0, 0, TAU)
         g.fill()
+        g.beginPath()
+        g.moveTo(0, 0)
+        g.lineTo(15, 0)
+        g.lineWidth = 0.92
+        g.strokeStyle = '#790d434c'
+        g.stroke()
       }
       g.restore()
     }
@@ -501,7 +590,12 @@ class Faces {
     for (let i = 0; i < 4; i++) {
       const k = rect[i],
         l = rect[(i + 1) % 4]
-      this.quad(add(a, k), add(a, l), add(b, l), add(b, k), color)
+      this.quad(add(a, k), add(a, l), add(b, l), add(b, k), color, [
+        0,
+        0,
+        Math.hypot(...diff(k, l)) / 0.53,
+        Math.hypot(...diff(b, a)) / 0.53,
+      ])
     }
   }
   turn(x, y, z, profile, segments, color, tile = 1, smooth = true) {
@@ -550,6 +644,7 @@ class Faces {
       ? new THREE.InstancedMesh(meshGeo, this.material, matrices.length)
       : new THREE.Mesh(meshGeo, this.material)
     if (matrices) {
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       matrices.forEach((value, i) => mesh.setMatrixAt(i, value))
       mesh.computeBoundingSphere()
     }
@@ -567,7 +662,455 @@ function repeated(group, p, keys, label, positions, layOut) {
   const part = {}
   for (const key of keys) part[key] = new Faces(label + ' ' + key, null, p[key].material)
   layOut(part)
-  for (const batch of Object.values(part)) batch.flush(group, positions)
+  return Object.values(part)
+    .map((batch) => batch.flush(group, positions))
+    .filter(Boolean)
+}
+
+// The full fixtures and the travel silhouettes use the very same transforms.
+// No camera-facing sprites: the glass, little flower cups and wires are cutouts
+// fixed in space, so their reflections remain in the correct place.
+function travelPalette(p) {
+  const pearl = painted(64, 64, (ctx) => {
+    const halo = ctx.createRadialGradient(22, 17, 3, 32, 32, 31)
+    halo.addColorStop(0, '#fffdf1')
+    halo.addColorStop(0.71, '#efe6c8')
+    halo.addColorStop(1, '#bca984')
+    ctx.fillStyle = halo
+    ctx.beginPath()
+    ctx.arc(32, 32, 31, 0, TAU)
+    ctx.fill()
+  })
+  const cable = painted(
+    128,
+    48,
+    (ctx) => {
+      ctx.fillStyle = '#363934'
+      ctx.fillRect(0, 0, 128, 5)
+      ctx.fillRect(59, 2, 10, 22)
+      ctx.fillStyle = '#fff2c6'
+      ctx.beginPath()
+      ctx.ellipse(64, 30, 9, 12, 0, 0, TAU)
+      ctx.fill()
+    },
+    true,
+  )
+  const shared = (key, material) => {
+    material.name = 'Orlik · travel ' + key
+    return new Faces('travel ' + key, null, material)
+  }
+  const opts = { vertexColors: true, side: THREE.DoubleSide }
+  const lit = new THREE.MeshLambertMaterial(opts)
+  const cut = (map, brightness) =>
+    new THREE.MeshBasicMaterial({
+      ...opts,
+      map,
+      alphaTest: 0.23,
+      color: new THREE.Color().setScalar(brightness),
+    })
+  return {
+    form: shared('form', lit),
+    petals: shared(
+      'petals',
+      new THREE.MeshLambertMaterial({ ...opts, map: p.flowers.material.map, alphaTest: 0.4 }),
+    ),
+    lamp: shared('glass', cut(pearl, 0.98)),
+    string: shared('string', cut(cable, 0.91)),
+    crest: new Faces('travel eagle', null, p.crest.material),
+  }
+}
+
+function travelingLamp(p, tall) {
+  const { form, lamp, crest } = p
+  const y = WALK,
+    stem = tall ? IVORY : SHAFT
+  const h = tall ? 8.46 : 5.97
+  const r = tall ? 0.79 : 0.498
+  const n = tall ? 6 : 4
+  const base = tall ? 0.89 : 0.44
+  const shade = tall ? BURNISH : RAIL
+  form.block(0, y + 0.536, 0, base, 1.072, base, stem)
+  form.turn(
+    0,
+    y,
+    0,
+    tall
+      ? [
+          [1.07, 0.42],
+          [1.44, 0.303],
+          [7.68, 0.248],
+        ]
+      : [
+          [1.07, 0.19],
+          [1.55, 0.11],
+          [5.75, 0.075],
+        ],
+    tall ? 10 : 6,
+    stem,
+  )
+  form.turn(
+    0,
+    y,
+    0,
+    tall
+      ? [
+          [7.68, 0.3],
+          [8.49, 0.592],
+          [8.62, 0.16],
+          [10.23, 0.026],
+        ]
+      : [
+          [5.75, 0.1],
+          [6.02, 0.21],
+          [6.29, 0.061],
+          [6.84, 0.041],
+        ],
+    6,
+    shade,
+  )
+  if (tall)
+    crest.quad(
+      [-0.363, y + 10.1, 0],
+      [0.363, y + 10.1, 0],
+      [0.363, y + 10.82, 0],
+      [-0.363, y + 10.82, 0],
+      0xffffe7,
+    )
+  function globeAt([x, g, z]) {
+    const d = tall ? 0.18 : 0.196
+    lamp.quad(
+      [x - d, g - 0.209, z],
+      [x + d, g - 0.209, z],
+      [x + d, g + 0.209, z],
+      [x - d, g + 0.209, z],
+      0xffffff,
+    )
+    lamp.quad(
+      [x, g - 0.209, z - d],
+      [x, g - 0.209, z + d],
+      [x, g + 0.209, z + d],
+      [x, g + 0.209, z - d],
+      0xffffff,
+    )
+  }
+  if (!tall) globeAt([0, y + 7.008, 0])
+  for (let i = 0; i < n; ++i) {
+    const a = (TAU * i) / n + 0.324
+    const at = (d, t) => radial(0, y + h + t, 0, d * r, a)
+    form.quad(at(0.1, 0.025), at(1, 0.468), at(1, 0.615), at(0.1, 0.23), shade)
+    globeAt(at(1, 0.759))
+  }
+}
+
+// Bake all 45 board joints, fastening heads and the canopy in a single plan
+// texture. This keeps the silhouettes affordable even while passing a seat.
+function ringTexture(g, w, h, rand, gardenMap) {
+  g.fillStyle = '#fff'
+  g.fillRect(0, 0, w, h)
+  g.save()
+  g.translate(w / 2, h / 2)
+  const span = TAU / 45
+  const pine = ['#6c4c3a', '#755247', '#674435', '#7b5745', '#684d42', '#604034']
+  for (let i = 0; i < 45; i++) {
+    g.rotate(span)
+    g.save()
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.arc(0, 0, 252, -span / 2, span / 2)
+    g.closePath()
+    g.fillStyle = pine[Math.floor(rand() * pine.length)]
+    g.fill()
+    g.strokeStyle = '#321e15'
+    g.lineWidth = 1.35
+    g.stroke()
+    g.clip()
+    for (let n = 0; n < 18; n++) {
+      const y = rand() * 32 - 16
+      g.strokeStyle = n % 2 ? '#deab7f40' : '#160c0840'
+      g.lineWidth = 0.2 + rand()
+      g.beginPath()
+      g.moveTo(134, y * 0.58)
+      g.quadraticCurveTo(195, y * 0.81 - 2 * rand(), 250, y)
+      g.stroke()
+    }
+    g.fillStyle = '#322926'
+    g.beginPath()
+    g.arc(222, 0, 1.9, 0, TAU)
+    g.fill()
+    g.restore()
+  }
+  g.beginPath()
+  g.arc(0, 0, 123, 0, TAU)
+  g.fillStyle = '#244e13'
+  g.fill()
+  g.clip()
+  for (let n = 0; n < 7; n++) {
+    g.rotate(TAU / 6)
+    g.drawImage(
+      gardenMap.image,
+      (n % 2) * 512,
+      Math.floor((n % 4) / 2) * 256,
+      512,
+      256,
+      -94,
+      n === 6 ? -56 : -143,
+      188,
+      112,
+    )
+  }
+  g.restore()
+  grit(g, w, h, rand, 16)
+}
+
+function travelingSeat(p) {
+  const { form, petals } = p
+  const gardenMap = petals.material.map
+  form.material = form.material.clone()
+  form.material.name = 'Orlik · travel stone and pine'
+  if (gardenMap)
+    form.material.map = painted(512, 512, (g, w, h, rand) => ringTexture(g, w, h, rand, gardenMap))
+  form.turn(
+    0,
+    0,
+    0,
+    [
+      [0, 0.54],
+      [0.713, 0.54],
+      [0.713, 0.442],
+    ],
+    12,
+    0xcac0b4,
+  )
+  form.turn(
+    0,
+    0,
+    0,
+    [
+      [0.38, 1.016],
+      [0.45, 1.016],
+    ],
+    15,
+    0x664636,
+  )
+  for (let i = 0; i < 5; i++) {
+    const a = (i * TAU) / 5
+    form.quad(
+      radial(0, 0.042, 0, 0.54, a),
+      radial(0, 0.119, 0, 0.54, a),
+      radial(0, 0.39, 0, 0.88, a),
+      radial(0, 0.39, 0, 0.97, a),
+      0x312c29,
+    )
+  }
+  form.uv.fill(0)
+  const planStart = form.pos.length / 3
+  form.turn(
+    0,
+    0,
+    0,
+    [
+      [0.45, 1.016],
+      [0.45, 0.54],
+    ],
+    15,
+    0xffffff,
+  )
+  form.turn(
+    0,
+    0,
+    0,
+    [
+      [0.713, 0.448],
+      [0.808, 0.306],
+      [0.937, 0.002],
+    ],
+    8,
+    0xb5bea3,
+  )
+  for (let n = planStart; n < form.pos.length / 3; ++n) {
+    form.uv[n * 2] = 0.5 + form.pos[n * 3] / 2.1
+    form.uv[n * 2 + 1] = 0.5 + form.pos[n * 3 + 2] / 2.1
+  }
+  for (let i = 0; i < 6; i++) {
+    const t = (i * TAU) / 6
+    bouquet(
+      { flowers: petals },
+      radial(0, 0.691, 0, 0.49, t - 0.728),
+      radial(0, 0.686, 0, 0.49, t + 0.728),
+      0.343,
+      i % 4,
+    )
+  }
+  for (const a of [0.22, 1.79])
+    bouquet({ flowers: petals }, radial(0, 0.732, 0, 0.45, a), radial(0, 0.733, 0, -0.45, a), 0.381, 1)
+}
+
+// Compact only transforms whose LOD actually changed, never regenerate geometry.
+// Hysteresis and staggered cutoffs prevent simultaneous popping along the two rows.
+function instanceSwitch(high, proxy, matrices, type) {
+  for (const mesh of proxy) mesh.visible = false
+  const flags = new Uint8Array(matrices.length).fill(1)
+  const near = [],
+    far = []
+  function apply(meshes, rows) {
+    for (const mesh of meshes) {
+      mesh.visible = rows.length > 0
+      mesh.count = rows.length
+      if (!rows.length) continue
+      for (let i = 0; i < rows.length; i++) mesh.setMatrixAt(i, rows[i])
+      mesh.instanceMatrix.clearUpdateRanges()
+      mesh.instanceMatrix.addUpdateRange(0, rows.length * 16)
+      mesh.instanceMatrix.needsUpdate = true
+      // Matrices remain a subset of the original set: the original sphere is
+      // conservative. Re-fit partial sets to cull close detail behind the camera.
+      mesh.computeBoundingSphere()
+    }
+  }
+  return (x, z, limits) => {
+    const threshold = limits ? limits[type] : Infinity
+    let dirty = false
+    near.length = far.length = 0
+    for (let i = 0; i < matrices.length; i++) {
+      const m = matrices[i].elements,
+        dx = m[12] - x,
+        dz = m[14] - z
+      const r = threshold * (1 + (flags[i] ? 0.062 : -0.062) + (Math.abs(m[14]) % 7) * 0.006)
+      const useHigh = +(dx * dx + dz * dz < r * r)
+      if (flags[i] !== useHigh) dirty = true
+      flags[i] = useHigh
+      ;(useHigh ? near : far).push(matrices[i])
+    }
+    if (!dirty) return
+    apply(high, near)
+    apply(proxy, far)
+  }
+}
+
+// The road fills up to half of a walking view. In low / moving only, use
+// a single albedo sample instead of 3 albedos + normal + roughness. Keep UV,
+// lighting, shadows and the same distant average so a stop barely shifts colour.
+function travelAsphalt(surface) {
+  const preview = new THREE.MeshLambertMaterial({
+    name: 'Orlik · travel asphalt',
+    vertexColors: true,
+    side: surface.side,
+    map: surface.map,
+    color: surface.color.clone().multiplyScalar(1.055),
+  })
+  if (surface.map && !surface.bumpMap) {
+    preview.customProgramCacheKey = () => 'orlik-macadam-travel'
+    preview.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+        vec3 stone = texture2D(map, vMapUv).rgb;
+        float fade = smoothstep(4.,36.,length(vViewPosition));
+        diffuseColor.rgb *= mix(stone,vec3(.132,.126,.118),.56+.23*fade);
+      `,
+      )
+    }
+  }
+  return preview
+}
+
+function bridgeLevels(group, p, silhouette, smallLamps, bigLamps, seats, rand) {
+  const switches = []
+  function pair(type, markers, high, keys, draw) {
+    const proxy = repeated(group, silhouette, keys, 'travel ' + type, markers, draw)
+    for (const mesh of proxy) mesh.castShadow = type !== 'posts' && !mesh.material.alphaTest
+    switches.push(instanceSwitch(high, proxy, markers, type))
+  }
+  const posts = p.metal.posts
+  pair(
+    'posts',
+    posts,
+    repeated(group, p, ['metal', 'speckle'], 'baluster', posts, (part) => railPost(part, [0, 0, 0])),
+    ['form'],
+    ({ form }) => {
+      form.quad([-0.063, 0, 0], [0.063, 0, 0], [0.063, 1.168, 0], [-0.063, 1.168, 0], RAIL)
+      form.quad([0, 0, -0.063], [0, 0, 0.063], [0, 1.168, 0.063], [0, 1.168, -0.063], RAIL)
+    },
+  )
+  pair(
+    'lamps',
+    smallLamps,
+    repeated(group, p, ['metal', 'gold', 'opal'], 'lantern', smallLamps, (part) =>
+      lantern(part, 0, 0, false),
+    ),
+    ['form', 'lamp'],
+    (part) => travelingLamp(part, false),
+  )
+  pair(
+    'tall',
+    bigLamps,
+    repeated(group, p, ['metal', 'gold', 'opal', 'pale', 'crest'], 'corona', bigLamps, (part) =>
+      lantern(part, 0, 0, true),
+    ),
+    ['form', 'lamp', 'crest'],
+    (part) => travelingLamp(part, true),
+  )
+  const detailedSeats = repeated(
+    group,
+    p,
+    ['planter', 'metal', 'speckle', 'slats', 'shade'],
+    'seats',
+    seats,
+    (part) => bench(part, 0, 0, rand),
+  )
+  // The cheap contact shadows are permanent so the vats never appear to float.
+  pair(
+    'seats',
+    seats,
+    detailedSeats.filter((m) => m.material !== p.shade.material),
+    ['form', 'petals'],
+    travelingSeat,
+  )
+  for (const kind of [0, 1]) {
+    const positions = seats.filter((_, i) => (i % 5 < 3 ? 0 : 1) === kind)
+    const blooms = repeated(group, p, ['blooms'], 'petunias-' + kind, positions, (part) =>
+      petunias(part, rand, kind),
+    )
+    switches.push(instanceSwitch(blooms, [], positions, 'seats'))
+  }
+  const fullOnly = [],
+    farOnly = []
+  const fastAsphalt = travelAsphalt(p.macadam.material)
+  let road
+  for (const [key, batch] of Object.entries(p)) {
+    const mesh = batch.flush(group)
+    if (!mesh) continue
+    if (key === 'macadam') road = mesh
+    if (['planter', 'flowers', 'wire', 'opal', 'shoes'].includes(key)) fullOnly.push(mesh)
+  }
+  for (const batch of Object.values(silhouette)) {
+    const mesh = batch.flush(group)
+    if (!mesh) continue
+    mesh.castShadow = false
+    mesh.visible = false
+    farOnly.push(mesh)
+  }
+  const travel = { posts: 0, lamps: 0, tall: 0, seats: 0 }
+  const rest = { posts: 8, lamps: 8, tall: 11, seats: 6 }
+  const walk = { posts: 18, lamps: 17, tall: 21, seats: 13 }
+  const inspect = { posts: 20, lamps: 19, tall: 23, seats: 14 }
+  let mode = null,
+    lastX = Infinity,
+    lastZ = Infinity
+  return ([u, v], quality = 'balanced', moving = false) => {
+    const limits =
+      quality === 'low' ? (moving ? travel : rest) : quality === 'balanced' ? (moving ? walk : inspect) : null
+    if (mode === limits && (!limits || limits === travel || Math.abs(u - lastX) + Math.abs(v - lastZ) < 0.52))
+      return
+    if (mode !== limits) road.material = limits === travel ? fastAsphalt : p.macadam.material
+    if (Boolean(mode) !== Boolean(limits)) {
+      for (const m of fullOnly) m.visible = !limits
+      for (const m of farOnly) m.visible = !!limits
+    }
+    mode = limits
+    lastX = u
+    lastZ = v
+    for (const change of switches) change(u / group.scale.x, v / group.scale.z, limits)
+  }
 }
 
 function palette() {
@@ -591,7 +1134,8 @@ function palette() {
     g.fillStyle = c
     g.fillRect(0, 0, 128, 128)
   })
-  const enamel = { metalness: 0.24, roughness: 0.54 }
+  const patina = painted(256, 256, weathered, true)
+  const enamel = { metalness: 0.21, roughness: 0.72, map: patina, roughnessMap: patina }
   const relief = { alphaTest: 0.38, metalness: 0.2, roughness: 0.89 }
   const pavement = painted(512, 1024, pavers, true)
   const panel = painted(1024, 512, fretwork)
@@ -608,16 +1152,23 @@ function palette() {
     stucco: new Faces('rendered soffits', { map: gritMap, shadowSide: THREE.BackSide }),
     pale: new Faces('fluted columns', { roughness: 0.72 }),
     metal: new Faces('painted cast iron', enamel),
-    gold: new Faces('gilt bronze', { metalness: 0.42, roughness: 0.35 }),
+    gold: new Faces('gilt bronze', { map: patina, metalness: 0.42, roughness: 0.42, roughnessMap: patina }),
     crest: new Faces('eagle', { map: painted(256, 256, heraldry), ...relief }),
     lattice: new Faces('openwork', { map: panel, ...relief, ...reliefMaps(panel, true) }),
     opal: new Faces('opal glass', { roughness: 0.26, emissive: 0xffc674, emissiveIntensity: 0.21 }),
     wire: new Faces('festoon', { roughness: 0.6 }),
     planter: new Faces('troughs', { roughness: 0.73 }),
+    pots: new Faces('planter fronts', { map: painted(256, 96, trough), roughness: 0.74 }),
     slats: new Faces('pine', { map: wood, bumpMap: wood, bumpScale: 0.0018, roughness: 0.68 }),
     blooms: new Faces('centre garden', { roughness: 0.82 }),
     flowers: new Faces('petunias', { map: painted(1024, 512, garden), alphaTest: 0.48 }),
-    shade: new Faces('contact', { transparent: true, depthWrite: false, map: penumbra, opacity: 0.73 }),
+    shade: new Faces('contact', {
+      transparent: true,
+      depthWrite: false,
+      forceSinglePass: true,
+      map: penumbra,
+      opacity: 0.73,
+    }),
   }
 }
 
@@ -627,9 +1178,9 @@ function shadow(p, x, y, z, dx, dz = dx) {
 
 const WALK = 0.115
 const SIDEWALK = 2.35
-const RAIL = 0x455353
-const LIP = 0x687470
-const SHAFT = 0x39464a
+const RAIL = 0x67767c
+const LIP = 0x94a1a8
+const SHAFT = 0x485259
 const BRASS = 0xb18a4d
 const METAL = 0x716042
 const IVORY = 0xf2eee3
@@ -1280,6 +1831,17 @@ function festoon(p, a, b) {
   const n = Math.max(12, Math.round(len / 0.46))
   const dip = Math.min(1.48, 0.036 * len)
   const at = (t) => add(lerp3(a, b, t), [0, -4 * t * (1 - t) * dip, 0])
+  const spans = Math.max(6, Math.ceil(len / 2.5))
+  for (let i = 0; i < spans; ++i) {
+    const q = at(i / spans),
+      r = at((i + 1) / spans)
+    p.wire.travel.quad(add(q, [0, -0.153, 0]), add(r, [0, -0.153, 0]), r, q, 0xffffff, [
+      (i * n) / spans,
+      0,
+      ((i + 1) * n) / spans,
+      1,
+    ])
+  }
   for (let i = 1; i <= n; i++) {
     const u = at((i - 1) / n),
       v = at(i / n)
@@ -1316,13 +1878,15 @@ function bouquet(p, a, b, height, variety, tint = 0xffffff) {
 
 function hangingPlanter(p, a, b, normal, rand) {
   const { planter } = p
-  const tone = [0x514f48, 0x5b594f, 0x575958][Math.floor(rand() * 3)]
-  const v = (t, h, out) => add(lerp3(a, b, t), add([0, h, 0], mul(normal, out)))
+  const tone = [0x848682, 0x808886, 0x767d80][Math.floor(rand() * 3)]
+  // The 2025 summer boxes face the footway, not the river. Leave 4 cm
+  // clearance behind the player limit; the lip hangs just below the rail.
+  const v = (t, h, out) => add(lerp3(a, b, t), add([0, h - 0.074, 0], mul(normal, -0.86 * out)))
   const right = v(1, 1, 0.273),
     left = v(0, 1, 0.273)
   const corners = [left, right, v(1, 1, 0.052), v(0, 1, 0.052)]
   const base = [v(0.045, 0.78, 0.246), v(0.955, 0.78, 0.246), v(0.955, 0.78, 0.078), v(0.045, 0.78, 0.078)]
-  for (let k = 0; k < 4; k++) {
+  for (let k = 1; k < 4; k++) {
     const j = (k + 1) % 4
     planter.quad(base[k], base[j], corners[j], corners[k], tone)
   }
@@ -1330,23 +1894,27 @@ function hangingPlanter(p, a, b, normal, rand) {
   planter.quad(...corners, 0x404628)
   planter.bar(left, right, 0.021, 0x65665e)
   for (const t of [0.18, 0.82]) {
-    const anchor = v(t, 1.128, 0.042)
-    planter.bar(v(t, 1.128, -0.047), anchor, 0.014, 0x555853)
+    const anchor = v(t, 1.202, 0.042)
+    planter.bar(v(t, 1.202, -0.047), anchor, 0.014, 0x555853)
     planter.bar(anchor, v(t, 0.972, 0.064), 0.019, 0x51534b)
   }
   const variant = Math.floor(rand() * 4)
-  bouquet(p, v(-0.08, 0.9, 0.285), v(1.1, 0.91, 0.282), 0.36 + 0.039 * rand(), variant)
-  bouquet(p, v(-0.05, 0.96, 0.107), v(1.06, 0.94, 0.08), 0.35 + 0.062 * rand(), (variant + 1) % 4)
+  const travel = p.planter.travel
+  p.pots.quad(base[0], base[1], right, left, tone)
+  bouquet({ flowers: travel.petals }, v(-0.08, 0.889, 0.245), v(1.09, 0.889, 0.245), 0.347, variant)
+  bouquet(p, v(-0.06, 0.946, 0.262), v(1.08, 0.95, 0.261), 0.263 + 0.041 * rand(), variant)
+  bouquet(p, v(-0.05, 0.96, 0.107), v(1.06, 0.94, 0.08), 0.256 + 0.062 * rand(), (variant + 1) % 4)
   const u = (variant % 2) * 0.5,
     t = Math.floor(variant / 2) * 0.5
-  p.flowers.quad(
-    v(-0.05, 1.124, 0.035),
-    v(1.046, 1.114, 0.039),
-    v(1, 1.107, 0.37),
-    v(0, 1.105, 0.37),
-    0xffffef,
-    [u, t, u + 0.5, t + 0.5],
-  )
+  for (const flowers of [p.flowers, travel.petals])
+    flowers.quad(
+      v(-0.05, 1.098, 0.035),
+      v(1.046, 1.112, 0.039),
+      v(1, 1.107, 0.302),
+      v(0, 1.105, 0.312),
+      0xffffef,
+      [u, t, u + 0.5, t + 0.5],
+    )
 }
 
 function railPost(p, [x, y, z]) {
@@ -1403,12 +1971,12 @@ function railing(p, a, b, side, rand, hanging = false) {
     railPost(p, right)
     for (const s of SIDES) {
       const o = s * 0.013
-      lattice.quad(at(left, 0.146, o), at(right, 0.146, o), at(right, 1.059, o), at(left, 1.059, o), 0xbbc5c6)
+      lattice.quad(at(left, 0.146, o), at(right, 0.146, o), at(right, 1.059, o), at(left, 1.059, o), 0xd9e3e5)
     }
     for (const t of [0.21, 0.5, 0.79]) {
       const m = lerp3(left, right, t)
-      metal.bar(at(m, 0), at(m, 0.11), 0.039, RAIL)
-      metal.bar(at(m, 0.041, -0.047), at(m, 0.041, 0.047), 0.085, RAIL, 0.022)
+      p.shoes.bar(at(m, 0), at(m, 0.11), 0.039, RAIL)
+      p.shoes.bar(at(m, 0.041, -0.047), at(m, 0.041, 0.047), 0.085, RAIL, 0.022)
     }
     if (!hanging || len / n < 1.65) continue
     const count = Math.max(2, Math.round(len / n / 0.72))
@@ -1515,9 +2083,11 @@ function petunias(p, rand, variety) {
     const tip = add(at, out)
     const mid = lerp3(start, tip, 0.56)
     const raised = add(mid, [0, 0.009, 0])
-    const g = greens[Math.floor(rand() * greens.length)]
-    bed.quad(start, diff(mid, across), tip, raised, [0x163415, g, g, 0xa3b857])
-    bed.quad(start, raised, tip, add(mid, across), [0x1c3614, 0x72933b, g, g])
+    const g = new THREE.Color(greens[Math.floor(rand() * greens.length)]).multiplyScalar(
+      0.82 + 0.25 * Math.sin(2.952 * i),
+    )
+    bed.quad(start, diff(mid, across), tip, raised, [0x163415, g, g, 0x97ad54])
+    bed.quad(start, raised, tip, add(mid, across), [0x1c3614, 0x75923d, g, g])
   }
   for (let i = 0; i < 68; ++i) {
     const { dir, at } = stem(i, 68)
@@ -1528,21 +2098,38 @@ function petunias(p, rand, variety) {
     const radius = 0.034 + rand() * 0.017
     const roseTone = rose[Math.floor(rand() * rose.length)]
     const color = new THREE.Color(roseTone)
-    const rim = color.clone().lerp(new THREE.Color(0xffdfcd), 0.19)
-    const crease = color.clone().multiplyScalar(0.82)
-    const throat = color.clone().multiplyScalar(0.12)
-    const point = (index, r, h) => {
-      const a = (TAU * index) / 10
-      const offset = add(mul(right, r * radius * Math.cos(a)), mul(up, r * radius * Math.sin(a)))
-      return add(base, add(offset, mul(axis, h * radius)))
+    const rim = color.clone().lerp(new THREE.Color(0xffdfef), 0.22)
+    const crease = color.clone().multiplyScalar(0.66)
+    const throat = color.clone().multiplyScalar(0.075)
+    // Five softly folded petals. Independent lean and curl break up the
+    // regular sunburst at the tip of each trumpet.
+    const petals = 15
+    const points = []
+    for (let k = 0; k < petals; k++) {
+      const angle = (TAU * k) / petals + i
+      const dir = add(mul(right, Math.cos(angle)), mul(up, Math.sin(angle)))
+      const point = (r, h) => add(base, add(mul(dir, r * radius), mul(axis, h * radius)))
+      const fold = k % 3 === 0
+      const curl = 0.071 * Math.sin(angle * 4 + i)
+      points.push({
+        root: point(0.072, 0.023),
+        inside: point(0.31, 0.783),
+        lip: point(fold ? 0.796 : 1 + 0.4 * curl, (fold ? 0.935 : 1.07) + curl),
+        inner: fold ? crease : color,
+        edge: fold ? color : rim,
+        normal: unit(add(axis, mul(dir, fold ? -0.43 : -0.095 + curl))),
+      })
     }
-    const lip = (j) => (j % 2 ? point(j, 0.81, 0.942) : point(j, 1, 1.066))
-    for (let k = 0; k < 10; ++k) {
-      const l = k + 1,
-        a = point(k, 0.314, 0.819),
-        b = point(l, 0.314, 0.819)
-      bed.quad(point(k, 0.13, 0.022), point(l, 0.13, 0.022), b, a, [throat, throat, crease, color])
-      bed.quad(a, b, lip(l), lip(k), [color, crease, l % 2 ? color : rim, k % 2 ? color : rim])
+    for (let k = 0; k < petals; k++) {
+      const a = points[k],
+        b = points[(k + 1) % petals]
+      bed.quad(a.root, b.root, b.inside, a.inside, [throat, throat, b.inner, a.inner])
+      bed.quad(a.inside, b.inside, b.lip, a.lip, [a.inner, b.inner, b.edge, a.edge], undefined, [
+        a.normal,
+        b.normal,
+        b.normal,
+        a.normal,
+      ])
     }
   }
 }
@@ -1663,6 +2250,10 @@ export function buildBridge(length = 176.63, width = 16.4, textures = {}, ground
     if (Number.isFinite(level) && level < -0.5) f.drop = -level
   }
   const p = palette()
+  const silhouette = travelPalette(p)
+  p.shoes = new Faces('iron feet', null, p.metal.material)
+  p.planter.travel = silhouette
+  p.wire.travel = silhouette.string
   if (textures?.road) {
     const m = p.macadam.material
     m.map = textures.road
@@ -1767,25 +2358,16 @@ export function buildBridge(length = 176.63, width = 16.4, textures = {}, ground
     seats.push(new THREE.Matrix4().makeRotationY(rand() * TAU).setPosition(x, 0, z))
     obstacles.push({ x, z, r: 1.032 })
   }
-  repeated(group, p, ['metal', 'speckle'], 'baluster', p.metal.posts, (part) => railPost(part, [0, 0, 0]))
-  repeated(group, p, ['metal', 'gold', 'opal'], 'lantern', smallLamps, (part) => lantern(part, 0, 0, false))
-  repeated(group, p, ['metal', 'gold', 'opal', 'pale', 'crest'], 'corona', bigLamps, (part) =>
-    lantern(part, 0, 0, true),
-  )
-  repeated(group, p, ['planter', 'metal', 'speckle', 'slats', 'shade'], 'seats', seats, (part) =>
-    bench(part, 0, 0, rand),
-  )
-  for (const kind of [0, 1]) {
-    const positions = seats.filter((_, i) => (i % 5 < 3 ? 0 : 1) === kind)
-    repeated(group, p, ['blooms'], 'petunias-' + kind, positions, (part) => petunias(part, rand, kind))
-  }
-  for (const batch of Object.values(p)) batch.flush(group)
+  const update = bridgeLevels(group, p, silhouette, smallLamps, bigLamps, seats, rand)
   const lightPools = wash.flush(group)
   lightPools.visible = false
   const opal = p.opal.material
   group.scale.set(sx, 1, sz)
   group.userData = {
+    update,
     setDusk(enabled) {
+      silhouette.lamp.material.color.setScalar(enabled ? 2.45 : 0.98)
+      silhouette.string.material.color.setScalar(enabled ? 2.45 : 0.91)
       lightPools.visible = Boolean(enabled)
       opal.emissiveIntensity = enabled ? 2.45 : 0.21
     },

@@ -1,3 +1,4 @@
+import { governor } from './adaptive.js'
 import { makeWorld } from './world.js'
 import { stops } from './walk.js'
 import { clamp } from './land.js'
@@ -15,10 +16,7 @@ for (const el of all('[data-option]')) {
   prefs[el.dataset.option] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value
 }
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) prefs.motion = 0
-if (coarse) {
-  prefs.quality = 'low'
-  prefs.reflections = false
-}
+if (coarse) prefs.reflections = false
 let toastTimer
 function toast(text, ms = 2000) {
   const n = $('#message')
@@ -35,6 +33,11 @@ async function start() {
   })
   const { rig, route, render, map, land, dem } = world
   const { camera, renderer } = rig
+  const controller = governor(rig.software, coarse)
+  if (rig.software) prefs.reflections = false
+  let draw = controller.frame(prefs.quality, 0, 0, false)
+  let changedView = false,
+    lastAnimation = 0
   const sound = makeSound(),
     keys = new Set()
   const pick = query.get('place')
@@ -52,7 +55,9 @@ async function start() {
     lean = 0
   let last = 0,
     frames = 0,
+    totalFrames = 0,
     sample = 0,
+    previousFrame = 0,
     fps = 0,
     dirty = true,
     force = true,
@@ -71,7 +76,8 @@ async function start() {
     if (!pending) pending = requestAnimationFrame(tick)
   }
   function resize() {
-    $('#size').textContent = rig.resize(prefs.quality)
+    draw = controller.frame(prefs.quality, 0, 0, false, true)
+    $('#size').textContent = rig.resize(draw.quality)
     mark(true)
   }
   function sync() {
@@ -169,6 +175,11 @@ async function start() {
     }
   }
   function photo() {
+    if (draw.moving) {
+      draw = controller.frame(prefs.quality, 0, 0, false, true)
+      $('#size').textContent = rig.resize(draw.quality)
+      render({ ...prefs, quality: draw.quality }, simTime, false, false)
+    }
     // Capture the active drawing buffer, not the overlaid interface.
     canvas.toBlob(
       (blob) => {
@@ -189,6 +200,7 @@ async function start() {
     )
   }
   function look(dx, dy, scale = 0.00211) {
+    changedView = true
     player.yaw -= dx * scale
     player.pitch = clamp(player.pitch - dy * scale, -1.47, 1.473)
     mark()
@@ -198,7 +210,8 @@ async function start() {
   }
   function tick(now) {
     pending = 0
-    const dt = last ? Math.min((now - last) / 1000, 0.19) : 1 / 60
+    const elapsed = last ? now - last : 0
+    const dt = last ? Math.min(elapsed / 1000, 0.19) : 1 / 60
     last = now
     const active = mode === 'walk'
     const shift = held('ShiftLeft') || held('ShiftRight'),
@@ -212,6 +225,7 @@ async function start() {
       const turn = (held('ArrowLeft') - held('ArrowRight')) * dt * 1.52
       const tilt = (held('ArrowUp') - held('ArrowDown')) * dt * 1.14
       if (turn || tilt) {
+        changedView = true
         player.yaw += turn
         player.pitch = clamp(player.pitch + tilt, -1.47, 1.47)
         dirty = true
@@ -231,9 +245,12 @@ async function start() {
         }
       }
       if (prefs.sound) sound.update(land.shore(x, z))
-      if (world.animated()) dirty = true
+      if (world.animated() && now - lastAnimation >= (rig.software ? 850 : 39)) {
+        dirty = true
+        lastAnimation = now
+      }
     }
-    if (Math.abs(eye - h) > 0.002 || Math.abs(lean) > 0.002 || prefs.stats) dirty = true
+    if (Math.abs(eye - h) > 0.002 || Math.abs(lean) > 0.002) dirty = true
     eye += (h - eye) * Math.min(1, dt * 10)
     lean += ((amount > 0 ? 1 : 0) - lean) * Math.min(1, dt * 11)
     pace += amount * (shift ? 4.7 : 6.15)
@@ -250,11 +267,30 @@ async function start() {
       0.008 * Math.sin(pace * 0.5) * bob,
       'YXZ',
     )
+    const next = controller.frame(
+      prefs.quality,
+      now,
+      elapsed,
+      active && (amount > 0 || changedView || Math.abs(eye - h) > 0.002),
+      force || !active,
+    )
+    changedView = false
+    if (next.quality !== draw.quality || next.scale !== draw.scale) {
+      $('#size').textContent = rig.resize(next.quality, next.scale)
+      dirty = true
+    }
+    if (next.moving !== draw.moving) dirty = true
+    draw = next
     if (dirty) {
-      render(prefs, simTime, force)
+      render({ ...prefs, quality: draw.quality }, simTime, force, draw.moving)
       dirty = false
       force = false
-      frames++
+      if (!sample || now - previousFrame > 500) {
+        sample = now
+        frames = fps = 0
+      } else frames++
+      previousFrame = now
+      totalFrames++
       if (now - sample > 1000) {
         fps = (frames * 1000) / (now - sample)
         frames = 0
@@ -262,8 +298,23 @@ async function start() {
       }
       if (prefs.stats) {
         const { triangles, calls } = renderer.info.render
+        const preset =
+          draw.quality === 'low'
+            ? 'Быстро'
+            : draw.quality === 'balanced'
+              ? 'Баланс'
+              : draw.quality === 'native'
+                ? 'Высокое'
+                : 'Ультра'
         $('#metrics').textContent =
-          fps.toFixed(1) + ' FPS · ' + triangles.toLocaleString('ru') + ' тр. · ' + calls + ' выз.'
+          preset +
+          ' · ' +
+          (fps ? fps.toFixed(1) : '…') +
+          ' FPS · ' +
+          triangles.toLocaleString('ru') +
+          ' тр. · ' +
+          calls +
+          ' выз.'
       }
     }
     if (active && !pending) pending = requestAnimationFrame(tick)
@@ -400,8 +451,10 @@ async function start() {
       mode,
       ...player,
       prefs: { ...prefs },
+      draw: { ...draw, width: canvas.width, height: canvas.height },
       info: world.info,
       frames,
+      totalFrames,
       fps,
       render: { ...renderer.info.render },
     })

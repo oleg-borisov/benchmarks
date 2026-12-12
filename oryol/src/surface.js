@@ -99,7 +99,29 @@ function surfaceMask(map, land) {
       for (const { t, p } of map.areas)
         if (t.landuse === 'grass' || t.leisure === 'park' || t.leisure === 'garden' || t.natural === 'wood')
           draw(p, grass)
-      for (const item of land.edges) draw(item, walk, 6.1)
+      // South forecourt: the churchyard fence and the two mapped service
+      // roads bound the parking apron seen on the 2024 south elevation.
+      // OSM has the outer ways, but no amenity=parking polygon here.
+      draw(
+        [
+          [-91.82, 48.07],
+          [-54.8, 12.51],
+          [-53.46, 18.41],
+          [-54.99, 48.56],
+          [-56.66, 63.47],
+          [-67.7, 74.37],
+        ],
+        paved,
+      )
+      draw(
+        [
+          [-91.82, 48.07],
+          [-54.8, 12.51],
+        ],
+        walk,
+        3.08,
+      )
+      for (const item of land.edges) draw(item, walk, 2.85)
       for (const { p, t } of map.ways) {
         if (!t.highway || t.bridge) continue
         const w = roadWidth(t)
@@ -108,7 +130,8 @@ function surfaceMask(map, land) {
       const lanes = map.ways
         .filter((v) => v.t.highway && !v.t.bridge)
         .sort((a, b) => roadWidth(a.t) - roadWidth(b.t))
-      for (const { t, p } of lanes) {
+      for (const { t, p, id } of lanes) {
+        if (['w1137542464', 'w1137542465', 'w1132715210'].includes(id)) continue
         const w = roadWidth(t)
         draw(p, ['footway', 'steps', 'path', 'pedestrian'].includes(t.highway) ? walk : paved, w)
       }
@@ -133,6 +156,7 @@ function surfaceMask(map, land) {
 function baseTerrain(scene, map, land, tex) {
   const mask = surfaceMask(map, land)
   const mat = new T.MeshStandardMaterial({ map: tex.road, roughness: 0.89, metalness: 0 })
+  mat.userData.terrain = true
   mat.onBeforeCompile = (shader) => {
     const samplers = { landMask: mask, grass: tex.grass, soil: tex.soil, pathMap: tex.path }
     for (const [key, value] of Object.entries(samplers)) shader.uniforms[key] = { value }
@@ -143,16 +167,58 @@ function baseTerrain(scene, map, land, tex) {
       vec2 m = vMapUv;
       vec3 zone=texture2D(landMask,vec2(.5)+(m+vec2(264.,148.))*vec2(1.,-1.)/1680.).rgb;
       if(zone.b<.12) discard;
-      vec3 aggregate=texture2D(map,m/4.5).rgb;
-      vec3 paving=texture2D(pathMap,m/3.).rgb*1.35;
-      vec3 turf=mix(texture2D(grass,m/2.5).rgb, texture2D(soil,m/8.).rgb,.46)*vec3(.62,1.06,.40);
-      float patina=.96+.037*sin(m.x*.38+cos(m.y*.53))+.04*cos(m.y*.75+m.x*.52);
+      vec3 aggregate=texture2D(map,m/5.15).rgb;
+      vec3 other=texture2D(map,mat2(.71,.71,-.71,.71)*m/4.58+vec2(.17,.53)).rgb;
+      aggregate=mix(aggregate,other,smoothstep(-.8,1.1,sin(m.x*.34+cos(m.y*.53))+.45*cos(m.y*.45)));
+      vec3 paving=texture2D(pathMap,m/3.).rgb*vec3(.91,.99,1.045);
+      // Paint aggregate wear at a different scale from the small paving unit.
+      vec3 lesser=texture2D(map,mat2(.91,.414,-.414,.91)*m/15.57).rgb;
+      aggregate=mix(aggregate,lesser,.22)*.86;
+      vec3 turf=mix(texture2D(grass,m/2.5).rgb, texture2D(soil,m/8.).rgb,.46)*vec3(.79,1.15,.59);
+      float patina=.87+.51*lesser.g+.047*sin(m.x*.38+cos(m.y*.53))+.052*cos(m.y*.75+m.x*.52);
       diffuseColor.rgb*=mix(mix(aggregate,paving,zone.g),turf,zone.r)*patina*zone.b;
     `,
     )
   }
   const { step, nx, nz, ox, oz, grid } = land
-  const n = 48
+  const n = 48,
+    tiles = [],
+    reduced = new Map()
+  // Keep the full seam around each tile so neighbouring LODs can meet
+  // without cracks. Interior cells are 4×4 for distant terrain only.
+  function coarse(px, pz) {
+    const key = px + pz * 100
+    if (reduced.has(key)) return reduced.get(key)
+    const idx = [],
+      at = (x, z) => z * (px + 1) + x
+    for (let i = 0; i < px; i += 4)
+      for (let j = 0; j < pz; j += 4) {
+        const x = Math.min(px, i + 4),
+          z = Math.min(pz, j + 4)
+        if (i && j && x < px && z < pz) {
+          idx.push(at(i, j), at(i, z), at(x, j), at(i, z), at(x, z), at(x, j))
+          continue
+        }
+        if (x - i < 2 || z - j < 2) {
+          for (let a = i; a < x; a++)
+            for (let b = j; b < z; b++)
+              idx.push(at(a, b), at(a, b + 1), at(a + 1, b), at(a, b + 1), at(a + 1, b + 1), at(a + 1, b))
+          continue
+        }
+        const c = at((i + x) >> 1, (j + z) >> 1)
+        const side = (a, b, n, stride) => {
+          if (n === 0) idx.push(c, a, b)
+          else for (let j = 0; j < n; j++) idx.push(c, a + j * stride, a + (j + 1) * stride)
+        }
+        side(at(i, j), at(i, z), !i ? z - j : 0, px + 1)
+        side(at(i, z), at(x, z), z === pz ? x - i : 0, 1)
+        side(at(x, z), at(x, j), x === px ? z - j : 0, -px - 1)
+        side(at(x, j), at(i, j), !j ? x - i : 0, -1)
+      }
+    const result = new T.Uint16BufferAttribute(idx, 1)
+    reduced.set(key, result)
+    return result
+  }
   for (let j = 0; j < nz - 1; j += n)
     for (let i = 0; i < nx - 1; i += n) {
       const x0 = ox + i * step,
@@ -172,8 +238,20 @@ function baseTerrain(scene, map, land, tex) {
       g.computeVertexNormals()
       const o = new T.Mesh(g, mat)
       o.receiveShadow = true
+      o.renderOrder = 100
+      o.name = 'Рельеф'
+      tiles.push({ o, x0, z0, x1: x0 + px * step, z1: z0 + pz * step, full: g.index, coarse: coarse(px, pz) })
       scene.add(o)
     }
+  return (camera, grade) => {
+    const { x, z } = camera.position
+    const radius = grade === 'low' ? 70 : grade === 'balanced' ? 100 : grade === 'native' ? 163 : 236
+    for (const t of tiles) {
+      const d = Math.hypot(Math.max(t.x0 - x, 0, x - t.x1), Math.max(t.z0 - z, 0, z - t.z1))
+      t.o.geometry.index = d < radius ? t.full : t.coarse
+      t.o.visible = d < 480
+    }
+  }
 }
 
 // A stepped profile of granite setts, gutters, edging, pavers and grass.
@@ -208,15 +286,15 @@ function street(scene, land, tex) {
   for (const s of [-1, 1]) {
     const band = (b, l, r, h, h2, scale, color, a = -433.66, d = 123.1) =>
       s > 0 ? strip(b, a, d, l, r, h, h2, scale, color) : strip(b, a, d, -r, -l, h2, h, scale, color)
-    band(road, 0, 6.48, 0.052, 0.045, 2.85, 0xf5f2eb)
-    band(road, 6.48, 6.9, 0.046, 0.039, 2.85, 0xb6b8bf)
+    band(road, 0, 6.48, 0.052, 0.045, 3.23, 0xf5f2eb)
+    band(road, 6.48, 6.9, 0.046, 0.039, 3.23, 0xb6b8bf)
     band(edge, 6.9, 6.9, 0.041, 0.134, 1.2, 0xa9a29b)
     band(edge, 6.9, 7.06, 0.134, 0.134, 1.2, 0xe8e4de)
-    band(sides, 7.06, 9.2, 0.128, 0.129, 2.1, 0xe3c1b6)
-    band(sides, 9.2, 13.5, 0.129, 0.124, 2.1, 0xe3ccc3)
+    band(sides, 7.06, 9.2, 0.128, 0.129, 2.1, 0xe1c7c0)
+    band(sides, 9.2, 13.5, 0.129, 0.124, 2.1, 0xe6d9cd)
     band(edge, 13.5, 13.5, 0.124, -0.01, 1.2, 0xcac1b2)
     for (const [a, d] of medians) {
-      band(lawn, 0, 1.94, 0.183, 0.16, 2.2, 0x9ece71, a, d)
+      band(lawn, 0, 1.94, 0.183, 0.16, 2.2, 0x91ce8b, a, d)
       band(edge, 1.94, 2.08, 0.188, 0.186, 1.2, 0xfff9ec, a, d)
       band(edge, 2.08, 2.08, 0.186, 0.045, 1.2, 0xc4bda9, a, d)
       for (const z of [a, d]) {
@@ -236,20 +314,57 @@ function street(scene, land, tex) {
   const mat = (map, props) =>
     new T.MeshStandardMaterial({ map, side: T.DoubleSide, roughness: 0.94, vertexColors: true, ...props })
   const stone = mat(tex.stone, {})
+  function worn(m) {
+    // De-correlate the repeated albedo and soften the worn centres of stone.
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.patina = { value: tex.roadRough }
+      shader.fragmentShader = 'uniform sampler2D patina;\n' + shader.fragmentShader
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      #include <map_fragment>
+      vec2 location=mat2(.308,.183,-.183,.308)*vMapUv;
+      float abrasion=texture2D(patina,location).r;
+      float base=texture2D(patina,location*.341).r;
+      float agedStone=clamp(1.0+.62*(abrasion-.67)+.38*(base-.65),.62,1.35);
+      diffuseColor.rgb*=agedStone*vec3(.94,1.01,1.07);
+      `,
+      )
+    }
+    return m
+  }
   road.put(
     scene,
-    mat(tex.cobble, {
-      normalMap: tex.normal,
-      normalScale: new T.Vector2(0.68, 0.68),
-      roughnessMap: tex.rough,
-      roughness: 0.94,
-    }),
+    worn(
+      mat(tex.cobble, {
+        normalMap: tex.normal,
+        normalScale: new T.Vector2(0.68, 0.68),
+        roughnessMap: tex.rough,
+        roughness: 0.92,
+      }),
+    ),
     false,
   )
   edge.put(scene, stone, false)
-  sides.put(scene, mat(tex.path, {}), false)
+  sides.put(scene, worn(mat(tex.path, {})), false)
   stripe.put(scene, stone, false)
-  lawn.put(scene, mat(tex.grass, {}), false)
+  const grass = mat(tex.grass, {})
+  grass.onBeforeCompile = (shader) => {
+    shader.uniforms.bare = { value: tex.soil }
+    shader.fragmentShader = 'uniform sampler2D bare;\n' + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      vec2 m=vMapUv;
+      vec3 leaf=texture2D(map,m*.74).rgb;
+      vec3 soil=texture2D(bare,m*.196).rgb;
+      float edge=smoothstep(.64,.945,abs(m.x))*.44;
+      float cluster=clamp(.15+.19*sin(m.x*8.+sin(m.y*6.))+edge+soil.r*.49,.04,.68);
+      diffuseColor.rgb*=mix(leaf*vec3(.69,.86,.63),soil*vec3(.84,.87,.61),cluster);
+    `,
+    )
+  }
+  lawn.put(scene, grass, false)
 }
 
 const riverShader = {
@@ -317,12 +432,22 @@ function water(scene, land, tex) {
     multisample: 0,
     shader: riverShader,
   })
+  water.renderOrder = 200
   water.rotation.x = -Math.PI / 2
   water.position.y = RIVER_TOP
   const u = water.material.uniforms
   const mirror = water.onBeforeRender
+  let dirty = true
+  const old = new T.Matrix4(),
+    oldProj = new T.Matrix4()
+  let wasDusk = null
   water.onBeforeRender = function (renderer, scene, camera, ...args) {
-    if (u.reflection.value) mirror.call(this, renderer, scene, camera, ...args)
+    if (!u.reflection.value) return
+    if (!dirty && old.equals(camera.matrixWorld) && oldProj.equals(camera.projectionMatrix)) return
+    old.copy(camera.matrixWorld)
+    oldProj.copy(camera.projectionMatrix)
+    dirty = false
+    mirror.call(this, renderer, scene, camera, ...args)
   }
   water.material.side = T.DoubleSide
   scene.add(water)
@@ -381,14 +506,22 @@ function water(scene, land, tex) {
   }
   waterfall.put(scene, mat, false)
   return (time, near, enabled, sun, dusk) => {
+    if (!enabled || !near || wasDusk !== dusk) dirty = true
+    wasDusk = dusk
     u.day.value = dusk ? 0.14 : 1
     u.elapsed.value = time
     u.sunDir.value.copy(sun)
     u.reflection.value = near && enabled ? 1 : 0
   }
 }
-export function buildSurface(scene, map, land, textures) {
-  baseTerrain(scene, map, land, textures)
-  street(scene, land, textures)
-  return water(scene, land, textures)
+export function buildSurface(scene, map, land, textures, view) {
+  const update = baseTerrain(scene, map, land, textures)
+  const paving = new T.Group()
+  paving.name = 'Мощение Ленина'
+  scene.add(paving)
+  street(paving, land, textures)
+  view?.within(paving, [200, 293, 473], 38)
+  const river = water(scene, land, textures)
+  river.update = update
+  return river
 }

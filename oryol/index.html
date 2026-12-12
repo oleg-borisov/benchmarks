@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
     />
     <meta name="theme-color" content="#181714" />
-    <title>Орёл · Вечерняя прогулка</title>
+    <title>Орёл · Летняя прогулка</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d342c'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%23fed399' stroke-width='2' fill='none'/%3E%3C/svg%3E"
@@ -26,7 +26,7 @@
       <div id="intro" hidden>
         <header>
           <h1>Орёл</h1>
-          <p>Вечерняя прогулка</p>
+          <p>Летняя прогулка</p>
         </header>
         <button id="enter" class="primary">
           <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg><span>Гулять</span>
@@ -80,7 +80,7 @@
           >Экспозиция <output id="ev">0 EV</output
           ><input type="range" min="-2" max="2" step=".1" value="0" data-option="exposure"
         /></label>
-        <label>Оптика <input type="range" min="0" max="1" step=".05" value=".56" data-option="lens" /></label>
+        <label>Оптика <input type="range" min="0" max="1" step=".05" value=".25" data-option="lens" /></label>
         <label
           >Движение камеры <input type="range" min="0" max="1" step=".05" value=".52" data-option="motion"
         /></label>
@@ -90,8 +90,9 @@
         <label
           >Качество
           <select data-option="quality">
+            <option value="auto" selected>Авто</option>
             <option value="low">Быстро</option>
-            <option value="balanced" selected>Баланс</option>
+            <option value="balanced">Баланс</option>
             <option value="native">Высокое</option>
             <option value="ultra">Ультра</option>
           </select></label
@@ -111,6 +112,10 @@
         <label>Отражения на воде <input type="checkbox" data-option="reflections" checked /></label>
         <label>Звук <input type="checkbox" data-option="sound" checked /></label>
         <label>Статистика кадров <input type="checkbox" data-option="stats" /></label>
+        <p class="manual">
+          Авто снижает нагрузку во время движения. После остановки кадр снова становится чётче. Для подробного
+          снимка выберите «Ультра».
+        </p>
         <p class="manual keys">
           WASD · Ходьба &nbsp; Shift · Быстрый шаг &nbsp; C · Присесть<br />Мышь или стрелки · Обзор &nbsp;
           Esc · Пауза<br />F · Фонарь &nbsp; G · Рассеянный свет &nbsp; M · Карта<br />P · Кадр &nbsp; Shift +

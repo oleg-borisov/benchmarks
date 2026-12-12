@@ -1,8 +1,9 @@
 import * as T from 'three'
+import { softwareRenderer } from './adaptive.js'
 import { clamp } from './land.js'
 
 const settings = {
-  low: [0.71, 1, 0.76, 1024, 0],
+  low: [0.78, 1, 0.72, 768, 0],
   balanced: [1, 1.35, 1.45, 2048, 0],
   native: [1, 1.75, 3.8, 3072, 2],
   ultra: [1.26, 2, 7.9, 4096, 4],
@@ -16,7 +17,8 @@ function cameraPass(target) {
     ao: { value: true },
     base: { value: target.texture },
     texel: { value: new T.Vector2() },
-    lens: { value: 0.56 },
+    lens: { value: 0.25 },
+    travel: { value: false },
     sun: { value: new T.Vector2() },
     shafts: { value: 0 },
     edge: { value: 0.55 },
@@ -33,7 +35,7 @@ function cameraPass(target) {
     `,
     fragmentShader: `
       uniform sampler2D base,depthMap;
-      uniform bool ao;
+      uniform bool ao,travel;
       uniform vec2 texel,sun,resolution;
       uniform float lens,shafts,edge,seed;
       varying vec2 coord;
@@ -78,7 +80,7 @@ function cameraPass(target) {
             texture2D(base,uv+vec2(0,texel.y)).rgb+texture2D(base,uv-vec2(0,texel.y)).rgb;
           c+=clamp(c-blur*.25,vec3(-.052),vec3(.054))*edge;
         }
-        if(lens>.01){
+        if(lens>.01 && !travel){
           vec2 offset=texel*p*min(r,1.)*lens*1.12;
           c.r+=.47*(texture2D(base,uv+offset).r-c.r);
           c.b+=.47*(texture2D(base,uv-offset).b-c.b);
@@ -98,13 +100,13 @@ function cameraPass(target) {
           c+=vec3(1.,.72,.35)*shafts*(.009*accum+.21*exp(-dot(ray,ray)*10.));
         }
         // A soft shoulder and slightly cooler shadow tint.
-        c=max(vec3(.0003),c*vec3(1.045,1.02,1.0));
-        c+=vec3(.001,.002,.0035)*(1.-smoothstep(.05,.4,c.g));
+        c=max(vec3(.0003),c*vec3(1.005,1.006,1.012));
+        c+=vec3(.001,.002,.0042)*(1.-smoothstep(.05,.4,c.g));
         c*=1.-(.13+.21*lens)*smoothstep(.26,1.82,r);
         gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-        gl_FragColor.rgb+=grain*.014;
+        gl_FragColor.rgb+=grain*.010;
         gl_FragColor.rgb*=1.-.94*smoothstep(.991,1.04,max(abs(p.x),abs(p.y))+.058*pow(r*.51,4.))*lens;
       }
     `,
@@ -117,7 +119,7 @@ function cameraPass(target) {
 
 // The panorama supplies sky only, never Oryol geography. Its low sun is
 // oriented to the same azimuth as the shadow light and reflected in glass.
-function environment(scene, tex) {
+function environment(scene, tex, evening) {
   const canvas = document.createElement('canvas')
   canvas.width = 768
   canvas.height = 384
@@ -125,11 +127,18 @@ function environment(scene, tex) {
   const env = new T.CanvasTexture(canvas)
   env.mapping = T.EquirectangularReflectionMapping
   env.colorSpace = T.SRGBColorSpace
+  evening.wrapS = T.RepeatWrapping
+  evening.needsUpdate = true
   tex.wrapS = T.RepeatWrapping
   tex.needsUpdate = true
   scene.environment = env
   scene.environmentIntensity = 0.38
-  const uniforms = { dome: { value: tex }, day: { value: 1 }, beam: { value: new T.Vector3() } }
+  const uniforms = {
+    dome: { value: tex },
+    evening: { value: evening },
+    day: { value: 1 },
+    beam: { value: new T.Vector3() },
+  }
   const sky = new T.Mesh(
     new T.SphereGeometry(425, 38, 19),
     new T.ShaderMaterial({
@@ -142,7 +151,7 @@ function environment(scene, tex) {
     `,
       fragmentShader: `
       varying vec3 v;
-      uniform sampler2D dome;
+      uniform sampler2D dome,evening;
       uniform float day;
       uniform vec3 beam;
       void main(){
@@ -150,18 +159,19 @@ function environment(scene, tex) {
         float rot=atan(dir.z,dir.x)-atan(beam.z,beam.x);
         float elevation=max(dir.y,0.);
         float beta=asin(min(1.,elevation));
-        float alt=beta*mix(.421,1.,smoothstep(.49,1.52,beta));
+        float shift=day>.5?1.12:.45;
+        float alt=beta*mix(shift,1.,smoothstep(.58,1.52,beta));
         vec2 st=vec2(.598+rot/6.2831853,.5+alt/3.1415926);
-        vec3 sk=textureLod(dome,st,.22).rgb;
+        vec3 sk=day>.5?textureLod(dome,st,.22).rgb:textureLod(evening,st,.23).rgb;
         float scatter=max(dot(beam,dir),0.);
-        sk=sk*vec3(1.32,1.39,1.46)+vec3(4.,2.8,1.6)*pow(scatter,3200.);
-        sk=mix(vec3(.72,.745,.751),sk,smoothstep(-.029,.064,dir.y));
-        gl_FragColor=vec4(mix(sk*vec3(.051,.079,.153),sk,day),1.);
+        sk=sk*vec3(1.48,1.55,1.65)+vec3(5.,4.1,3.8)*pow(scatter,2900.);
+        sk=mix(vec3(.72,.745,.751),sk,smoothstep(-.056,.082,dir.y));
+        gl_FragColor=vec4(mix(sk*vec3(.085,.132,.220),sk,day),1.);
       }
     `,
     }),
   )
-  sky.renderOrder = -100
+  sky.renderOrder = 300
   scene.add(sky)
   return sky
 }
@@ -173,6 +183,7 @@ export function cameraRig(canvas, scene, textures) {
     powerPreference: 'high-performance',
     preserveDrawingBuffer: true,
   })
+  const software = softwareRenderer(renderer.getContext())
   const camera = new T.PerspectiveCamera(67, 1, 0.065, 485)
   camera.rotation.order = 'YXZ'
   renderer.shadowMap.enabled = true
@@ -187,9 +198,9 @@ export function cameraRig(canvas, scene, textures) {
   })
   target.depthTexture = new T.DepthTexture(1, 1, T.UnsignedIntType)
   const { post, screen, u } = cameraPass(target)
-  const sky = environment(scene, textures.sky)
-  const sun = new T.DirectionalLight(0xffe1b5, 3.2)
-  const dir = new T.Vector3(-68, 46, 124).normalize()
+  const sky = environment(scene, textures.daySky, textures.sky)
+  const sun = new T.DirectionalLight(0xffedcf, 3.5)
+  const dir = new T.Vector3(-68, 113, 124).normalize()
   sky.material.uniforms.beam.value.copy(dir)
   scene.add(sun, sun.target)
   sun.castShadow = true
@@ -198,7 +209,7 @@ export function cameraRig(canvas, scene, textures) {
   sc.updateProjectionMatrix()
   sun.shadow.bias = -0.00015
   sun.shadow.normalBias = 0.031
-  const hemi = new T.HemisphereLight(0xfff9f4, 0xb7afac, 1.8)
+  const hemi = new T.HemisphereLight(0xd3e4ff, 0xcbbeaf, 1.8)
   const torch = new T.SpotLight(0xffecd4, 285, 37, 0.385, 0.72, 1.62)
   torch.target.position.set(0.03, -0.08, -1)
   torch.position.set(0.18, -0.21, 0.025)
@@ -211,36 +222,40 @@ export function cameraRig(canvas, scene, textures) {
   let previous = '',
     w,
     h
-  function resize(quality) {
+  function resize(quality, factor = 1) {
     const [scale, limit, mp, res, samples] = settings[quality] || settings.balanced
     const width = canvas.clientWidth || innerWidth,
       height = canvas.clientHeight || innerHeight
     const ratio = Math.min(limit, devicePixelRatio) * scale
     const r = Math.min(Math.sqrt((mp * 1e6) / (width * height)), ratio)
-    w = Math.round(width * r)
-    h = Math.round(height * r)
+    w = Math.max(1, Math.round(width * r * factor))
+    h = Math.max(1, Math.round(height * r * factor))
     camera.aspect = width / height
     camera.fov = camera.aspect < 0.82 ? 78 : 66
     camera.updateProjectionMatrix()
-    renderer.setSize(w, h, false)
+    if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false)
     if (previous !== quality) {
+      renderer.shadowMap.type = software && quality === 'low' ? T.BasicShadowMap : T.PCFSoftShadowMap
       target.samples = hdr ? Math.min(renderer.capabilities.maxSamples, samples) : 0
       target.dispose()
       sun.shadow.map?.dispose()
       sun.shadow.map = null
       sun.shadow.mapSize.setScalar(Math.min(res, renderer.capabilities.maxTextureSize))
+      renderer.shadowMap.needsUpdate = true
       previous = quality
     }
     target.setSize(w, h)
     u.ao.value = quality !== 'low'
     u.texel.value.set(1 / w, 1 / h)
     u.resolution.value.set(w, h)
-    renderer.shadowMap.needsUpdate = true
     return w + ' × ' + h
   }
-  function draw(opts, t, force = false) {
+  function draw(opts, t, force = false, moving = false) {
+    const grade = opts.quality || previous,
+      quick = moving && (grade === 'low' || grade === 'balanced')
+    u.ao.value = grade !== 'low' && !quick
     const pos = camera.position
-    if (force || pos.distanceToSquared(old) > 49) {
+    if (force || pos.distanceToSquared(old) > (quick ? 484 : 49)) {
       old.copy(pos)
       sun.target.position.copy(pos)
       sun.position.copy(pos).addScaledVector(dir, 175)
@@ -248,12 +263,12 @@ export function cameraRig(canvas, scene, textures) {
       renderer.shadowMap.needsUpdate = true
     }
     const dusk = opts.dusk
-    sun.intensity = dusk ? 0.16 : 3.2
-    hemi.intensity = (opts.bounce ? 1.8 : 0.94) * (dusk ? 0.157 : 1)
+    sun.intensity = dusk ? 0.16 : 3.47
+    hemi.intensity = (opts.bounce ? 1.91 : 0.91) * (dusk ? 0.157 : 1)
     scene.environmentIntensity = (opts.bounce ? 0.41 : 0.082) * (dusk ? 0.25 : 1)
     sky.material.uniforms.day.value = dusk ? 0.02 : 1
-    scene.fog.density = dusk ? 0.0049 : 0.00292
-    scene.fog.color.setHex(dusk ? 0x4a5368 : 0xd3d8d8)
+    scene.fog.density = dusk ? 0.0049 : 0.00262
+    scene.fog.color.setHex(dusk ? 0x4a5368 : 0xc3cedc)
     torch.visible = opts.torch
     sky.position.copy(pos)
     renderer.toneMappingExposure = Math.pow(2, opts.exposure)
@@ -261,9 +276,10 @@ export function cameraRig(canvas, scene, textures) {
     screenSun.copy(pos).addScaledVector(dir, 100).project(camera)
     camera.getWorldDirection(forward)
     u.sun.value.set(0.5 + 0.5 * screenSun.x, 0.5 + 0.5 * screenSun.y)
-    u.shafts.value = opts.shafts && !dusk ? clamp((forward.dot(dir) - 0.63) * 2.8) : 0
+    u.shafts.value = opts.shafts && !dusk && !quick ? clamp((forward.dot(dir) - 0.63) * 2.8) : 0
     u.lens.value = opts.lens
-    u.edge.value = opts.sharpness
+    u.travel.value = quick
+    u.edge.value = quick ? 0 : opts.sharpness
     u.seed.value = t
     renderer.info.reset()
     renderer.setRenderTarget(target)
@@ -271,5 +287,5 @@ export function cameraRig(canvas, scene, textures) {
     renderer.setRenderTarget(null)
     renderer.render(post, screen)
   }
-  return { renderer, camera, resize, draw, dir, hdr }
+  return { renderer, camera, resize, draw, dir, hdr, software, quality: () => previous }
 }

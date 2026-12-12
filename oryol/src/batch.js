@@ -128,6 +128,7 @@ export async function materials(onProgress) {
     soil: 'grass_ground',
     wall: 'plastered_wall_02',
     sky: 'sky',
+    daySky: 'day-sky',
   }
   const textures = {}
   const loader = new T.TextureLoader()
@@ -136,7 +137,7 @@ export async function materials(onProgress) {
     Object.entries(urls).map(async ([key, name]) => {
       const t = await loader.loadAsync('./m/' + name + '.webp')
       if (!/(normal|rough)$/i.test(key)) t.colorSpace = T.SRGBColorSpace
-      if (key === 'sky') t.mapping = T.EquirectangularReflectionMapping
+      if (key === 'sky' || key === 'daySky') t.mapping = T.EquirectangularReflectionMapping
       else {
         t.wrapS = t.wrapT = T.RepeatWrapping
         t.anisotropy = key === 'normal' ? 2 : 4

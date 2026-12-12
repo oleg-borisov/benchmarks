@@ -83,8 +83,9 @@ function bark(pale) {
   return texture(pale ? 'Birch bark' : 'Fissured bark', bytes, size, THREE.RepeatWrapping)
 }
 
-// Draw a tapered twig or a folded, pointed oval straight into the atlas.
-// The two planes of a leaf have different values; its central vein catches light.
+// The first two tiles are open pollarded sprays; the others are denser
+// summer branches. Leaf folds, veins and toothed edges are drawn once, not
+// evaluated by every fragment of every overlapping twig at run time.
 function foliage() {
   const tile = 512,
     size = 2 * tile
@@ -92,11 +93,13 @@ function foliage() {
   const rand = randomSource(3289)
   // Give empty pixels a foliage colour to avoid black borders when mipmapped.
   for (let i = 0; i < bytes.length; i += 4) {
-    bytes[i] = 70
-    bytes[i + 1] = 97
-    bytes[i + 2] = 52
+    bytes[i] = 86
+    bytes[i + 1] = 109
+    bytes[i + 2] = 62
   }
   for (let k = 0; k < 4; k++) {
+    const open = k < 2
+    const leafCount = [4, 7, 12, 16][k]
     const ox = (k % 2) * tile,
       oy = (k >> 1) * tile
     function paint(x0, y0, x1, y1, width, brightness, isLeaf) {
@@ -110,21 +113,27 @@ function foliage() {
       const right = Math.min(tile - 2, Math.ceil(Math.max(x0, x1) + width + 1))
       const bottom = Math.max(2, Math.floor(Math.min(y0, y1) - width - 1))
       const top = Math.min(tile - 2, Math.ceil(Math.max(y0, y1) + width + 1))
-      const yellow = rand(-9, 12)
+      const yellow = rand(-12, 14)
+      const lean = 0.011 * yellow
       for (let y = bottom; y < top; y++) {
         for (let x = left; x < right; x++) {
           const t = ((x - x0) * nx + (y - y0) * ny) / length
           if (t <= 0 || t >= 1) continue
-          const d = (x - x0) * ny - (y - y0) * nx
-          const radius = width * (isLeaf ? 4 * t * (1 - t) : 1 - 0.63 * t)
-          const coverage = clamp(radius + 0.5 - Math.abs(d))
+          const belly = 4 * t * (1 - t)
+          const d = (x - x0) * ny - (y - y0) * nx - (isLeaf ? lean * width * belly : 0)
+          const edge = Math.abs(d)
+          const radius = width * (isLeaf ? belly * (1.21 - 0.42 * t) : 1 - 0.63 * t)
+          if (edge > radius + 0.8) continue
+          const tooth = isLeaf ? (t * 9.5) % 1 - 0.5 : 0
+          const coverage = clamp(radius + 0.5 + tooth * 0.55 - edge)
           if (!coverage) continue
-          const f =
-            brightness * (isLeaf ? (d > 0 ? 1.09 : 0.86) + 0.13 * t + 0.18 * clamp(1 - 2 * Math.abs(d)) : 1)
+          const rib = Math.abs((t - 0.7 * edge / length) * 5.3 % 1 - 0.5)
+          const folded = (d > 0 ? 1.06 : 0.82) + 0.13 * t + 0.2 * clamp(1 - 1.45 * edge)
+          const f = isLeaf ? Math.min(1.97, brightness * (folded + 0.12 * clamp(1 - rib * 5))) : brightness
           const i = ((y + oy) * size + x + ox) * 4
-          bytes[i] = lerp(bytes[i], f * (isLeaf ? 76 + yellow : 88), coverage)
-          bytes[i + 1] = lerp(bytes[i + 1], f * (isLeaf ? 107 : 75), coverage)
-          bytes[i + 2] = lerp(bytes[i + 2], f * (isLeaf ? 54 - 0.5 * yellow : 53), coverage)
+          bytes[i] = lerp(bytes[i], f * (isLeaf ? (open ? 101 : 87) + yellow : 87), coverage)
+          bytes[i + 1] = lerp(bytes[i + 1], f * (isLeaf ? (open ? 126 : 116) : 78), coverage)
+          bytes[i + 2] = lerp(bytes[i + 2], f * (isLeaf ? 68 - 0.52 * yellow : 63), coverage)
           bytes[i + 3] += (255 - bytes[i + 3]) * coverage
         }
       }
@@ -148,12 +157,12 @@ function foliage() {
         const endY = clamp(v + (j % 2 ? -1 : 1) * rand(12, 63), 51, 462)
         paint(u, v, endX, endY, 1.25, 1.12, false)
         const light = rand(0.72, 1.28) + 0.18 * (t - 0.5)
-        for (let b = 0; b < 15; b++) {
+        for (let b = 0; b < leafCount; b++) {
           const s = rand(0.08, 1.09)
           const bx = lerp(u, endX, s),
             by = lerp(v, endY, s)
           const angle = rand(-2.2, 2.2)
-          const length = rand(12, 30)
+          const length = open ? rand(11, 24) : rand(12, 30)
           blades.push([
             bx,
             by,
@@ -258,23 +267,27 @@ function specimen(kind) {
   const top = isStreet ? 0.805 : 0.824
   const centerY = (clear + 1) * 0.5
   const bend = direction(rand(0, TAU)).multiplyScalar(rand(0.025, 0.097))
+  // Street trees have a longer exposed bole. Move one upper ring down
+  // below the fork, where a recovered lean is visible at pedestrian height.
   const levels = [
     -0.013,
     0.016,
     0.072,
-    clear,
-    ...[0.18, 0.35, 0.54, 0.71, 0.86, 1].map((t) => lerp(clear, top, t)),
+    ...(isStreet ? [clear * 0.59, clear] : [clear, lerp(clear, top, 0.18)]),
+    ...[0.35, 0.54, 0.71, 0.86, 1].map((t) => lerp(clear, top, t)),
   ]
   const path = levels.map((y) => {
     const p = bend.clone().multiplyScalar(y * y)
     p.addScaledVector(direction(rand(0, TAU)), clamp(y * 4) * 0.011)
+    if (isStreet && y > 0.1 && y < clear) p.addScaledVector(direction(kind * 2.71), kind % 2 ? 0.016 : 0.023)
     p.y = y
     return p
   })
   stem(
     trunk,
     path,
-    [1.58, 1.19, 1, 0.9, 0.76, 0.64, 0.48, 0.33, 0.18, 0.045].map((s) => girth * s),
+    [1.58, 1.19, 1, isStreet ? 0.94 : 0.9, isStreet ? 0.91 : 0.76, 0.64, 0.48, 0.33, 0.18, 0.045]
+      .map((s) => girth * s),
     14,
     detail,
     true,
@@ -295,7 +308,7 @@ function specimen(kind) {
     const warp = axis.clone().cross(right)
     const w = spread * rand(0.84, 1.23) * scale
     const h = (kind === 4 ? 0.224 : spread) * rand(0.82, 1.13) * scale
-    const tile = Math.floor(rand(0, 4))
+    const tile = Math.floor(isStreet ? rand(0, kind === 9 || kind === 7 ? 3 : 2) : rand(1, 4))
     const flip = rand() < 0.5
     const tint = rand(0.76, 1.24)
     const twist = rand(-1, 1)
@@ -420,13 +433,16 @@ function woodMaterial(map, whitewash) {
          diffuseColor.rgb *= mix(vec3(.47,.46,.39), vec3(1.), soil);
          #ifdef ORYOL_LIME
            float brush = .016 * sin(97. * vMapUv.x + 5.2 * vMapUv.y);
-           float cut = vStem.x - vStem.y + brush + .083 * (stain - grain);
+           float cut = vStem.x - vStem.y + brush + .145 * (stain - grain);
            float paint = 1. - smoothstep(-.007,.03,cut);
            float fresh = smoothstep(.03,.16,grain + .22 * stain + .085 * vStem.w);
-           float weather = (.51 + .49 * soil) * (.56 + .44 * vStem.w);
-           vec3 lime = mix(vec3(.72,.64,.50),vec3(.99,.97,.94),fresh);
+           float weather = (.31 + .69 * soil) * (.53 + .47 * vStem.w);
+           // Broken pigment in furrows; warm earth mottling near the roots.
+           float flake = smoothstep(.055,.105,grain + .094 * stain + .027 * vStem.w);
+           vec3 lime = mix(vec3(.69,.58,.41),vec3(1.,.92,.81),fresh);
            lime *= (.41 + grain + .21 * stain) * weather;
-           diffuseColor.rgb = mix(diffuseColor.rgb, lime, paint * (.46 + .54 * fresh));
+           lime *= mix(vec3(.79,.69,.50), vec3(1.), smoothstep(.0,.63,vStem.x + stain));
+           diffuseColor.rgb = mix(diffuseColor.rgb, lime, paint * (.23 + .77 * flake) * (.55 + .45 * fresh));
          #endif
        }`,
       )
@@ -462,7 +478,7 @@ async function loadBark(materials) {
     mat.normalScale.set(0.78, 0.78)
     mat.roughnessMap = mat.aoMap = arm
     mat.aoMapIntensity = 0.74
-    mat.color.setRGB(0.5, 0.67, 1.08)
+    mat.color.setRGB(0.55, 0.66, 1.65)
     mat.needsUpdate = true
   }
   original.dispose()
@@ -507,11 +523,12 @@ function fineShoot() {
       const edge = direction(angle + Math.PI / 2).applyAxisAngle(axis, rand(-1.07, 1.07))
       const normal = edge.clone().cross(axis)
       const size = rand(0.028, 0.077)
-      const tint = new THREE.Color(0x5c7738).multiplyScalar(rand(0.51, 1.34))
-      const middle = base.clone().addScaledVector(axis, size * 0.5)
+      const tint = new THREE.Color(k % 3 ? 0x708849 : 0x82934b).multiplyScalar(rand(0.51, 1.34))
+      const middle = base.clone().addScaledVector(axis, size * rand(0.33, 0.53))
+      const shoulder = size * rand(0.23, 0.37)
       const a = geo.vertex(base, normal, 0, 0, tint)
       geo.vertex(
-        middle.clone().addScaledVector(edge, -size * 0.31),
+        middle.clone().addScaledVector(edge, -shoulder),
         normal.clone().addScaledVector(edge, -0.52).normalize(),
         0,
         0,
@@ -525,7 +542,7 @@ function fineShoot() {
         tint.clone().multiplyScalar(1.24),
       )
       geo.vertex(
-        middle.clone().addScaledVector(edge, size * 0.31),
+        middle.clone().addScaledVector(edge, 0.91 * shoulder).addScaledVector(axis, size * 0.08),
         normal.clone().addScaledVector(edge, 0.52).normalize(),
         0,
         0,
@@ -547,60 +564,209 @@ function fineShoot() {
   return geo.geometry()
 }
 
+// The local atlas contains orthographic views from +Z and +X. Each plant
+// keeps its rotation in the world. Crop the cards to their branch footprint
+// so large transparent rectangles never cover most of a frame.
+// [half width, clear height] in units of tree height, measured from the atlas.
+const masks = [
+  [0.42, 0.21], [0.36, 0.28], [0.45, 0.21], [0.33, 0.20], [0.24, 0.24],
+  [0.28, 0.39], [0.43, 0.30], [0.41, 0.37], [0.35, 0.32], [0.42, 0.30], [0.34, 0.38],
+]
+
+function distantTrees(count) {
+  const geo = surface()
+  for (let view = 0; view < 2; view++) {
+    // Each face: a slim trunk, then two gently folded crown halves.
+    for (let section = 0; section < 2; section++) {
+      for (let side = -1; side <= 1; side += section ? 1 : 2) {
+        for (let row = 0; row <= 1; row++) {
+          const stage = section * 2 + row
+          const x = side * (section ? 0.45 : 0.082)
+          const y = stage === 0 ? -0.02 : stage === 3 ? 1.018 : 0.25
+          const point = view ? new THREE.Vector3(0, y, -x) : new THREE.Vector3(x, y, 0)
+          const i = geo.vertex(point, up, view + 0.5 + 0.25 * side, stage, row && section ? 1.2 : 0.85)
+          if (side > -1 && row) geo.index.push(i - 3, i - 1, i, i - 3, i, i - 2)
+        }
+      }
+    }
+  }
+  const geometry = geo.geometry()
+  const variant = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3)
+  variant.setUsage(THREE.DynamicDrawUsage)
+  geometry.setAttribute('treeProfile', variant)
+  const options = { alphaTest: 0.245, side: THREE.DoubleSide }
+  const material = new THREE.MeshBasicMaterial({ ...options, vertexColors: true })
+  const depth = new THREE.MeshDepthMaterial({ ...options, depthPacking: THREE.RGBADepthPacking })
+  const patch = (shader) => {
+    shader.vertexShader = 'attribute vec3 treeProfile;\n' + shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      `#include <uv_vertex>
+       float sideView = floor(uv.x);
+       float tileIndex = treeProfile.x * 2. + sideView;
+       vec2 tile = vec2(mod(tileIndex, 6.), floor(tileIndex / 6.));
+       float side = 4. * (fract(uv.x) - .5);
+       float along = side * (uv.y < 1.5 ? .082 : treeProfile.y);
+       float h = uv.y == 0. ? -.02 : uv.y == 3. ? 1.018 : treeProfile.z;
+       vMapUv = (tile + vec2(.5 + along / 1.1, (h+.05) / 1.1)) / vec2(6.,4.);
+       float fold = uv.y == 3. ? -.062 * abs(side) : 0.;
+       vec2 facing = mix(instanceMatrix[2].xz, instanceMatrix[0].xz, sideView);
+       vec2 eye = cameraPosition.xz - instanceMatrix[3].xz;
+       float weight = smoothstep(.36,.62,abs(dot(normalize(facing),normalize(eye))));
+       vec2 plane = weight * mix(vec2(along,fold),vec2(fold,-along),sideView);`,
+    ).replace('#include <begin_vertex>', 'vec3 transformed = vec3(plane.x,h,plane.y);')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+       // Keep the baked whitewash independent of the tree's seasonal tint.
+       if (uv.y < 2.5) vColor.rgb = color.rgb * vec3(1.,.945,.84);`)
+  }
+  material.onBeforeCompile = depth.onBeforeCompile = patch
+  const mesh = new THREE.InstancedMesh(geometry, material, count)
+  mesh.customDepthMaterial = depth
+  mesh.name = 'Paired canopy profiles'
+  mesh.setColorAt(0, new THREE.Color())
+  mesh.count = 0
+  mesh.visible = false
+  mesh.castShadow = true
+  // The atlas already includes shading from branches. Use the scene's
+  // daylight intensities rather than recomputing per-pixel lighting at range.
+  mesh.onBeforeRender = (_, scene) => {
+    const sun = scene.children.find(o => o.isDirectionalLight)?.intensity ?? 3.2
+    const sky = scene.children.find(o => o.isHemisphereLight)?.intensity ?? 1.8
+    material.color.setRGB(sky * 0.27 + sun * 0.156, sky * 0.27 + sun * 0.14, sky * 0.29 + sun * 0.093)
+  }
+  const attach = (map) => {
+    map.colorSpace = THREE.SRGBColorSpace
+    map.name = 'Summer tree orthographic profiles'
+    material.map = depth.map = map
+    material.needsUpdate = depth.needsUpdate = true
+    return true
+  }
+  const ready = typeof document === 'undefined'
+    ? Promise.resolve(attach(new THREE.Texture()))
+    : new THREE.TextureLoader().loadAsync('./trees/crowns.webp').then(attach, () => false)
+  return { mesh, variant, ready }
+}
+
+// Counts are hard ceilings on the number of near meshes, not on the number
+// of planted trees. The rest keep a fixed shape and the same world transform.
+// [near count moving/still, near distance moving/still, fine shoots moving/still]
+const tiers = {
+  low: [10, 13, 16, 20, 0, 0],
+  balanced: [32, 38, 31, 39, 0, 1],
+  native: [48, 62, 46, 61, 2, 4],
+  ultra: [78, 96, 65, 81, 5, 9],
+}
+
+function uploadPrefix(attribute, count) {
+  attribute.clearUpdateRanges()
+  attribute.addUpdateRange(0, count * attribute.itemSize)
+  attribute.needsUpdate = true
+}
+
 function attachCulling(group, records, meshes) {
-  const limit = 10
+  const far = distantTrees(Math.min(records.length, 300))
   const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, vertexColors: true, roughness: 0.77 })
-  const fine = new THREE.InstancedMesh(fineShoot(), mat, 27 * limit)
+  const fine = new THREE.InstancedMesh(fineShoot(), mat, 27 * 9)
   fine.name = 'Close foliage'
   fine.visible = false
   fine.count = 0
   fine.receiveShadow = true
   fine.setColorAt(0, new THREE.Color())
-  group.add(fine)
-  const dynamic = [...meshes, fine]
+  group.add(fine, far.mesh)
+  const dynamic = [...meshes, fine, far.mesh]
   for (const mesh of dynamic) {
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage)
   }
-  let lastX = Infinity,
-    lastZ = Infinity,
-    lastQuality
-  const temp = new THREE.Matrix4(),
-    scale = new THREE.Vector3()
-  group.userData.update = ({ x, z }, quality) => {
-    const budget = quality === 'low' ? 140 : 300
-    if (lastQuality === quality && (x - lastX) ** 2 + (z - lastZ) ** 2 < 1) return
-    lastQuality = quality
+  const frustum = new THREE.Frustum()
+  const eye = new THREE.Matrix4()
+  const forward = new THREE.Vector3()
+  const lastDirection = new THREE.Vector3()
+  const candidates = []
+  const temp = new THREE.Matrix4(), scale = new THREE.Vector3()
+  let lastX = Infinity, lastZ = Infinity, lastY = Infinity, lastMode
+  let lastProjection = 0
+  const stats = group.userData.treeStats = { visible: 0, full: 0, far: 0, shoots: 0 }
+  group.userData.update = (position, quality = 'balanced', moving = false, camera) => {
+    const { x, z, y = 0 } = position
+    const tier = tiers[quality] || tiers.balanced
+    const state = moving ? 0 : 1
+    const mode = quality + state + Boolean(camera) + Boolean(far.mesh.material.map)
+    let projection = 0
+    if (camera) {
+      // Called before renderer.render: the camera matrix may still be one frame old.
+      camera.updateWorldMatrix(true, false)
+      forward.setFromMatrixColumn(camera.matrixWorld, 2)
+      const pm = camera.projectionMatrix.elements
+      projection = pm[0] + pm[5] * 13 + pm[10] * 47
+    }
+    if (lastMode === mode && lastProjection === projection &&
+        (x - lastX) ** 2 + (z - lastZ) ** 2 + (y - lastY) ** 2 < 0.36 &&
+        (!camera || forward.dot(lastDirection) > 0.9998)) return
+    lastMode = mode
+    lastProjection = projection
     lastX = x
     lastZ = z
-    const candidates = []
+    lastY = y
+    if (camera) {
+      lastDirection.copy(forward)
+      frustum.setFromProjectionMatrix(eye.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+    }
+    candidates.length = 0
     for (const item of records) {
-      item.distance = (x - item.x) ** 2 + (z - item.z) ** 2
-      if (item.distance < 240 * 240) candidates.push(item)
+      const d = (x - item.x) ** 2 + (z - item.z) ** 2
+      if (d >= 240 ** 2) continue
+      // Retain nearby offscreen casters. Padding covers movement between
+      // cull updates, including a small camera rotation near the horizon.
+      if (camera && d > 17 ** 2 && !frustum.intersectsSphere(item.bounds)) continue
+      item.distance = d
+      candidates.push(item)
     }
     candidates.sort((a, b) => a.distance - b.distance)
-    for (const mesh of meshes) mesh.count = 0
-    fine.count = 0
-    for (let i = 0; i < Math.min(candidates.length, budget); i++) {
-      const { stemBatch, leafBatch, matrix, tint, distance, shoots } = candidates[i]
+    for (const mesh of dynamic) mesh.count = 0
+    const hasProfiles = Boolean(far.mesh.material.map)
+    const budget = hasProfiles ? 300 : tier[state]
+    const total = Math.min(candidates.length, budget)
+    let full = 0
+    for (let i = 0; i < total; i++) {
+      const item = candidates[i]
+      const { stemBatch, leafBatch, matrix, tint, distance, shoots } = item
+      const radius = tier[2 + state] + (item.full ? 1.4 : 0)
+      item.full = !hasProfiles || (full < tier[state] && distance < radius * radius)
+      if (!item.full) {
+        const slot = far.mesh.count++
+        far.mesh.setMatrixAt(slot, matrix)
+        far.mesh.setColorAt(slot, tint)
+        const [width, clear] = masks[item.kind]
+        far.variant.setXYZ(slot, item.kind, width, clear)
+        continue
+      }
+      full++
+      leafBatch.receiveShadow = quality !== 'low'
       stemBatch.setMatrixAt(stemBatch.count++, matrix)
       leafBatch.setColorAt(leafBatch.count, tint)
       leafBatch.setMatrixAt(leafBatch.count++, matrix)
-      if (i >= limit || distance >= 23 * 23 || quality === 'low') continue
+      if (i >= tier[4 + state] || distance >= 23 ** 2) continue
       scale.setScalar(clamp((23 - Math.sqrt(distance)) / 9, 0.01, 1))
       for (const shoot of shoots) {
         fine.setMatrixAt(fine.count, temp.multiplyMatrices(matrix, shoot).scale(scale))
         fine.setColorAt(fine.count++, tint)
       }
     }
+    far.mesh.castShadow = quality !== 'low'
+    if (far.mesh.count) uploadPrefix(far.variant, far.mesh.count)
+    stats.visible = total
+    stats.full = full
+    stats.far = far.mesh.count
+    stats.shoots = fine.count
     for (const mesh of dynamic) {
       mesh.visible = mesh.count > 0
       if (!mesh.visible) continue
-      mesh.instanceMatrix.needsUpdate = true
-      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+      uploadPrefix(mesh.instanceMatrix, mesh.count)
+      if (mesh.instanceColor) uploadPrefix(mesh.instanceColor, mesh.count)
       mesh.computeBoundingSphere()
     }
   }
+  return far.ready
 }
 
 function leafMaterial() {
@@ -617,6 +783,13 @@ function leafMaterial() {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <normal_fragment_begin>',
       '#include <normal_fragment_begin>\nnormal *= faceDirection;',
+    ).replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+       #if NUM_HEMI_LIGHTS > 0
+         // Thin leaves pass some of the sky light even in the underside of a crown.
+         reflectedLight.indirectDiffuse += diffuseColor.rgb * hemisphereLights[0].skyColor * .047;
+       #endif`,
     )
   }
   return mat
@@ -629,6 +802,7 @@ export function buildTrees(positions) {
   if (!positions.length) {
     group.userData.update = () => {}
     group.userData.ready = Promise.resolve(false)
+    group.userData.treeStats = { visible: 0, full: 0, far: 0, shoots: 0 }
     return group
   }
   const records = []
@@ -637,15 +811,22 @@ export function buildTrees(positions) {
     const rand = randomSource(Math.imul(seed | 0, 0x9e3779b1))
     const kind =
       species === 'linden' ? Math.floor(rand(6, forms.length)) : height < 7.6 ? 5 : Math.floor(rand(0, 5))
-    const width = height * rand(0.89, 1.09)
+    const street = kind >= 6
+    const width = height * (street ? rand(0.83, 1.16) : rand(0.89, 1.09))
+    const tilt = street ? 0.107 : 0.047
     const matrix = new THREE.Matrix4().makeRotationFromEuler(
-      new THREE.Euler(rand(-0.047, 0.047), rand(0, TAU), rand(-0.043, 0.043), 'YXZ'),
+      new THREE.Euler(rand(-tilt, tilt), rand(0, TAU), rand(-tilt, tilt), 'YXZ'),
     )
     matrix.scale(new THREE.Vector3(width, height, width * rand(0.85, 1.09)))
     matrix.setPosition(x, y, z)
-    const tint = new THREE.Color(rand(0.81, 1.14), rand(0.85, 1.1), rand(0.8, 1.2))
-    if (kind === 3) tint.multiplyScalar(1.17)
-    batches[kind].push({ matrix, tint, x, z })
+    // Keep saturation and value correlated: dry, warm crowns and cooler,
+    // shaded trees should read as natural variations, not random RGB noise.
+    const warmth = rand(-1, 1)
+    const value = rand(0.75, 1.25) * (kind === 3 ? 1.16 : street ? 1.20 : 1)
+    const tint = new THREE.Color(1.01 + 0.29 * warmth, 0.97 + 0.06 * warmth, 1.13 - 0.33 * warmth)
+      .multiplyScalar(value)
+    const bounds = new THREE.Sphere(new THREE.Vector3(x, y + height * 0.53, z), height * 0.76 + 5.3)
+    batches[kind].push({ matrix, tint, x, z, bounds })
   }
   const leaf = leafMaterial()
   const materials = new Map()
@@ -660,8 +841,8 @@ export function buildTrees(positions) {
     const { wood, leaves, shoots } = specimen(kind)
     const stemBatch = new THREE.InstancedMesh(wood, materials.get(key), entries.length)
     const leafBatch = new THREE.InstancedMesh(leaves, leaf, entries.length)
-    entries.forEach(({ matrix, tint, x, z }, i) => {
-      records.push({ matrix, tint, x, z, stemBatch, leafBatch, shoots })
+    entries.forEach(({ matrix, tint, x, z, bounds }, i) => {
+      records.push({ matrix, tint, x, z, bounds, kind, stemBatch, leafBatch, shoots })
       stemBatch.setMatrixAt(i, matrix)
       leafBatch.setMatrixAt(i, matrix)
       leafBatch.setColorAt(i, tint)
@@ -673,7 +854,8 @@ export function buildTrees(positions) {
       group.add(mesh)
     }
   })
-  group.userData.ready = loadBark([materials.get('dark'), materials.get('linden')].filter(Boolean))
-  attachCulling(group, records, group.children.slice())
+  const barkReady = loadBark([materials.get('dark'), materials.get('linden')].filter(Boolean))
+  const atlasReady = attachCulling(group, records, group.children.slice())
+  group.userData.ready = Promise.all([barkReady, atlasReady]).then(([bark]) => bark)
   return group
 }

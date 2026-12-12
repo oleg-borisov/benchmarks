@@ -8,12 +8,15 @@ const sourceTree = 'https://github.com/oleg-borisov/benchmarks/blob/feat/oryol-w
 const slugs = [
   'map',
   'heritage',
+  'manor',
+  'traffic',
   'bridge',
   'suspension',
   'cathedral',
   'places',
   'trees',
   'materials',
+  'performance',
   'comparison',
 ]
 function sourcePage() {

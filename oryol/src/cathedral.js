@@ -74,6 +74,41 @@ function buildTemple(textures, ground, distant) {
   group.name = 'Богоявленский собор · Орёл'
   const solids = (group.userData.solids = [])
   const surface = grain()
+  const floodLevel = { value: 0 }
+  // The actual evening photographs show white light up the bell tower and
+  // a narrow blue-violet wash immediately below the southern portico.
+  // Bake the falloff analytically in local metres rather than submitting
+  // dozens of point lights, shadow maps and small transparent geometry.
+  function nightFacade(shader) {
+    shader.uniforms.cathedralDusk = floodLevel
+    shader.vertexShader =
+      'varying vec3 vCourt;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCourt=position;')
+    shader.fragmentShader = 'varying vec3 vCourt; uniform float cathedralDusk;\n' + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `
+      #include <emissivemap_fragment>
+      if(cathedralDusk>.05){
+        vec2 p=mat2(.93309,.35964,-.35964,.93309)*vCourt.xz;
+        float h=vCourt.y;
+        float above=smoothstep(.35,3.8,h);
+        float walls=(1.-smoothstep(14.98,15.4,abs(p.y)))*(1.-smoothstep(23.95,24.6,abs(p.x)));
+        float bell=1.-smoothstep(4.6,8.74,abs(p.x+12.222));
+        float nave=1.-smoothstep(4.31,7.77,abs(p.x-8.409));
+        float tower=smoothstep(7.5,12.,h)*(.76+.22*cos(h*.716));
+        float nearSill=1.-smoothstep(.2,3.8,abs(h-6.341));
+        float fixture=smoothstep(.72,.99,cos((p.x+4.57)*1.824))*nearSill;
+        float spill=1.-smoothstep(.42,.98,abs(sin((p.x-.32)*.92)));
+        float lamps=.055+.114*above+spill*.116+fixture*.189;
+        float blue=smoothstep(1.7,4.2,h)*(1.-smoothstep(6.6,10.8,h))*nave*spill;
+        vec3 gel=vec3(.77,.834,1.)*lamps + vec3(.081,.035,.68)*blue;
+        gel+=max(bell,nave)*tower*vec3(.61,.696,.95);
+        totalEmissiveRadiance+=diffuseColor.rgb*gel*walls*above*cathedralDusk;
+      }
+    `,
+    )
+  }
   const paint = (name, roughness, metalness, opts = {}) =>
     new THREE.MeshStandardMaterial({
       name,
@@ -100,6 +135,7 @@ function buildTemple(textures, ground, distant) {
   // Contact darkening, irregular rain lines and fine defects continue across
   // masonry courses but stay faint on recently repainted upper storeys.
   lime.onBeforeCompile = (shader) => {
+    if (!distant) nightFacade(shader)
     shader.uniforms.limeAge = { value: surface }
     shader.vertexShader =
       'varying vec3 vLime;\n' +
@@ -115,15 +151,19 @@ function buildTemple(textures, ground, distant) {
       float flaws = texture2D(limeAge, uvL * 1.77 + vec2(.11,.72)).a;
       float stripe = texture2D(limeAge, uvL * vec2(3.14,.238)).a;
       float chalk = texture2D(limeAge, uvL * 4.276).a;
-      float runoff = smoothstep(.57,.823,.63*stripe+.24*macro+.13*flaws);
+      float runoff = smoothstep(.55,.831,.63*stripe+.24*macro+.13*flaws);
       float dirt = 1.0 - smoothstep(-.046,.34+macro*.56,elevation);
       float masonry = 1.0 - smoothstep(.68,1.18,elevation);
       float damage = smoothstep(.39,.75,.53*flaws+.32*macro+.15*chalk);
       float band = smoothstep(7.34,8.12,elevation)*(1.-smoothstep(8.12,8.96,elevation));
       float upper = smoothstep(.71,7.88,elevation);
-      float value = .941 + .145*(flaws-.5) + .128*(macro-.5) + .102*(chalk-.5);
+      float value = .931 + .145*(flaws-.5) + .154*(macro-.5) + .102*(chalk-.5);
+      float stain = smoothstep(.64,.86,macro+.16*(flaws-.5));
+      float damp = 1.-smoothstep(.24,1.4+stain,elevation);
+      value *= 1.-.103*stain*damp-.073*runoff*smoothstep(.22,.91,stripe);
       value *= 1.-.23*dirt-.221*damage*masonry-.076*band;
       value *= 1.-.084*runoff*(1.+dirt+band)-.059*upper*flaws;
+      diffuseColor.rgb *= mix(vec3(1.),vec3(.829,.894,.791),damp*stain*.61);
       diffuseColor.rgb *= value * mix(vec3(1.), vec3(.86,.785,.65), dirt*damage);
     `,
     )
@@ -192,6 +232,7 @@ function buildTemple(textures, ground, distant) {
 
   // Build indexed faces in material batches, not thousands of Object3Ds.
   // Chunk before the 16-bit index limit and combine per architectural zone.
+  let substitute = null
   const chunks = new Map(),
     buckets = new Map()
   function commit(mat, b) {
@@ -221,7 +262,7 @@ function buildTemple(textures, ground, distant) {
     chunks.clear()
   }
   function face(col, A, B, C, D, card = false) {
-    const mat = col[0],
+    const mat = substitute?.get(col[0]) || col[0],
       dx = B[0] - A[0],
       dy = B[1] - A[1],
       dz = B[2] - A[2],
@@ -253,7 +294,7 @@ function buildTemple(textures, ground, distant) {
       b.n.push(N, ny, M)
       const ao = mat === lime ? (ny < -0.47 ? 0.59 : 1) * (0.78 + 0.22 * min(1, max(0, (oy + y) * 1.48))) : 1
       b.k.push(col[1] * ao, col[2] * ao, col[3] * ao)
-      if (card) b.u.push(i === 1 || i === 2 ? 1 : 0, i > 1 ? 1 : 0)
+      if (card) b.u.push(i === 1 || i === 2 ? Number(card) : 0, i > 1 ? 1 : 0)
       else b.u.push((!horizontal && across ? z : x) * 0.49, (horizontal ? z : y) * 0.49)
     }
     b.i.push(idx, idx + 1, idx + 2)
@@ -367,8 +408,8 @@ function buildTemple(textures, ground, distant) {
       }
   }
   // Sector of a raised archivolt, including its intrados.
-  function arc(col, x, y, z, r, w, d, a0 = 0, a1 = PI, n = 12) {
-    const p = (a, R, f) => [x + R * cos(a), y + R * sin(a), z + f]
+  function arc(col, x, y, z, r, w, d, a0 = 0, a1 = PI, n = 12, lift = 1) {
+    const p = (a, R, f) => [x + R * cos(a), y + (R - r * (1 - lift)) * sin(a), z + f]
     for (let i = 0; i < n; i++) {
       const a = a0 + ((a1 - a0) * i) / n,
         b = a0 + ((a1 - a0) * (i + 1)) / n
@@ -2099,7 +2140,14 @@ function buildTemple(textures, ground, distant) {
 
   // Open gates and narrow iron pickets along the mapped polyline. The arch
   // spans are left out of the collision rectangles.
+  const entrances = [],
+    spans = []
+  // The main arch is segmental, the two wickets are semicircular. A lower
+  // rise matches the southern street photograph better than a 1:1 arc.
+  const mainRise = 0.582
   function wicket(large = false) {
+    entrances.push([ox, oy, oz, angle, large])
+    const lift = large ? mainRise : 1
     const R = large ? 2.104 : 0.637,
       depth = large ? 0.604 : 0.37,
       t = large ? 2.194 : 1.858,
@@ -2137,14 +2185,14 @@ function buildTemple(textures, ground, distant) {
         solid(reach * 0.5, 0, reach, 0.079)
       })
     }
-    arc(W, 0, t, -depth / 2, R, p, depth, 0, PI, large ? 32 : 16)
+    arc(W, 0, t, -depth / 2, R, p, depth, 0, PI, large ? 32 : 16, lift)
     for (const k of [-1, 1]) {
       const z = depth * 0.5 * k - (0.08 * (1 - k)) / 2
-      arc(E, 0, t, z, R + 0.033, p * 0.23, 0.078, 0, PI, 16)
-      arc(L, 0, t, z, R + p * 0.678, p * 0.27, 0.078, 0, PI, 16)
-      box(L, 0, t + R - 0.021, z, 0.245, p + 0.143, 0.136)
+      arc(E, 0, t, z, R + 0.033, p * 0.23, 0.078, 0, PI, 16, lift)
+      arc(L, 0, t, z, R + p * 0.678, p * 0.27, 0.078, 0, PI, 16, lift)
+      box(L, 0, t + R * lift - 0.021, z, 0.245, p + 0.143, 0.136)
     }
-    const y = t + R + p
+    const y = t + R * lift + p
     if (large) {
       box(L, 0, y - 0.103, 0, 0.571, 0.214, 0.62)
       loft(
@@ -2171,6 +2219,7 @@ function buildTemple(textures, ground, distant) {
     for (const k of [-1, 1]) box(L, x, 1.823, 0.205 * k, 0.154, 0.144, 0.065)
   }
   function fence(A, B, skipFirst = false) {
+    spans.push([A, B, skipFirst])
     const [x0, z0] = A,
       [x1, z1] = B,
       dx = x1 - x0,
@@ -2234,7 +2283,8 @@ function buildTemple(textures, ground, distant) {
 
   // The mapped religious parcel is larger than the paved forecourt. These
   // planting beds follow the openings and apron seen in the aerial views.
-  function gardens() {
+  let sharedTwigMaterial
+  function gardens(coarse = 0) {
     const grass = paint('Собор • газон', 0.946, 0, { map: textures.grass || surface, side: THREE.DoubleSide })
     const leaves = paint('Собор • клумбы', 0.884, 0, { map: surface, side: THREE.DoubleSide })
     const meadow = color(textures.grass ? 0x99d275 : 0x668443, grass)
@@ -2261,7 +2311,7 @@ function buildTemple(textures, ground, distant) {
       const x = gap(A, B),
         y = gap(B, C),
         z = gap(C, A)
-      if (max(x, y, z) < 4.2) {
+      if (max(x, y, z) < (coarse === 2 ? 39 : coarse === 1 ? 12 : 4.2)) {
         face(meadow, pos(A), pos(C), pos(B))
         return
       }
@@ -2289,9 +2339,14 @@ function buildTemple(textures, ground, distant) {
         [],
       )
       for (const [i, j, k] of indices) patch(perimeter[i], perimeter[j], perimeter[k])
+      if (coarse === 2) return
       for (let i = 0; i < perimeter.length; i++) {
         const a = perimeter[i],
           b = perimeter[(i + 1) % perimeter.length]
+        if (coarse) {
+          beam(Q, pos(a, 0.023), pos(b, 0.023), 0.147, 0.082)
+          continue
+        }
         const count = ceil(gap(a, b) / 1.32)
         for (let j = 0; j < count; j++) {
           const p = interp(a, b, j / count),
@@ -2345,11 +2400,12 @@ function buildTemple(textures, ground, distant) {
       map.needsUpdate = true
       return paint('Собор • ветви', 0.894, 0, { map, alphaTest: 0.357, side: THREE.DoubleSide })
     }
-    const twigs = branchlets()
+    const twigs = coarse === 2 ? leaves : (sharedTwigMaterial ||= branchlets())
     const sprays = [0x658842, 0x829c47, 0x4b6532, 0x698543, 0x819d57].map((h) => color(h, twigs))
     function bush(x, z, r, h) {
       const y = g(x, z)
-      const n = 10
+      if (coarse === 2) return
+      const n = coarse === 1 ? 6 : 10
       const p = (j, i) => {
         const a = (j * TAU) / n
         const radius = r * [0.71, 0.868, 0.634, 0.29][i] * (1 + 0.093 * sin(a * 22 + i * 0.799))
@@ -2365,10 +2421,10 @@ function buildTemple(textures, ground, distant) {
         for (let i = 0; i < 3; i++) face(greens[1], p(j, i), p(j + 1, i), p(j + 1, i + 1), p(j, i + 1))
         face(greens[0], [x, y + h * 0.926, z], p(j, 3), p(j + 1, 3))
       }
-      for (let i = 0; i < 126; i++) {
+      for (let i = 0; i < (coarse ? 24 : 147); i++) {
         const a = rand() * TAU,
           b = rand() * 2.141 - 0.641,
-          w = r * (0.156 + rand() * 0.138)
+          w = r * (coarse ? 0.312 + rand() * 0.178 : 0.151 + rand() * 0.159)
         const d = r * cos(b) * (0.827 + 0.191 * rand())
         const u = x + d * sin(a),
           v = z + d * cos(a),
@@ -2384,6 +2440,29 @@ function buildTemple(textures, ground, distant) {
       }
     }
     function border(a, b, base = 0, density = 11) {
+      if (coarse === 2) return
+      if (coarse === 1) {
+        const m = ceil(gap(a, b) * 3.1)
+        for (let i = 0; i < m; i++) {
+          const [u, v] = interp(a, b, i / m),
+            x = u + 0.143 * (rand() - 0.5),
+            z = v + 0.242 * (rand() - 0.5)
+          const y = g(x, z) + rand() * 0.067
+          face(
+            greens[i % 5],
+            [x - 0.193, y + 0.031, z - 0.078],
+            [x + 0.152, y + 0.041, z - 0.094],
+            [x + 0.012, y + 0.198, z + 0.078],
+          )
+          face(
+            blooms[base + (i % 3)],
+            [x - 0.081, y + 0.197, z - 0.047],
+            [x + 0.081, y + 0.193, z + 0.029],
+            [x + 0.034, y + 0.268, z + 0.039],
+          )
+        }
+        return
+      }
       const n = ceil(gap(a, b) * density)
       for (let i = 0; i < n; i++) {
         const [u, v] = interp(a, b, i / n),
@@ -2514,5 +2593,611 @@ function buildTemple(textures, ground, distant) {
   }
   place(0, 0, 0, AXIS, gardens)
   flush('Соборный сад')
+  // Two independent meshes for inexpensive walking and distant silhouettes.
+  // They use the full model's plan, arch axes, lawn edges and ground sampler.
+  // No allocations, mesh synthesis or change to collisions in update().
+  const detailed = group.children.slice()
+  const wash = paint('Двор • известь', 0.91, 0, { map: textures.wall || surface, color: lime.color })
+  wash.color.multiplyScalar(0.871)
+  wash.onBeforeCompile = (shader) => {
+    nightFacade(shader)
+    shader.uniforms.patina = { value: surface }
+    shader.fragmentShader = 'uniform sampler2D patina;\n' + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
+      #include <map_fragment>
+      float shade=texture2D(patina,vMapUv*vec2(1.217,.798)).a;
+      float splash=1.-smoothstep(.1,.601+shade*.621,vCourt.y);
+      float eave=1.-smoothstep(0.,1.21,abs(vCourt.y-8.166));
+      diffuseColor.rgb *= (1.0+.241*(shade-.5)-splash*(.149+.24*shade)-.083*eave);
+    `,
+    )
+  }
+  const simple = paint('Двор • тени и металл', 0.63, 0.19)
+  const wood = color(0x5d3925, simple),
+    shade = color(0x433e37, simple)
+  const n = 128,
+    railTexels = new Uint8Array(n * n * 4)
+  // One cutout per span. The three rails remain visible even after the
+  // vertical bars become thinner than a pixel.
+  for (let v = 0; v < n; v++)
+    for (let u = 0; u < n; u++) {
+      const i = 4 * (u + n * v),
+        x = abs((u % 16) - 8) * 8,
+        rail = abs(v - 11) < 2 || abs(v - 89) < 2 || abs(v - 105) < 2
+      const cap = v > 112 && x < (128 - v) * 1.95
+      railTexels[i] = railTexels[i + 1] = railTexels[i + 2] = rail ? 191 : 127
+      railTexels[i + 3] = rail || (x < 10 && v < 117) || cap ? 255 : 0
+    }
+  const lattice = new THREE.DataTexture(railTexels, n, n)
+  lattice.wrapS = THREE.RepeatWrapping
+  lattice.generateMipmaps = true
+  lattice.minFilter = THREE.LinearMipmapLinearFilter
+  lattice.magFilter = THREE.LinearFilter
+  lattice.needsUpdate = true
+  const screen = paint('Двор • решётки', 0.77, 0.27, {
+    map: lattice,
+    side: THREE.DoubleSide,
+    alphaTest: 0.249,
+  })
+  const darkBars = color(0x3f3936, screen)
+
+  function proxy(far) {
+    const first = group.children.length
+    // Avoid the close plaster shader and detail normal maps at these scales.
+    substitute = new Map([
+      [lime, wash],
+      [sheet, simple],
+      [panes, simple],
+      [metal, simple],
+    ])
+    const ring = (col, h, t, r, n = 8, r2 = r) => drum(col, h, t, r, n, r2, false)
+    const plane = (col, x, y, z, w, h, uv = false) => {
+      const a = x - w / 2,
+        b = x + w / 2
+      face(col, [a, y, z], [b, y, z], [b, y + h, z], [a, y + h, z], uv)
+    }
+    function crossed(y, h) {
+      const t = max(0.058, h * (far ? 0.074 : 0.052))
+      box(G, 0, y, 0, t, h, t, true)
+      box(G, 0, y + 0.668 * h, 0, t, t, 0.614 * h)
+      if (!far) {
+        box(G2, 0, y + 0.844 * h, 0, t, t * 0.77, 0.32 * h)
+        beam(G, [0, y + 0.28 * h, -0.16 * h], [0, y + 0.41 * h, 0.16 * h], t * 0.81)
+      }
+    }
+    function onion(y, r, h, crossSize, needle = false) {
+      const bands = needle
+        ? [
+            [0, 0.5],
+            [0.17, 1],
+            [0.36, 0.78],
+            [0.71, 0.34],
+            [1, 0.071],
+          ]
+        : far
+          ? [
+              [0, 0.65],
+              [0.24, 1],
+              [0.52, 0.796],
+              [0.82, 0.217],
+              [1, 0.075],
+            ]
+          : [
+              [0, 0.683],
+              [0.12, 0.91],
+              [0.24, 1],
+              [0.36, 0.962],
+              [0.52, 0.78],
+              [0.703, 0.399],
+              [0.882, 0.152],
+              [1, 0.075],
+            ]
+      loft(
+        G,
+        bands.map(([v, u], i) => [y + v * h, r * u, i % 2 ? G : G2]),
+        far ? 7 : 12,
+      )
+      crossed(y + h - 0.027, crossSize)
+    }
+    function pane(x, y, w, h, arch = false, z = 0.042, blank = false) {
+      const c = blank ? E : GLASS,
+        top = y + h
+      plane(c, x, y, z, w, h)
+      if (arch) fan(c, x, top, z, w * 0.5, far ? 4 : 8)
+      if (far) return
+      if (!blank) {
+        const cols = w > 1.41 ? 3 : 2,
+          rows = h > 2.6 ? 3 : 2
+        for (let i = 1; i < cols; i++) plane(E, x + w * (i / cols - 0.5), y, z + 0.027, 0.067, h)
+        for (let i = 1; i < rows; i++) plane(W, x, y + (h * i) / rows, z + 0.031, w, 0.064)
+        if (arch) plane(E, x, top - 0.054, z + 0.028, w, 0.073)
+      }
+      box(E, x, y - 0.103, z + 0.048, w + 0.248, 0.102, 0.205)
+      for (const k of [-1, 1]) plane(Q, x + k * (w + 0.067) * 0.5, y, z + 0.01, 0.066, h)
+    }
+    function pediment(y, w, h, d) {
+      const r = w * 0.5,
+        peak = [0, y + h, 0.14],
+        rear = [0, y + h, -d]
+      face(W, [-r, y, 0], [r, y, 0], [0, y + h, 0])
+      face(E, [r, y, -d], [-r, y, -d], rear)
+      face(ZINC, [-r - 0.18, y, 0.14], peak, rear, [-r - 0.18, y, -d])
+      face(ZINC, peak, [r + 0.18, y, 0.14], [r + 0.18, y, -d], rear)
+      if (!far) {
+        box(E, 0, y - 0.211, 0.094, w + 0.18, 0.196, 0.231)
+        for (const k of [-1, 1]) beam(ZINC, peak, [k * (r + 0.18), y - 0.021, 0.14], 0.114, 0.176)
+      }
+    }
+    function volume(x, z, w, d, h) {
+      box(W, x, -0.116, z, w, h + 0.116, d)
+      if (!far) {
+        box(PL, x, -0.149, z, w + 0.117, 0.552, d + 0.097, true)
+        box(E, x, h - 0.231, z, w + 0.329, 0.217, d + 0.34)
+      }
+    }
+    function portal(w, h, arched = false) {
+      plane(arched ? wood : Q, 0, 0.4, 0.037, w, h)
+      if (arched) fan(BLACK, 0, 0.4 + h, 0.044, w * 0.5, 8)
+      if (far) return
+      for (const k of [-1, 1]) {
+        box(E, k * (w * 0.5 + 0.132), 0.379, 0.115, 0.196, h + 0.018, 0.239)
+        for (let j = 0; j < 3; j++) {
+          plane(arched ? BLACK : T, k * w * 0.241, 0.548 + (j * h) / 3, 0.061, w * 0.421, h / 3 - 0.16)
+          plane(arched ? wood : Q, k * w * 0.241, 0.598 + (j * h) / 3, 0.091, w * 0.351, h / 3 - 0.256)
+        }
+        box(BRONZE, k * 0.128, 1.317, 0.123, 0.064, 0.125, 0.095)
+      }
+      if (arched) arc(L, 0, h + 0.4, 0.018, w * 0.506, 0.186, 0.198, 0, PI, 9)
+      else box(L, 0, 0.4 + h, 0.101, w + 0.553, 0.181, 0.207)
+    }
+    function porch(w) {
+      box(E, 0, -0.116, -0.98, w, 0.538, 2.079)
+      box(W, 0, 7.53, -1.053, w, 1.08, 2.124)
+      pediment(8.61, w + 0.16, 2.45, 12.41)
+      for (const i of [-3, -1, 1, 3]) {
+        place((i * (w / 2 - 0.956)) / 3, 0, -0.855, 0, () => {
+          if (far) ring(W, 0.4, 7.167, 0.552, 6, 0.49)
+          else {
+            box(E, 0, 0.401, 0, 1.321, 0.369, 1.321)
+            loft(
+              W,
+              [
+                [0.742, 0.617],
+                [1.013, 0.537],
+                [6.818, 0.471],
+                [7.26, 0.692],
+                [7.386, 0.694],
+              ],
+              10,
+              0,
+              false,
+            )
+            box(L, 0, 7.358, 0, 1.401, 0.211, 1.401)
+          }
+        })
+      }
+      place(0, 0, -1.941, 0, () => {
+        portal(2.013, 3.709)
+        for (const k of [-1, 1]) pane(k * 3.407, 1.571, 1.54, 3.319)
+      })
+      if (!far) for (let i = 0; i < 3; i++) drum(T, 0.136 * i, 0.138, 3.19 - 0.24 * i, 14)
+    }
+    // Silhouettes survive the walking tier without rebuilding the folds
+    // and rows of curved ornament found on the full-resolution panels.
+    function relief(x, y, h) {
+      const X = h * 0.148
+      bead(E, x, y + h * 0.835, 0.08, h * 0.132, 9)
+      bead(W, x, y + h * 0.843, 0.121, h * 0.088, 8)
+      face(
+        W,
+        [x - X, y, 0.119],
+        [x + X, y, 0.115],
+        [x + X * 0.866, y + h * 0.749, 0.117],
+        [x - X * 0.866, y + h * 0.749, 0.121],
+      )
+      for (const sign of [-1, 1]) {
+        const u = x + sign * X,
+          t = y + h * 0.672
+        face(L, [x, y + 0.07, 0.175], [u, y, 0.113], [u - sign * 0.038, t, 0.154])
+        beam(E, [u, t, 0.167], [x + sign * 0.057, y + h * 0.506, 0.206], 0.071 * h, 0.061)
+      }
+    }
+    function flank(k) {
+      const px = k > 0 ? 8.424 : 7.177
+      place(k * px, 0, 14.838, 0, () => porch(k > 0 ? 12.164 : 11.846))
+      place(-12.613 * k, 0, 13.159, 0, () => {
+        volume(0, -0.271, 9.455, 0.542, 8.621)
+        pediment(8.62, 9.482, 1.818, 9.851)
+        pane(0, 1.449, 1.628, 3.48)
+        if (!far) {
+          for (const j of [-1, 1]) {
+            pane(j * 2.186, 1.417, 1.17, 3.532, false, 0.029, true)
+            relief(j * 2.186, 1.486, 3.161)
+            box(W, j * 4.283, 0.419, 0.065, 0.69, 7.139, 0.182)
+          }
+          box(E, 0, 5.522, 0.054, 5.11, 1.422, 0.079)
+          plane(L, 0, 5.654, 0.108, 4.93, 1.152)
+          for (let j = -4; j <= 4; j++) bead(E, j * 0.511, 6.143, 0.127, 0.237, 7)
+        }
+      })
+      place(0, 0, 12.845, 0, () => {
+        const centers = k > 0 ? [-6.285, -2.839, 0.607] : [6.285, 3.126, -0.033]
+        for (const x of centers) {
+          pane(x, 1.544, 1.501, 3.305)
+          if (!far) {
+            fan(E, x, 4.904, 0.06, 0.881, 8)
+            arc(L, x, 4.904, 0.042, 0.869, 0.134, 0.106, 0, PI, 8)
+          }
+        }
+        if (!far)
+          for (const x of [-7.769 * k, (px - 6.206) * k]) {
+            box(ZINC, x, 0.37, 0.163, 0.157, 7.72, 0.158)
+            beam(SEAM, [x, 0.42, 0.16], [x, 0.183, 0.447], 0.16)
+          }
+      })
+    }
+    function endChapel() {
+      drum(W, -0.119, 8.677, 3.707, far ? 8 : 16)
+      if (!far) {
+        ring(PL, -0.128, 0.557, 3.754, 16)
+        for (const a of [-PI / 2, -PI / 4, 0, PI / 4, PI / 2]) {
+          place(3.684 * sin(a), 0, 3.684 * cos(a), a, () =>
+            pane(0, 1.563, 1.375, 3.29, false, 0.058, abs(a) < PI / 2),
+          )
+        }
+      }
+      loft(
+        ZINC,
+        [
+          [8.54, 4.201],
+          [9.67, 3.215],
+          [10.61, 2.168],
+          [10.923, 1.067],
+        ],
+        far ? 8 : 16,
+      )
+      loft(
+        W,
+        [
+          [10.88, 1.163],
+          [11.855, 1.164],
+          [12.291, 0.786, G],
+          [14.38, 0.777],
+        ],
+        8,
+      )
+      if (!far) facets(8, 0.72, () => plane(GLASS, 0, 12.675, 0.03, 0.247, 1.049))
+      onion(14.381, 1.127, 3.127, 2.443)
+    }
+    function gallery(r, y, spring, cap, ap) {
+      const half = ap * Math.tan(PI / 8)
+      if (far) step8(W, y, cap - y, ap)
+      facets(8, ap, () => {
+        if (far) {
+          plane(shade, 0, y + 0.063, 0.042, 2 * r, spring - y)
+          fan(shade, 0, spring, 0.042, r, 4)
+        } else {
+          for (const k of [-1, 1]) box(W, (k * (half + r)) / 2, y, -0.342, half - r, cap - y, 0.686)
+          for (let i = 0; i < 6; i++) {
+            const a = (i * PI) / 6,
+              b = ((i + 1) * PI) / 6
+            const l = [r * cos(b), spring + r * sin(b), 0],
+              u = [r * cos(a), spring + r * sin(a), 0]
+            face(W, l, u, [u[0], cap, 0], [l[0], cap, 0])
+            face(E, u, l, [l[0], l[1], -0.684], [u[0], u[1], -0.684])
+          }
+          if (ap > 3.1 && y > 20) {
+            plane(IRON, 0, y + 0.918, 0.063, 2 * r + 0.13, 0.093)
+            for (let j = -3; j <= 3; j++) plane(DARK, j * 0.215, y, 0.043, 0.041, 0.952)
+          }
+        }
+      })
+    }
+    function belfry() {
+      box(W, 0, 8.421, 0, 8.52, 5.697, 8.52)
+      loft(
+        WINE,
+        [
+          [14.117, 6.446],
+          [14.921, 4.768],
+        ],
+        4,
+      )
+      step8(W, 14.64, 1.974, 3.56)
+      gallery(0.61, 16.58, 19.28, 21.08, 3.56)
+      step8(L, 21.054, 0.592, 3.757)
+      gallery(0.818, 21.623, 25.39, 27.68, 3.56)
+      if (!far) {
+        box(DARK, 0, 25.217, 0, 5.948, 0.237, 0.231)
+        facets(4, 2.437, () =>
+          loft(
+            BRONZE,
+            [
+              [23.761, 0.619],
+              [24.169, 0.445],
+              [25.301, 0.316],
+            ],
+            7,
+          ),
+        )
+        facets(4, 4.315, () => {
+          fan(W, 0, 13.209, 0.057, 1.712, 7)
+          arc(E, 0, 13.209, 0.025, 1.559, 0.21, 0.106, 0, PI, 7)
+        })
+      }
+      step8(E, 27.666, 0.402, 3.841)
+      loft(WINE, [
+        [28.04, 3.84 * R8],
+        [28.763, 3.465 * R8],
+        [29.76, 2.22 * R8],
+      ])
+      if (!far)
+        facets(
+          4,
+          3.57,
+          () => {
+            fan(L, 0, 28.024, 0.166, 1.043, 7)
+            bead(DEEP, 0, 28.024, 0.205, 0.604, 9)
+          },
+          PI / 4,
+        )
+      step8(W, 29.52, 4.897, 2.22)
+      facets(8, 2.22, () => plane(shade, 0, 30.34, 0.04, 0.536, 2.123))
+      loft(WINE, [
+        [34.408, 2.4 * R8],
+        [35.341, 0.979 * R8],
+      ])
+      loft(W, [
+        [35.27, 0.973],
+        [38.467, 0.996],
+        [39.451, 0.264, G],
+        [40.429, 0.269, G],
+      ])
+      onion(40.349, 0.725, 3.78, 2.47, true)
+    }
+    function drumChurch() {
+      step8(W, 9.47, 9.427, 4.615)
+      facets(8, 4.615, (i) => {
+        pane(0, 13.07, 1.34, 3.42, true, 0.047, i === 2)
+        if (!far) for (const k of [-1, 1]) box(L, k * 1.677, 11, 0.049, 0.218, 7.771, 0.126)
+      })
+      step8(L, 18.897, 0.594, 5.06)
+      loft(GREY, [
+        [19.46, 5.16 * R8],
+        [21.01, 4.44 * R8],
+        [22.51, 2.96 * R8],
+        [23.06, 1.38 * R8],
+      ])
+      if (!far)
+        facets(
+          8,
+          5.417,
+          () => {
+            fan(W, 0, 19.44, 0.073, 0.51, 7)
+            bead(L, 0, 20.023, 0.074, 0.243, 8)
+          },
+          PI / 8,
+        )
+      loft(W, [
+        [22.95, 1.57],
+        [27.524, 1.62],
+        [28.409, 0.9, G],
+        [30.753, 0.93],
+        [31.25, 0.871, G],
+      ])
+      facets(8, 1.475, () => plane(GLASS, 0, 23.69, 0.048, 0.342, 1.929))
+      onion(31.202, 1.355, 4.412, 2.92)
+    }
+    place(0, 0, 0, AXIS, () => {
+      volume(-1.59, 0, 31.406, 25.69, 8.58)
+      volume(-20.534, 0, 6.532, 11.828, 8.251)
+      place(-17.293, 0, 0, -PI / 2, () => {
+        pediment(8.581, 26.077, 2.786, 31.62)
+        for (const k of [-1, 1]) pane(k * 9.137, 1.593, 1.57, 3.199)
+      })
+      place(-23.8, 0, 0, -PI / 2, () => {
+        pediment(8.25, 12.137, 2.037, 7.21)
+        portal(2.065, 2.512, true)
+        for (const x of [-3.716, 0, 3.716]) pane(x, 5.067, 1.214, 1.361)
+        for (const k of [-1, 1]) pane(k * 3.716, 1.213, 1.628, 2.026)
+        if (!far) {
+          for (const x of [-5.421, -1.916, 1.916, 5.421]) box(W, x, 0.413, 0.09, 0.624, 7.222, 0.205)
+          for (let i = 0; i < 3; i++) drum(SILL, i * 0.137, 0.139, 2.242 - 0.226 * i, 14)
+        }
+      })
+      flank(1)
+      place(0, 0, 0, PI, () => flank(-1))
+      place(23.8, 0, 0, PI / 2, () => {
+        volume(0, -4.991, 13.07, 9.982, 8.606)
+        pediment(8.606, 13.174, 2.431, 12.008)
+        pane(0, 2.16, 3.786, 2.432, true, 0.045, true)
+        if (!far) {
+          relief(0, 2.704, 3.114)
+          for (const k of [-1, 1]) relief(k * 1.1, 2.451, 1.575)
+        }
+      })
+      for (const k of [-1, 1]) place(16.775, 0, 9.1 * k, PI / 2, endChapel)
+      place(-12.222, 0, 0, 0, belfry)
+      place(8.409, 0, 0, 0, drumChurch)
+    })
+
+    site(-121.92, 49.36, (7 * PI) / 8, () => {
+      step8(W, -0.399, 5.291, 2.025)
+      loft(
+        BRICK,
+        [
+          [4.893, 2.352],
+          [5.756, 1.743],
+          [6.497, 0.502],
+        ],
+        far ? 8 : 16,
+      )
+      step8(E, 6.486, 1.534, 0.493)
+      if (!far) {
+        facets(8, 2.025, (i) => {
+          if (i === 0) portal(1.235, 2.182, true)
+          else pane(0, 1.678, 0.816, 1.529, true, 0.048, i !== 2 && i !== 6)
+        })
+        step8(E, 4.573, 0.311, 2.187, 2.295)
+        step8(T, -0.17, 0.837, 2.113)
+      }
+      onion(8.013, 0.684, 1.664, 1.207)
+    })
+    site(-114.01, 35.86, AXIS, () => {
+      loft(
+        GREY,
+        [
+          [3.266, 3.187],
+          [3.82, 1.894],
+          [4.228, 1.897, WINE],
+          [4.334, 2.253],
+          [5.37, 0.617],
+        ],
+        far ? 8 : 16,
+      )
+      facets(
+        8,
+        2.659,
+        () => {
+          box(L, 0, 0, 0, 0.172, 3.283, 0.172, true)
+        },
+        PI / 8,
+      )
+      if (!far) {
+        facets(8, 2.455, () => arc(L, 0, 2.142, -0.037, 0.984, 0.089, 0.092, 0, PI, 6))
+        drum(E, -0.041, 0.149, 3.278, 16)
+        step8(W, 0.092, 1.862, 0.92)
+        drum(G, 5.31, 1.19, 0.47, 8, 0.117)
+      }
+      crossed(far ? 5.366 : 6.464, 0.807)
+    })
+    site(-124.189, -1.624, 0.1058, () => {
+      volume(0, 0, 6.411, 6.396, 2.92)
+      place(0, 0, 3.198, 0, () => pediment(2.92, 6.543, 1.941, 6.534))
+      if (!far)
+        place(3.21, 0, 0, PI / 2, () => {
+          pane(-1.594, 0.893, 1.594, 1.404)
+          pane(0.048, 0.895, 1.389, 1.408)
+          place(1.882, -0.299, 0, 0, () => portal(1.095, 2.116))
+          box(PANEL, -0.794, 2.474, 0.167, 3.245, 0.36, 0.175)
+        })
+    })
+    if (!far)
+      site(-107.27, 47.87, 2.714, () => {
+        const y = ground(-107.27, 47.87)
+        orb(T, 0, y + 0.397, 0, 1.189, 0.561, 0.831, 9)
+        place(0.108, y + 0.832, 0, 0, () => {
+          loft(
+            PATINA,
+            [
+              [0.031, 0.446],
+              [1.146, 0.336],
+              [1.526, 0.394],
+              [1.673, 0.164],
+            ],
+            9,
+          )
+          orb(BRONZE, 0, 1.725, 0.217, 0.177, 0.234, 0.207, 8)
+          for (const k of [-1, 1]) beam(BRONZE, [k * 0.349, 1.386, 0.079], [0, 1.402, 0.389], 0.158)
+        })
+      })
+    for (const [x, y, z, turn, large] of entrances)
+      place(x, y, z, turn, () => {
+        const r = large ? 2.104 : 0.637,
+          p = large ? 0.526 : 0.346,
+          t = large ? 2.194 : 1.858,
+          depth = large ? 0.604 : 0.37
+        const lift = large ? mainRise : 1
+        for (const k of [-1, 1]) {
+          box(W, k * (r + p * 0.5), -0.575, 0, p, t + 0.591, depth)
+          if (!far) {
+            box(E, k * (r + p * 0.5), t - 0.171, 0, p + 0.11, 0.188, depth + 0.154)
+            place(r * k, 0, -0.045, PI / 2 + k * 0.101, () => {
+              plane(darkBars, r * 0.471, 0.113, 0, r * 0.942, t, round(r / 0.18) / 8)
+            })
+          }
+        }
+        arc(W, 0, t, -depth / 2, r, p, depth, 0, PI, far ? 4 : large ? 16 : 9, lift)
+        if (!far) {
+          for (const side of [-1, 1]) {
+            arc(
+              L,
+              0,
+              t,
+              depth * 0.5 * side - (side < 0 ? 0.069 : 0),
+              r + 0.028,
+              p * 0.236,
+              0.076,
+              0,
+              PI,
+              large ? 12 : 6,
+              lift,
+            )
+          }
+        }
+        const top = t + r * lift + p
+        if (large || !far) place(0, top, 0, PI / 2, () => crossed(0, large ? 1.251 : 0.491))
+      })
+    for (const [A, B, skip] of spans) {
+      const dx = B[0] - A[0],
+        dz = B[1] - A[1],
+        len = hypot(dx, dz)
+      const count = max(1, round(len / 3.745)),
+        pitch = len / count
+      site(...A, atan2(-dz, dx), () => {
+        box(W, len / 2, -1.031, 0, len, 1.603, 0.318)
+        plane(darkBars, len / 2, 0.546, 0, len, 1.388, round(len / 0.203) / 8)
+        for (const y of [0.681, 1.523, 1.692]) {
+          plane(DARK, len / 2, y, 0.015, len, 0.036)
+          face(DARK, [len, y, -0.015], [0, y, -0.015], [0, y + 0.036, -0.015], [len, y + 0.036, -0.015])
+        }
+        if (far) {
+          for (let i = skip ? 1 : 0; i <= count; i++) box(E, i * pitch, 0.517, 0, 0.363, 1.588, 0.355, true)
+        } else {
+          for (let i = skip ? 1 : 0; i <= count; i++) {
+            box(W, i * pitch, 0.459, 0, 0.361, 1.539, 0.364, true)
+            box(L, i * pitch, 1.947, 0, 0.494, 0.179, 0.482)
+          }
+          box(E, len / 2, 0.507, 0, len, 0.059, 0.327)
+        }
+      })
+    }
+    place(0, 0, 0, AXIS, () => gardens(far ? 2 : 1))
+    flush(far ? 'Собор · горизонт' : 'Собор · прогулка')
+    substitute = null
+    const list = group.children.slice(first)
+    for (const o of list) {
+      o.visible = false
+      o.castShadow = !far && o.material !== screen
+      o.receiveShadow = !far
+    }
+    return list
+  }
+  const sets = [detailed, proxy(false), proxy(true)]
+  let active = 0,
+    evening = false
+  group.userData.update = ([x, z], quality = 'balanced', moving = false, dusk = false) => {
+    if (evening !== dusk) {
+      evening = dusk
+      floodLevel.value = dusk ? 1.27 : 0
+      gild.emissive.setHex(dusk ? 0x773c09 : 0x341808)
+    }
+    const d2 = x * x + z * z
+    const fine =
+      quality === 'ultra' ? 147 : quality === 'native' ? 109 : quality === 'balanced' && !moving ? 75 : 0
+    const horizon =
+      quality === 'ultra' ? 294 : quality === 'native' ? 236 : quality === 'balanced' ? 173 : 126
+    // Keep a small dead band to stop repeated tier changes near a boundary.
+    const near = fine === 0 ? 0 : fine + (active === 0 ? 5 : -5)
+    const limit = horizon + (active === 2 ? -9 : 9)
+    const desired = d2 < near * near ? 0 : d2 < limit * limit ? 1 : 2
+    if (desired === active) return
+    for (const o of sets[active]) o.visible = false
+    for (const o of sets[desired]) o.visible = true
+    active = desired
+  }
+
   return group
 }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Faces, Parts, paint } from './batch.js'
-import { SKIP, bounds, clamp, random } from './land.js'
+import { SKIP, bounds, clamp, distance2, random } from './land.js'
 import * as heritage from './heritage.js'
 
 // For unphotographed courtyard walls and the surrounding urban fabric only.
@@ -18,10 +18,10 @@ function windows() {
       for (let j = 0; j < 3; j++) {
         ctx.save()
         ctx.translate(i * 192, j * 256)
-        const y = 41,
-          w = 101,
+        const y = 40 + Math.floor(rand() * 4),
+          w = 94 + Math.floor(rand() * 13),
           h = 141,
-          x = 46
+          x = (192 - w) * 0.5
         const shade = ctx.createLinearGradient(0, y + h, 0, 256)
         shade.addColorStop(0, 'rgba(49,43,33,.47)')
         shade.addColorStop(0.24, 'rgba(49,43,33,.09)')
@@ -33,15 +33,23 @@ function windows() {
         ctx.fillStyle = '#686b72'
         ctx.fillRect(x, y, w, h)
         const gl = ctx.createLinearGradient(0, y, 0, y + h)
-        gl.addColorStop(0, '#788994')
+        gl.addColorStop(0, ['#708798', '#939c9e', '#677d86', '#526773'][Math.floor(rand() * 4)])
         gl.addColorStop(0.5, '#57656c')
-        gl.addColorStop(1, '#2d343b')
+        gl.addColorStop(1, rand() > 0.5 ? '#302e2a' : '#253036')
         ctx.fillStyle = gl
         ctx.fillRect(x + 6, y + 7, w - 12, h - 14)
         ctx.save()
         ctx.beginPath()
         ctx.rect(x + 6, y + 7, w - 12, h - 14)
         ctx.clip()
+        // Variable aperture, internal roller blind, reflections of treetops.
+        if (rand() < 0.43) {
+          const h = 7 + rand() * 73
+          ctx.fillStyle = rand() > 0.42 ? 'rgba(212,208,190,.78)' : 'rgba(142,144,135,.81)'
+          ctx.fillRect(x + 4, y + 1, w - 8, h)
+          ctx.fillStyle = 'rgba(57,49,38,.44)'
+          ctx.fillRect(x + 4, y + h, w - 8, 3)
+        }
         if (rand() < 0.74) {
           ctx.fillStyle = 'rgba(229,219,207,' + (0.19 + rand() * 0.42) + ')'
           for (let k = 0; k < 8; k++)
@@ -56,10 +64,13 @@ function windows() {
         ctx.strokeStyle = rand() < 0.86 ? '#e1e4e6' : '#937966'
         ctx.strokeRect(x + 4, y + 4, w - 8, h - 8)
         ctx.beginPath()
-        ctx.moveTo(x + w * 0.58, y)
-        ctx.lineTo(x + w * 0.58, y + h)
-        ctx.moveTo(x, y + 47)
-        ctx.lineTo(x + w, y + 47)
+        const division = [0.46, 0.51, 0.63, 0.36][Math.floor(rand() * 4)]
+        ctx.moveTo(x + w * division, y)
+        ctx.lineTo(x + w * division, y + h)
+        if (rand() > 0.22) {
+          ctx.moveTo(x, y + 42)
+          ctx.lineTo(x + w, y + 42)
+        }
         ctx.stroke()
         ctx.fillStyle = '#f0eee2'
         ctx.fillRect(x - 6, y + h, w + 12, 5)
@@ -147,9 +158,25 @@ function infill() {
   ]
   const trimTones = [0xe9e6d9, 0xcfcabe, 0xeeece5, 0xb4a998, 0xdbd6c6]
   function elevate({ x, z, dx, dz, dir, nx, nz, len, yy, top, t, rows, rng, bay, frame, tint, isRiver }) {
-    const key = Math.floor((x + dx / 2) / 95) + 100 * Math.floor((z + dz / 2) / 95)
-    if (!tiles.has(key)) tiles.set(key, [new Parts(), new Parts()])
-    const [painted, glass] = tiles.get(key)
+    const key = Math.floor((x + dx / 2) / 29) + 10000 * Math.floor((z + dz / 2) / 29)
+    if (!tiles.has(key)) tiles.set(key, [new Parts(), new Parts(), new Faces(), []])
+    const [painted, glass, flat, edges] = tiles.get(key)
+    edges.push([[x, z], [x + dx, z + dz], isRiver])
+    // Use the same dimensions, tint and storey count on the distant facade.
+    // The thin offset prevents a coplanar fight with the structural shell.
+    const u = (Math.abs(Math.floor(x + z)) % 8) / 8,
+      max = u + Math.max(1, Math.round(len / bay)) / 8
+    const ox = x + 0.062 * nx,
+      oz = z + 0.062 * nz,
+      v = rows / 3
+    flat.quad(
+      [ox, yy, oz],
+      [ox + dx, yy, oz + dz],
+      [ox + dx, top, oz + dz],
+      [ox, top, oz],
+      [u, 0, max, 0, max, v, u, v],
+      tint,
+    )
     const n = Math.max(Math.round(len / bay), 1),
       pitch = len / n,
       storey = (top - yy) / rows
@@ -215,18 +242,75 @@ function infill() {
       }
     }
   }
-  function put(scene) {
+  function put(scene, atlas) {
     const matte = new T.MeshStandardMaterial({ roughness: 0.71 })
     const clear = new T.MeshStandardMaterial({ roughness: 0.18, metalness: 0.49, envMapIntensity: 1.04 })
-    for (const [a, b] of tiles.values()) {
-      a.put(scene, matte)
-      b.put(scene, clear, false)
+    const proxies = [],
+      flat = new Faces()
+    // One static fallback mesh, with an index range for each close cluster.
+    // Swapping clusters does not alter the independent solids used by nav.
+    for (const [a, b, c, edges] of tiles.values()) {
+      const group = new T.Group()
+      group.name = 'Соседние корпуса · рельеф'
+      a.put(group, matte)
+      b.put(group, clear, false)
+      scene.add(group)
+      const off = flat.xyz.length / 3,
+        start = flat.idx.length
+      flat.xyz.push(...c.xyz)
+      flat.uv.push(...c.uv)
+      flat.rgb.push(...c.rgb)
+      for (const i of c.idx) flat.idx.push(i + off)
+      proxies.push({ group, edges, start, end: flat.idx.length })
+    }
+    const object = flat.put(scene, atlas, false)
+    const g = object.geometry,
+      src = g.index.array.slice()
+    g.index.setUsage(T.DynamicDrawUsage)
+    let first = true
+    return (x, z, quality, moving) => {
+      const reach =
+        quality === 'low'
+          ? moving
+            ? 12
+            : 21
+          : quality === 'balanced'
+            ? moving
+              ? 32
+              : 50
+            : quality === 'native'
+              ? 92
+              : 152
+      let changed = first
+      first = false
+      for (const { group, edges } of proxies) {
+        const near = edges.some(([a, b, river]) => {
+          const range =
+            (river && quality !== 'low' ? Math.max(reach, quality === 'balanced' ? 102 : 246) : reach) +
+            (group.visible ? 4 : 0)
+          return distance2(x, z, a, b) < range * range
+        })
+        if (near !== group.visible) {
+          changed = true
+          group.visible = near
+        }
+      }
+      if (!changed) return
+      let n = 0
+      for (const { group, start, end } of proxies)
+        if (!group.visible) {
+          g.index.array.set(src.subarray(start, end), n)
+          n += end - start
+        }
+      g.setDrawRange(0, n)
+      g.index.needsUpdate = true
     }
   }
   return { elevate, put }
 }
 
-export function buildBlocks(scene, map, land, tex) {
+export function buildBlocks(scene, map, land, tex, view, custom = new Set()) {
+  const realFaces = []
   const infills = infill()
   const walls = new Faces(),
     brick = new Faces(),
@@ -251,7 +335,7 @@ export function buildBlocks(scene, map, land, tex) {
   let count = 0,
     fronts = 0
   for (const o of map.buildings) {
-    if (SKIP.has(o.id) || o.id === 'w96769923' || o.t.building === 'roof') continue
+    if (custom.has(o.id) || SKIP.has(o.id) || o.id === 'w96769923' || o.t.building === 'roof') continue
     const { p, t } = o
     const [x0, z0, x1, z1] = bounds(p)
     const mx = (x0 + x1) / 2,
@@ -310,6 +394,7 @@ export function buildBlocks(scene, map, land, tex) {
         f.position.set(px - (0.085 * dz) / width, y, pz + (0.085 * dx) / width)
         f.name = 'ул. Ленина · ' + id
         scene.add(f)
+        realFaces.push([f, p[i], p[j]])
         const curve = (j - i + p.length) % p.length <= p.length / 2
         let k = curve ? i : j
         while (k !== (curve ? j : i)) {
@@ -366,7 +451,7 @@ export function buildBlocks(scene, map, land, tex) {
           [xx, yy + 0.005, zz],
           [x, yy + 0.005, z],
           [0, 0, len / 2, 0, len / 2, 2, 0, 2],
-          soviets ? 0x5b5751 : 0x867a6d,
+          soviets ? 0x5b5751 : isRiver ? 0xaa9e92 : 0x867a6d,
         )
         if (!near || isFront || len < 1.6) continue
         const box = (d, h, zoff, w, dy, dz, c) => {
@@ -414,9 +499,12 @@ export function buildBlocks(scene, map, land, tex) {
   }
   const standard = (opts) =>
     new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.89, ...opts })
-  infills.put(scene)
-  walls.put(scene, standard({ map: windowTex }))
-  brick.put(scene, standard({ map: tex.brick, normalMap: tex.brickNormal, roughnessMap: tex.brickRough }))
+  const updateClusters = infills.put(scene, standard({ map: windowTex }))
+  const shells = new T.Group()
+  shells.name = 'Фоновая застройка'
+  scene.add(shells)
+  walls.put(shells, standard({ map: windowTex }))
+  brick.put(shells, standard({ map: tex.brick, normalMap: tex.brickNormal, roughnessMap: tex.brickRough }))
   const plaster = standard({
     map: tex.wall,
     normalMap: tex.wallNormal,
@@ -424,13 +512,26 @@ export function buildBlocks(scene, map, land, tex) {
     normalScale: new T.Vector2(0.29, 0.29),
     color: new T.Color(1.88, 2.06, 2.28),
   })
-  plain.put(scene, plaster)
+  plain.put(shells, plaster)
   base.put(
-    scene,
+    shells,
     standard({ map: tex.wall, normalMap: tex.wallNormal, normalScale: new T.Vector2(0.62, 0.62) }),
   )
-  roofs.put(scene, standard({ roughness: 0.68, metalness: 0.18 }))
-  details.put(scene, new T.MeshStandardMaterial({ roughness: 0.81 }))
-  glazing.put(scene, new T.MeshStandardMaterial({ roughness: 0.21, metalness: 0.43 }))
-  return { count, fronts }
+  roofs.put(shells, standard({ roughness: 0.68, metalness: 0.18 }))
+  view?.within(shells, [345, 418, 494], 46)
+  const trim = new T.Group()
+  trim.name = 'Цоколи, отливы и водостоки'
+  scene.add(trim)
+  details.put(trim, new T.MeshStandardMaterial({ roughness: 0.81 }))
+  glazing.put(trim, new T.MeshStandardMaterial({ roughness: 0.21, metalness: 0.43 }))
+  view?.within(trim, [72, 129, 213], 32)
+  function update(x, z, quality, moving) {
+    updateClusters(x, z, quality, moving)
+    for (const [f, a, b] of realFaces) {
+      const d = Math.sqrt(distance2(x, z, a, b))
+      f.visible = d < 445
+      if (f.visible) f.userData.update?.(d, quality, moving)
+    }
+  }
+  return { count, fronts, update, ready: Promise.all(realFaces.map(([f]) => f.userData.ready)) }
 }

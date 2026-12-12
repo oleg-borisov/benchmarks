@@ -156,8 +156,8 @@ function reflection() {
         ctx.fillRect(x - 1, y + 28, 19, 2)
       }
   }
-  for (let i = 0; i < 7; i++) {
-    const x = i * 145 + 48
+  for (let i = 0; i < 5; i++) {
+    const x = i * 205 + 48
     ctx.strokeStyle = '#353630'
     for (let m = 0; m < 8; m++) {
       const a = i * 8 + m
@@ -168,7 +168,7 @@ function reflection() {
       ctx.moveTo(x, 451)
       ctx.quadraticCurveTo(x, 338, u, v)
       ctx.stroke()
-      for (let j = 0; j < 425; j++) {
+      for (let j = 0; j < 125; j++) {
         const t = a * 425 + j
         const r = Math.sqrt(variation(t))
         ctx.fillStyle = ['#353d3c', '#495044', '#6c745d', '#555841', '#868968'][j % 5]
@@ -188,33 +188,128 @@ function reflection() {
       }
     }
   }
-  // Patchy glimpses through shop glazing: shelves, warm ceiling lamps.
-  ctx.globalAlpha = 0.35
-  for (let i = 0; i < 13; i++) {
-    const x = i * 82
-    ctx.fillStyle = '#755841'
-    ctx.fillRect(x, 337, 75, 126)
-    for (let k = 0; k < 5; k++) {
-      ctx.fillStyle = '#383334'
-      ctx.fillRect(x, 389 + k * 14, 75, 3)
-      for (let j = 0; j < 11; j++) {
-        ctx.fillStyle = ['#b17352', '#e5dfc2', '#bccbd5', '#98846e', '#7c6367'][(j + k) % 5]
-        ctx.fillRect(x + j * 6.8, 380 + k * 14, 5, 4 + variation(i * 100 + k * 11 + j) * 6)
+  // One map, two rows: houses above, shop rooms below. Recesses, shelves,
+  // pendant lights and folded curtains are drawn *behind* a thin reflection.
+  const sheet = document.createElement('canvas')
+  sheet.width = 2048
+  sheet.height = 1024
+  const p = sheet.getContext('2d')
+  const rect = (x, y, w, h, tint) => {
+    p.fillStyle = tint
+    p.fillRect(x, y, w, h)
+  }
+  const packages = ['#d59158', '#e8dbbd', '#88a7aa', '#6e4541', '#88a992', '#cac1a5', '#784336']
+  for (let i = 0; i < 16; i++) {
+    p.save()
+    p.translate((i % 8) * 256, i < 8 ? 0 : 512)
+    p.beginPath()
+    p.rect(0, 0, 256, 512)
+    p.clip()
+    const base = p.createLinearGradient(0, 0, 0, 512)
+    base.addColorStop(0, i < 8 ? '#899aaf' : '#65493b')
+    base.addColorStop(0.33, i < 8 ? '#43515c' : '#261e19')
+    base.addColorStop(1, '#161b23')
+    rect(0, 0, 256, 512, base)
+    if (i < 8) {
+      // The room reads as a dark recess; textile colour and opening vary by bay.
+      for (const side of [-1, 1]) {
+        const w = 14 + variation(i * 17 + side) * 101
+        for (let x = 0; x < w; x++) {
+          const a = Math.round(110 + 44 * Math.sin(x * 0.31 + i) + 22 * Math.cos(x * 0.42))
+          rect(side === 1 ? x : 255 - x, 0, 1, 512, 'rgb(' + a + ',' + (a - 5) + ',' + (a - 10) + ')')
+        }
+      }
+      if (i % 3 === 0) {
+        rect(15, 382, 226, 11, '#443933')
+        rect(84, 328, 57, 51, '#ab7653')
+        for (let j = 0; j < 39; j++) {
+          const u = 77 + 65 * variation(i * 9 + j),
+            v = 274 + 69 * variation(j * 5)
+          rect(u, v, 6, 9, '#516044')
+        }
+      }
+    } else {
+      const shelves = i === 10 || i === 13
+      if (shelves)
+        for (let k = 0; k < 4; k++) {
+          const y = 250 + k * 59
+          rect(0, y, 256, 12, '#201915')
+          rect(0, y, 256, 4, '#c49365')
+          for (let j = 0; j < 12; j++) {
+            const n = i * 100 + k * 11 + j,
+              x = 3 + j * 21
+            const h = 14 + variation(n) * 31,
+              w = 8 + variation(n * 7) * 10
+            rect(x, y - h, w, h, packages[Math.floor(variation(n + 10) * 7)])
+            rect(x + 1, y - h, w - 2, 3, '#e1c59a')
+            rect(x + 1, y - h * 0.7, w - 2, h * 0.33, '#dbc9ad')
+            rect(x + w - 4, y - h, 4, h, '#332b2744')
+          }
+        }
+      else if (i === 9 || i === 12) {
+        for (const x of i === 9 ? [51, 179] : [131]) {
+          rect(x - 52, 331, 113, 11, '#ae805e')
+          rect(x - 7, 342, 11, 101, '#493531')
+          rect(x - 31, 312, 9, 83, '#76482b')
+          rect(x - 31, 385, 67, 13, '#76482b')
+          rect(x - 18, 308, 22, 22, '#efe0c3')
+          rect(x + 11, 290, 12, 39, '#666959')
+          rect(x + 6, 284, 21, 8, '#92624c')
+        }
+      } else if (i === 11) {
+        // Lit pastry case, two counters and a brass rail.
+        for (const z of [0, 1]) {
+          const y = 338 + z * 55
+          rect(0, y, 256, 11, '#aa7851')
+          rect(0, y + 1, 256, 3, '#ffe49e')
+          for (let k = 0; k < 6; k++) {
+            p.fillStyle = k % 2 ? '#875635' : '#cf8954'
+            p.beginPath()
+            p.ellipse(k * 42 + 24, y - 12, 18, 10, 0.05, 0, Math.PI * 2)
+            p.fill()
+          }
+        }
+      } else if (i === 15) {
+        rect(0, 218, 256, 5, '#b09a78')
+        for (let j = 0; j < 7; j++) {
+          const x = j * 40
+          rect(x + 8, 218, 3, 18, '#8e775d')
+          rect(x - 6, 237, 33, 145 - variation(j) * 50, packages[j])
+          rect(x + 1, 242, 5, 85, '#594e4b66')
+        }
+      } else {
+        // A vestibule: the second door is recessed behind the street glazing.
+        rect(44, 190, 168, 250, '#28292c')
+        rect(51, 199, 71, 235, i === 8 ? '#48515b' : '#5c4c42')
+        rect(131, 199, 74, 235, i === 8 ? '#42494b' : '#5a5043')
+        rect(109, 303, 7, 42, '#bea47a')
+        rect(138, 303, 7, 42, '#bea47a')
+      }
+      rect(0, 443, 256, 10, '#4e372b')
+      for (const x of [59, 201]) {
+        rect(x, 0, 4, 126, '#392b23')
+        const y = 115 + variation(x * i) * 47
+        const glow = p.createRadialGradient(x, y, 6, x, y, 72)
+        glow.addColorStop(0, '#ffdea4ce')
+        glow.addColorStop(1, '#ffbd6500')
+        rect(x - 74, y - 74, 148, 148, glow)
+        rect(x - 19, y - 17, 38, 16, '#7c5940')
+        rect(x - 17, y - 2, 34, 8, '#fff5ce')
       }
     }
-    ctx.fillStyle = '#fff0cc'
-    ctx.fillRect(x + 5, 345, 40, 2)
+    p.globalAlpha = i < 8 ? 0.26 + variation(i) * 0.45 : 0.16 + variation(i) * 0.21
+    p.drawImage(canvas, Math.floor(740 * variation(i + 5)), i < 8 ? 0 : 112, 206, 392, 0, 0, 256, 512)
+    p.globalAlpha = 0.46
+    const edge = p.createLinearGradient(0, 0, 256, 0)
+    edge.addColorStop(0, '#141115')
+    edge.addColorStop(0.12, '#26263600')
+    edge.addColorStop(0.49, '#faf6db21')
+    edge.addColorStop(0.93, '#67594b00')
+    edge.addColorStop(1, '#141115')
+    rect(0, 0, 256, 512, edge)
+    p.restore()
   }
-  ctx.globalAlpha = 0.72
-  ctx.filter = 'blur(1.45px)'
-  ctx.drawImage(canvas, 0, 0)
-  const pixels = ctx.getImageData(0, 0, 1024, 512)
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    const jitter = 18 * variation(i) - 9
-    for (let k = i; k < i + 3; k++) pixels.data[k] += jitter
-  }
-  ctx.putImageData(pixels, 0, 0)
-  const map = new THREE.CanvasTexture(canvas)
+  const map = new THREE.CanvasTexture(sheet)
   map.colorSpace = THREE.SRGBColorSpace
   map.wrapS = THREE.RepeatWrapping
   map.wrapT = THREE.MirroredRepeatWrapping
@@ -249,12 +344,29 @@ function materials(tex) {
       })
     : masonry
   metal ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, metalness: 0.26 })
-  glazing ??= new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.19,
-    metalness: 0.1,
-    map: reflection(),
-  })
+  if (!glazing) {
+    glazing = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.19,
+      metalness: 0.1,
+      map: reflection(),
+    })
+    // Only on near glass. Let the shop interior slide behind the fixed frame
+    // as the viewer passes by. The offsets stay within that shop's UV cell.
+    glazing.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+        #include <project_vertex>
+        #ifdef USE_MAP
+          vec3 localView = normalize(mvPosition.xyz);
+          vMapUv += vec2(dot(localView,normalize(modelViewMatrix[0].xyz)),
+                         dot(localView,normalize(modelViewMatrix[1].xyz))) * vec2(.007,.009);
+        #endif
+      `,
+      )
+    }
+  }
 }
 
 // Emit directly into indexed batches. No individual window/column Object3Ds,
@@ -296,6 +408,7 @@ class Front {
   solid = new Batch()
   glass = new Batch()
   labels = []
+  relief = []
   bricks = new Batch()
   zinc = new Batch()
   constructor(w, h, color, grade = [0, 0]) {
@@ -326,6 +439,12 @@ class Front {
     const l = x - w / 2,
       r = x + w / 2,
       t = y + h
+    if (
+      z > 0.15 &&
+      z > back &&
+      ((z > 0.236 && w * h > 0.09) || (z > 0.65 && w * h > 0.05) || (h > 1.07 && w > 0.08 && w < 0.28))
+    )
+      this.relief.push([x, y, w, h, z])
     this.rect(x, y, w, h, z, c, s)
     this.solid.face(
       [
@@ -405,6 +524,7 @@ class Front {
     }
   }
   column(x, y, z, r, h, c, n = 12) {
+    this.relief.push([x, y, r * 1.86, h, z + r * 0.74])
     const rings = [
       [0, 1.31],
       [0.05, 1.31],
@@ -603,20 +723,37 @@ class Front {
           )
     }
     const tone = variation(13 * x + y)
-    const c = shop
+    const display = shop || door
+    const c = display
       ? tone > 0.46
-        ? '#c2b9ae'
-        : '#9daab3'
-      : tone > 0.77
-        ? '#d9d3c7'
-        : tone > 0.37
-          ? '#b7c8d2'
-          : '#93a7b8'
-    const u = x * 0.037 + tone * 0.037,
-      v = shop ? 0.057 + 0.137 * tone : 0.215 + y * 0.029 + variation(x) * 0.142
-    const top = v + (t - y) * 0.103,
-      end = u + w * 0.062
-    if (arch) this.fanlight(x, t, w / 2, arch, z + 0.016, c, u, top, end - u)
+        ? '#fff1d2'
+        : '#d8dfe4'
+      : tone > 0.73
+        ? '#ecdbc9'
+        : tone > 0.36
+          ? '#c1d9e7'
+          : '#9daebf'
+    const variant = variation(x * 7 + y + this.w)
+    const rooms = door
+      ? this.address === '6'
+        ? [2, 5, 6]
+        : [0, 6]
+      : this.address === '11'
+        ? [2, 5]
+        : this.address === '15'
+          ? [3, 0, 3]
+          : ['19', '21', '36', '39'].includes(this.address)
+            ? [0, 1, 4, 6]
+            : this.address === '22' || this.address === '43'
+              ? [0, 6]
+              : [0, 1, 2, 3, 4, 5, 6, 7]
+    const panel = display ? rooms[Math.floor(variant * rooms.length)] : Math.floor(variant * 8)
+    const u = panel / 8 + 0.009
+    const v = (display ? 0 : 0.5) + 0.013 + tone * 0.018
+    const dv = 0.452 / h
+    const top = v + (t - y) * dv,
+      end = u + 0.107
+    if (arch) this.fanlight(x, t, w / 2, arch, z + 0.016, c, u, top, end - u, dv)
     this.glass.face(
       [
         [l, y, z + 0.016],
@@ -660,6 +797,22 @@ class Front {
     } else {
       this.box(x, y - 0.082, w + trim * 2 + 0.09, 0.084, z + 0.169, casing, 0.04)
       this.rect(x, y - 0.135, w + trim * 2, 0.056, 0.073, shadow)
+      // Tapered mineral stains are concentrated where water leaves the sill.
+      if (tone > 0.25)
+        for (const edge of [l, r]) {
+          const run = 0.09 + 0.46 * variation(edge + y)
+          const tint = this.color
+          this.solid.face(
+            [
+              [edge - 0.029, y - 0.13 - run, 0.071],
+              [edge + 0.018, y - 0.13 - run, 0.071],
+              [edge + 0.095, y - 0.13, 0.071],
+              [edge - 0.075, y - 0.13, 0.071],
+            ],
+            tint,
+            [0.91, 1, 0.48, 0.76],
+          )
+        }
     }
     if (grille) {
       bays(Math.floor(w * 6), l, r, (xx) => this.box(xx, y, 0.022, t - y, z + 0.09, iron, z + 0.058))
@@ -809,9 +962,9 @@ class Front {
       )
     }
   }
-  fanlight(x, y, w, h, z, c, u, v, du) {
+  fanlight(x, y, w, h, z, c, u, v, du, dv) {
     const vertex = (a) => [x + w * Math.cos(a), y + h * Math.sin(a), z]
-    const uv = (a) => [u + du * (0.5 + 0.5 * Math.cos(a)), v + h * 0.095 * Math.sin(a)]
+    const uv = (a) => [u + du * (0.5 + 0.5 * Math.cos(a)), v + h * dv * Math.sin(a)]
     for (let i = 0; i < 14; i++) {
       const a = (PI * i) / 14,
         b = (PI * (i + 1)) / 14
@@ -912,7 +1065,24 @@ function mint(f) {
     }
   })
   for (const i of [5, 11]) f.pipe(1 + ((w - 2) * i) / 16, chalk)
-  f.label('КАНЦТОВАРЫ', w * 0.1, 3.54, Math.min(5, w * 0.18), 0.73, 0.27, '#272c31', '#e5bc29')
+  // The cut stone joints and yellow corner fascia are both visible in ST22.
+  for (let j = 0; j < 12; j++) {
+    const y = 3.45 - j * 0.46
+    f.rect(w / 2, y, w, 0.029, 0.084, '#2c3633')
+    f.rect(w / 2, y - 0.019, w, 0.017, 0.087, '#627064')
+    for (let i = 0; i < Math.floor(w / 1.26); i++) {
+      const x = (i + 0.23 + (j % 2) * 0.5) * 1.26
+      if (j > 0 && y > f.ground(x) + 0.59) f.rect(x, y, 0.021, 0.46, 0.085, '#293631')
+    }
+  }
+  const shop = 1 + (1.5 * (w - 2)) / 16
+  f.box(shop, 3.04, 5.86, 0.75, 0.41, '#d7ad1e')
+  f.label('ИНФОРМАТ', shop, 3.06, 5.43, 0.68, 0.424, '#242622', '#ebc731')
+  f.label('6', 0.72, 3.75, 0.39, 0.33, 0.15, iron, chalk)
+  for (const sign of [-1, 1]) {
+    f.box(shop + sign * 1.98, 3.78, 0.09, 0.16, 0.29, iron, 0.05)
+    f.box(shop + sign * 1.98, 3.83, 0.24, 0.13, 0.43, '#795d36', 0.23)
+  }
 }
 function salmon(f) {
   const { w } = f
@@ -1869,6 +2039,22 @@ function post(f, id) {
     f.band(4.17, 0.19, 2.29, ivory, x, 5.5)
     f.steps(x, 3.04, 2)
     f.label('ПОЧТА РОССИИ', x, 3.58, 4.44, 0.68, 2.31, chalk, '#34466b')
+    // Vertical sign and post boxes follow the 2023 photo, without copying
+    // logos, service details or campaign posters from the photograph.
+    const tower = x + portico / 2 - 1.42
+    for (const [i, word] of ['ПОЧТА', 'ТЕЛЕГРАФ', 'ТЕЛЕФОН', 'РАДИО'].entries()) {
+      f.label(word, tower, 11.86 - i * 1.38, 2.38, 0.85, 0.872, '#59493d')
+    }
+    for (const side of [-1, 1]) {
+      const pillar = x + side * 1.83
+      f.box(pillar, 0.08, 0.77, 3.86, 1.77, '#8e4838', 0.09)
+      for (let j = 0; j < 7; j++) f.box(pillar, 0.12 + j * 0.524, 0.91, 0.46, 1.93, '#b65b48', 0.21)
+      f.box(pillar, 3.74, 1.07, 0.23, 1.99, cream, 0.19)
+      const box = x + side * 2.52
+      f.box(box, 1.13, 0.53, 0.58, 0.35, '#274b72', 0.06)
+      f.rect(box, 1.58, 0.44, 0.066, 0.363, iron)
+      f.rect(box, 1.32, 0.29, 0.12, 0.362, chalk)
+    }
   }
 }
 
@@ -1895,6 +2081,240 @@ const elevations = {
 }
 const aliases = { 16: '16/20', 24: '24/26', 32: '32/34' }
 
+// Orthographic renders of these exact elevations (including sloping plinths).
+// Atlas pixels: left, top, width, height; vertical bounds in local metres.
+const atlasRects = {
+  6: [1886, 1869, 1286, 336, -2.36, 12.25],
+  8: [3495, 1481, 521, 326, -1.31, 12.85],
+  9: [3203, 2238, 446, 278, -1.17, 10.9],
+  10: [10, 1034, 1382, 427, -2.8, 15.76],
+  11: [1382, 2238, 895, 314, -1.93, 11.73],
+  13: [3669, 2238, 338, 272, -0.9, 10.91],
+  15: [2297, 2238, 886, 312, -1.54, 12.02],
+  17: [10, 1869, 622, 349, -0.85, 14.31],
+  19: [1427, 2594, 1094, 229, -0.86, 9.11],
+  21: [3339, 2594, 581, 218, -0.58, 8.9],
+  22: [3192, 1869, 765, 325, -0.68, 13.43],
+  25: [10, 2594, 1397, 269, -0.71, 10.97],
+  30: [3004, 1034, 787, 358, -0.49, 15.06],
+  36: [1070, 10, 768, 516, -0.44, 22],
+  39: [3472, 547, 415, 463, -0.44, 19.68],
+  43: [10, 547, 2168, 467, -0.44, 19.87],
+  '36-street': [10, 10, 1040, 517, -0.49, 22],
+  '36-square': [1858, 10, 1794, 516, -0.44, 22],
+  '43-side': [2198, 547, 1254, 467, -0.44, 19.87],
+  '16/20': [1412, 1034, 1572, 392, -2.12, 14.91],
+  '24/26': [10, 1481, 2028, 368, -0.91, 15.08],
+  '39-side': [3672, 10, 320, 355, -0.44, 15],
+  '39-gorky': [2058, 1481, 1010, 355, -0.44, 15],
+  '9-bridge': [3088, 1481, 387, 349, -1.4, 13.78],
+  '17-side': [652, 1869, 1214, 339, -0.44, 14.31],
+  '32/34': [10, 2238, 1352, 336, -0.63, 14],
+  '19-side': [2541, 2594, 778, 229, -0.86, 9.11],
+}
+const atlasSize = [4096, 2880]
+let lodMap, lodReady, lodMaterial
+function proxyMaterial() {
+  if (!lodMaterial) {
+    // No browser image dependency in the geometry/route tests. A broken or
+    // blocked image must leave the complete architecture, not blank planes.
+    if (typeof document !== 'undefined') {
+      lodReady = new Promise((resolve) => {
+        lodMap = new THREE.TextureLoader().load(
+          './heritage/fronts.webp',
+          () => resolve(true),
+          undefined,
+          () => resolve(false),
+        )
+        lodMap.colorSpace = THREE.SRGBColorSpace
+        lodMap.anisotropy = 2
+      })
+    }
+    lodMaterial = new THREE.MeshLambertMaterial({
+      map: lodMap ?? null,
+      color: new THREE.Color(1.13, 1.13, 1.13),
+      vertexColors: true,
+      alphaTest: 0.39,
+    })
+  }
+  return lodMaterial
+}
+
+// The common index buffer begins with a 2-triangle photographic plane, then
+// extrusion strips for bays, cornices and porticos. The map provides all
+// patterns. Nearby surfaces keep their individual PBR materials and glazing.
+function installLOD(group, key, front, rise, scale) {
+  const rect = atlasRects[key]
+  if (!rect) return
+  const [u, v, pw, ph, base, top] = rect
+  const [tw, th] = atlasSize
+  const w = front.w
+  const plate = new Batch()
+  function quad(points, shade = 1) {
+    const uv = points.map(([x, y]) => [
+      (u + 0.5 + (pw - 1) * Math.max(0, Math.min(1, x / w))) / tw,
+      1 - (v + 0.5 + (ph - 1) * Math.max(0, Math.min(1, (top - y) / (top - base)))) / th,
+    ])
+    plate.face(points, '#ffffff', shade, uv)
+  }
+  const z = 0.097
+  quad([
+    [0, base, z],
+    [w, base, z],
+    [w, top, z],
+    [0, top, z],
+  ])
+  if (key === '22') {
+    // At the cinema the lettering and fanlight are separated by an entire
+    // portico. Fold one continuous surface around it: projecting the sign
+    // twice (at the back wall and on a box) makes the letters split apart.
+    const c = w / 2,
+      r = 3.54
+    const columns = front.relief.filter(([, y, width, h]) => y === 1.08 && h === 5.87)
+    const cuts = [0, w]
+    for (const [x, , width] of columns) cuts.push(x - width / 2, x + width / 2)
+    for (let i = 0; i <= 24; i++) cuts.push(c - r * Math.cos((i * PI) / 24))
+    cuts.sort((a, b) => a - b)
+    const lintel = (x) => 7.07 + Math.sqrt(Math.max(0, r * r - (x - c) ** 2))
+    let previous = z
+    for (let i = 1; i < cuts.length; i++) {
+      const a = cuts[i - 1],
+        b = cuts[i],
+        h = lintel(a),
+        k = lintel(b)
+      const block = columns.some(([x, , width]) => Math.abs((a + b) / 2 - x) < width / 2)
+      const d = block ? 1.83 : z
+      quad([
+        [a, base, 0.26],
+        [b, base, 0.26],
+        [b, 1.14, 0.26],
+        [a, 1.14, 0.26],
+      ])
+      quad([
+        [a, 1.14, d],
+        [b, 1.14, d],
+        [b, k, d],
+        [a, h, d],
+      ])
+      if (previous !== d)
+        quad(
+          [
+            [a, 1.14, previous],
+            [a, 1.14, d],
+            [a, h, d],
+            [a, h, previous],
+          ],
+          0.8,
+        )
+      quad(
+        [
+          [a, h, d],
+          [b, k, d],
+          [b, k, 2.24],
+          [a, h, 2.24],
+        ],
+        0.81,
+      )
+      quad([
+        [a, h, 2.24],
+        [b, k, 2.24],
+        [b, top, 2.24],
+        [a, top, 2.24],
+      ])
+      previous = d
+    }
+  } else
+    for (const [x, y, width, height, depth] of front.relief) {
+      const a = x - width / 2,
+        b = x + width / 2,
+        l = y * scale + rise,
+        h = l + height * scale
+      quad([
+        [a, l, depth],
+        [b, l, depth],
+        [b, h, depth],
+        [a, h, depth],
+      ])
+      quad(
+        [
+          [a, l, z],
+          [a, l, depth],
+          [a, h, depth],
+          [a, h, z],
+        ],
+        0.81,
+      )
+      quad(
+        [
+          [b, l, depth],
+          [b, l, z],
+          [b, h, z],
+          [b, h, depth],
+        ],
+        0.81,
+      )
+      quad([
+        [a, h, depth],
+        [b, h, depth],
+        [b, h, z],
+        [a, h, z],
+      ])
+      quad(
+        [
+          [a, l, z],
+          [b, l, z],
+          [b, l, depth],
+          [a, l, depth],
+        ],
+        0.63,
+      )
+    }
+  const detail = group.children.slice()
+  plate.flush(group, proxyMaterial(), false)
+  const proxy = group.children.at(-1)
+  proxy.position.x = -w / 2
+  proxy.visible = false
+  proxy.name = key + ' · relief'
+  const { geometry } = proxy
+  let current = 0,
+    ready = !lodReady
+  let distance = 0,
+    quality = 'native',
+    moving = false
+  const prominent = key === '22' || key === '39' || key === '9-bridge'
+  const choose = () => {
+    if (!ready) return
+    const cheap = quality === 'low',
+      normal = quality === 'balanced'
+    const range = cheap ? (moving ? 5.7 : 12) : normal ? (moving ? 16 : 22) : quality === 'ultra' ? 100 : 55
+    const cutoff = range + (prominent ? 4 : 0)
+    const relief = cheap ? 39 : normal ? 62 : 138
+    // A metre of hysteresis keeps one step either way from flashing details.
+    const next =
+      distance < cutoff + (current === 0 ? 1 : 0) ? 0 : distance < relief + (current === 1 ? 2 : 0) ? 1 : 2
+    if (next === current) return
+    current = next
+    for (const mesh of detail) mesh.visible = next === 0
+    proxy.visible = next !== 0
+    const offset = next === 1 && key === '22' ? 6 : 0
+    geometry.setDrawRange(offset, next === 1 ? geometry.index.count - offset : 6)
+    group.userData.lod = next
+  }
+  group.userData.lod = 0
+  group.userData.update = (d, q, m) => {
+    distance = d
+    quality = q
+    moving = m
+    choose()
+  }
+  group.userData.ready =
+    lodReady?.then((ok) => {
+      ready = ok
+      choose()
+      return ok
+    }) ?? Promise.resolve(true)
+}
+
 /** Street wall centered on X; Y up; Z out, toward the street. Units: metres. */
 export function buildHeritage(id, width, height, textures, grade) {
   const key = String(heritageWays[id] ?? aliases[id] ?? id)
@@ -1910,6 +2330,7 @@ export function buildHeritage(id, width, height, textures, grade) {
     : 0
   const scale = 1 - rise / h
   const front = new Front(width, h, color, [(left - rise) / scale, (right - rise) / scale])
+  front.address = address
   elevations[address](front, key)
   front.hardware(key)
   const group = front.finish(key, textures)
@@ -1917,6 +2338,7 @@ export function buildHeritage(id, width, height, textures, grade) {
     m.position.y = rise
     m.scale.y = scale
   }
+  installLOD(group, key, front, rise, scale)
   if (Number.isFinite(height) && height > 0) group.scale.y = height / h
   return group
 }

@@ -54,17 +54,32 @@ def test(browser, url, mobile, folder):
         p.screenshot(path=folder / f"{label}-{name}.jpg", quality=94)
 
     start = time.perf_counter()
-    p.goto(url + "?test", wait_until="domcontentloaded")
+    p.goto(url + "?test&metrics", wait_until="domcontentloaded")
     p.locator("#loading").wait_for(state="hidden", timeout=90000)
     s = snap()
     print(label, "ready", round(time.perf_counter()-start, 2), s["info"], s["render"], flush=True)
     assert s["mode"] == "intro" and s["area"] == "deck"
     assert s["info"]["fronts"] == 27 and s["info"]["trees"] > 1800
-    assert s["render"]["triangles"] > 200000
+    assert s["prefs"]["quality"] == "auto"
+    assert s["render"]["triangles"] > 10000 and s["render"]["calls"] > 15
+    # Test the rendered frame rather than demanding wasteful triangle counts.
+    assert p.evaluate("""() => {
+      const probe = document.createElement('canvas'), ctx = probe.getContext('2d')
+      probe.width = 32; probe.height = 20
+      ctx.drawImage(document.querySelector('#city'),0,0,32,20)
+      const levels = ctx.getImageData(0,0,32,20).data.filter((_,i) => i%4===1)
+      return Math.max(...levels)-Math.min(...levels)>60
+    }""")
     assert p.evaluate("document.body.scrollWidth <= innerWidth")
     shoot("start")
     p.locator("#enter").click()
     assert snap()["mode"] == "walk"
+    if not mobile:
+        # Keep the optional HUD on; it should not spin a still scene.
+        p.wait_for_timeout(650)
+        idle = snap()['totalFrames']
+        p.wait_for_timeout(420)
+        assert snap()['totalFrames'] == idle, "HUD wakes stationary render"
     if mobile:
         # Simultaneous movement on the left and a look gesture on the right.
         cdp = context.new_cdp_session(p)
@@ -82,6 +97,9 @@ def test(browser, url, mobile, folder):
     else:
         p.keyboard.down("w")
         p.wait_for_timeout(1550)
+        live = snap()['draw']
+        print('auto in motion',live,flush=True)
+        assert live['moving'] and live['scale'] <= 1
         p.keyboard.up("w")
         p.keyboard.press("f")
         p.keyboard.down("ArrowLeft")
@@ -102,6 +120,8 @@ def test(browser, url, mobile, folder):
         if snap()["mode"] == "walk":
             p.keyboard.press("Escape")
     p.locator("#panel").wait_for(state="visible")
+    p.wait_for_function("!window.oryolSnapshot().draw.moving")
+    assert snap()['draw']['scale'] == 1
     shoot("panel")
     if not mobile:
         with p.expect_download() as save:
@@ -116,6 +136,8 @@ def test(browser, url, mobile, folder):
         shoot("ultra-evening")
         p.locator("[data-option=dusk]").uncheck()
         p.locator("[data-option=quality]").select_option("balanced")
+        assert snap()['prefs']['quality'] == 'balanced'
+        p.locator("[data-option=quality]").select_option("auto")
         p.locator("[data-option=torch]").uncheck()
         p.locator("#about").click()
         assert p.locator("#sources").is_visible()

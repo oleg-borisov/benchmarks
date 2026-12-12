@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { createLand, ALEX, JUBILEE, CORE, CATHEDRAL } from '../src/land.js'
 import { buildBridge } from '../src/bridge.js'
 import { buildCathedral, buildSkyline } from '../src/cathedral.js'
+import { traffic } from '../src/traffic.js'
+import { manor, manorIds } from '../src/manor.js'
+import { Group } from 'three'
 import { buildLife } from '../src/life.js'
 import { buildPlaces } from '../src/places.js'
 import { buildHeritage, heritagePalette, heritageWays, heritageEdges } from '../src/heritage.js'
@@ -17,6 +20,7 @@ const cathedral = buildCathedral({}, land.ground)
 const places = buildPlaces(map, land.ground)
 for (const [x, z, r] of places.userData.obstacles) solids.circle(x, z, r)
 const { treeCount } = buildLife(null, map, land, solids, {})
+traffic(null, land, solids)
 stoops(map, solids)
 const route = nav(land, solids, bridge, cathedral)
 const trail = itinerary(map, land)
@@ -114,4 +118,52 @@ test('Cathedral, distant dome and monuments contain valid indexed geometry', () 
   assert.ok(geometry(cathedral) > 140000)
   assert.ok(geometry(buildSkyline(land)) > 100)
   assert.ok(geometry(places) > 90000)
+})
+test('The two riverside contours replaced by the bank still have walk collisions', () => {
+  const group = manor(new Group(), map, land, {})
+  assert.equal(group.children.length, 2)
+  assert.ok(geometry(group) > 2000)
+  assert.equal(manorIds.size, 2)
+  for (const id of manorIds) {
+    const { p } = map.buildings.find((o) => o.id === id)
+    assert.ok(
+      p.some(([x, z]) => !route.locate(x, z)),
+      id,
+    )
+  }
+})
+test('Twelve parked cars and two light poles occupy the same space with or without graphics', () => {
+  const models = [],
+    points = []
+  for (const scene of [null, new Group()]) {
+    const cars = [],
+      poles = []
+    const obj = traffic(scene, land, { poly: (p) => cars.push(p), circle: (...p) => poles.push(p) })
+    models.push(cars)
+    points.push(poles)
+    if (scene) {
+      const count = geometry(obj)
+      assert.ok(count > 55000 && count < 62000)
+    }
+  }
+  assert.equal(models[0].length, 12)
+  assert.equal(points[0].length, 2)
+  assert.deepEqual(models[0], models[1])
+  assert.deepEqual(points[0], points[1])
+  const previous = new Solids()
+  for (const ring of models[0]) {
+    const sum = ring.reduce(([a, b], [x, z]) => [a + x, b + z], [0, 0])
+    assert.equal(route.locate(sum[0] / ring.length, sum[1] / ring.length), null)
+    for (const [x, z] of ring) {
+      assert.equal(previous.blocked(x, z, 0.13), false)
+      assert.equal(land.wet(x, z), false)
+      assert.ok(!land.inHouse(x, z))
+    }
+    previous.poly(ring)
+  }
+  for (const [x, z, r] of points[0]) {
+    assert.equal(previous.blocked(x, z, r), false)
+    assert.equal(route.locate(x, z), null)
+  }
+  assert.ok(route.locate(-54.047, 55.674))
 })

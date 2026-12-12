@@ -16,10 +16,11 @@ function seeded(seed) {
 // One indexed mesh per material, with the original vertex normals retained at
 // bevels. Project in metres so a long girder and a bolt share the same grain.
 class Batch {
-  constructor(name, material, repeat = 1) {
+  constructor(name, material, repeat = 1, level = 3) {
     this.name = name
     this.material = material
     this.repeat = repeat
+    this.level = level
     this.p = []
     this.n = []
     this.tex = []
@@ -28,7 +29,7 @@ class Batch {
     this.boxShape = new T.BoxGeometry()
     this.rodShapes = new Map()
     this.rounded = new Map()
-    this.ball = new T.SphereGeometry(1, 10, 7)
+    this.ball = level === 3 ? new T.SphereGeometry(1, 10, 7) : new T.OctahedronGeometry()
   }
 
   append(g, pos, sx, sy, sz, color, q, planar) {
@@ -68,13 +69,17 @@ class Batch {
       }
     }
     const idx = g.index?.array
-    if (idx) for (let i = 0; i < idx.length; i++) this.idx.push(base + idx[i])
+    if (idx) for (let i = 0; i < idx.length; i++) {
+      // Omit the two completely buried Y caps on rectangular balusters.
+      if (planar === 'embedded' && i >= 12 && i < 24) continue
+      this.idx.push(base + idx[i])
+    }
     else for (let i = 0; i < position.count; i++) this.idx.push(base + i)
   }
 
   box(x, y, z, w, h, d, color, bevel = 0) {
     const p = vector(x, y, z)
-    if (!bevel) return this.append(this.boxShape, p, w, h, d, color, null, true)
+    if (!bevel || this.level < 3) return this.append(this.boxShape, p, w, h, d, color, null, true)
     const key = [w, h, d, bevel].join('/')
     if (!this.rounded.has(key)) this.rounded.set(key, new RoundedBoxGeometry(w, h, d, 1, bevel))
     this.append(this.rounded.get(key), p, 1, 1, 1, color, null, true)
@@ -84,12 +89,57 @@ class Batch {
     const dir = b.clone().sub(a)
     const length = dir.length()
     const q = new T.Quaternion().setFromUnitVectors(up, dir.normalize())
-    if (!this.rodShapes.has(steps)) this.rodShapes.set(steps, new T.CylinderGeometry(1, 1, 1, steps))
-    this.append(this.rodShapes.get(steps), a.clone().lerp(b, 0.5), r, length, r, color, q, false)
+    if (this.level < 3) steps = Math.min(steps, r >= 0.05 ? [4,8,12][this.level] : [3,3,6][this.level])
+    const open = this.level < 3 && (length > .09 || r <= .014)
+    const key = open ? -steps : steps
+    if (!this.rodShapes.has(key)) this.rodShapes.set(key, new T.CylinderGeometry(1, 1, 1, steps, 1, open))
+    this.append(this.rodShapes.get(key), a.clone().lerp(b, 0.5), r, length, r, color, q, false)
+  }
+
+  // Sun bleaching and rubbing follow the upper arc. Keep the narrow darker
+  // stripe under the grip; it is sheltered both from sun and from hands.
+  handrail(x, length, color) {
+    const steps = [4,8,12,20][this.level], sections = [1,4,26,26][this.level]
+    const sleeve = new T.CylinderGeometry(1,1,1,steps,sections)
+    const q = new T.Quaternion().setFromUnitVectors(up,vector(0,0,1))
+    const first = this.p.length
+    this.append(sleeve,vector(x,1.091,0),.052,length,.052,color,q,false)
+    const paint = new T.Color(color), washed = new T.Color(0xd8a09d)
+    const tone = new T.Color()
+    for (let k=first;k<this.p.length;k+=3) {
+      const top = Math.max(0,this.n[k+1])
+      const z = this.p[k+2]
+      const wear = .28 + .11*Math.sin(1.37*z+x) + .09*Math.cos(3.43*z-x)
+      tone.copy(paint).lerp(washed,wear*top).multiplyScalar(.92+.17*this.n[k+1])
+      this.rgb[k]=tone.r
+      this.rgb[k+1]=tone.g
+      this.rgb[k+2]=tone.b
+    }
   }
 
   globe(x, y, z, r, color) {
     this.append(this.ball, vector(x, y, z), r, r * 1.17, r, color, null, false)
+  }
+
+  // The tips sit inside the horizontal rails. No end caps are needed.
+  // Three planes keep the profile visible even looking along the bridge.
+  picket(x, z, color) {
+    const n = this.level >= 2 ? 4 : 3
+    const first = this.p.length / 3
+    for (let k = 0; k < n; k++) {
+      const a = (k + .5) * tau / n
+      const nx = Math.cos(a), nz = Math.sin(a)
+      const r = n === 3 ? .019 : .01965
+      for (const y of [.154,.994]) {
+        this.p.push(x + r * nx, y, z + r * nz)
+        this.n.push(nx,0,nz)
+        this.tex.push((z+.033*k)/this.repeat, y/this.repeat)
+        const tint = y > .5 ? 1.05 : .713
+        this.rgb.push(color.r*tint,color.g*tint,color.b*tint)
+      }
+      const i = first + k*2, j = first + ((k+1)%n)*2
+      this.idx.push(i,i+1,j,j,i+1,j+1)
+    }
   }
 
   // Two continuous strips raised above the cable. Unlike chains of short
@@ -98,7 +148,7 @@ class Batch {
     const axis = b.clone().sub(a),
       radial = vector(1, 0, 0)
     const cross = axis.clone().normalize().cross(radial)
-    const steps = 8 * Math.ceil(axis.length() / 0.286)
+    const steps = 8 * Math.ceil(axis.length() / (this.level === 3 ? 0.286 : 0.66))
     const c = new T.Color(0x73655e)
     for (let i = 0; i <= steps; ++i) {
       const base = this.p.length / 3,
@@ -147,13 +197,15 @@ class Batch {
 // in the tiling grain, so that each contact print occurs just once, directly
 // below a fastening. Closely-spaced samples also round the four exposed arrises.
 function portalSkin(batch, x, y, z, w, h, d, colour, beam, seed) {
+  if (!batch.level) return batch.box(x,y,z,w,h,d,colour)
   const rand = seeded(seed),
-    pitch = 0.039
-  const g = new T.BoxGeometry(w, h, d, Math.ceil(w / pitch), Math.ceil(h / pitch), Math.ceil(d / pitch))
+    pitch = [0,.49,.147,.039][batch.level]
+  const steps = v => Math.max(2,Math.ceil(v/pitch))
+  const g = new T.BoxGeometry(w, h, d, steps(w), steps(h), steps(d))
   const start = batch.rgb.length
   const pos = g.attributes.position,
     nor = g.attributes.normal
-  const point = vector(),
+  const face = vector(), point = vector(),
     n = vector(),
     core = vector(w / 2 - 0.021, h / 2 - 0.021, d / 2 - 0.021)
   const low = core.clone().negate(),
@@ -170,7 +222,10 @@ function portalSkin(batch, x, y, z, w, h, d, colour, beam, seed) {
     point.fromBufferAttribute(pos, i)
     n.copy(point).clamp(low, core)
     point.sub(n).normalize()
-    nor.setXYZ(i, point.x, point.y, point.z)
+    // At coarse resolutions a rounded edge must not shade the entire pillar
+    // like a cylinder. Preserve its planar normal and original UV direction.
+    face.fromBufferAttribute(nor,i).lerp(point,[0,.05,.22,1][batch.level]).normalize()
+    nor.setXYZ(i, face.x,face.y,face.z)
     point.multiplyScalar(0.021).add(n)
     pos.setXYZ(i, point.x, point.y, point.z)
     const dx = Math.abs(point.x),
@@ -255,7 +310,8 @@ function scuffs(batch, x, z, face, seed) {
     }
     for (let i = 1; i < 5; i++) batch.idx.push(k, k + i, k + i + 1)
   }
-  for (let i = 0; i < 80; i++) {
+  const chips = [0,5,44,80][batch.level]
+  for (let i = 0; i < chips; i++) {
     const u = rand() * 0.332 - 0.166,
       y = rand() < 0.52 ? 1 + rand() * 1.14 : 0.024 + rand() * 5.93
     const r = 0.002 + rand() ** 3 * 0.021
@@ -263,7 +319,8 @@ function scuffs(batch, x, z, face, seed) {
   }
   const ox = (rand() - 0.5) * 0.177,
     oy = 1.48 + rand() * 0.34
-  for (let i = 0; i < 19; ++i) {
+  const scraps = [0,5,13,19][batch.level]
+  for (let i = 0; i < scraps; ++i) {
     const u = ox + rand() * 0.083 - 0.041,
       y = oy + rand() * 0.12 - 0.06
     fleck(
@@ -275,7 +332,7 @@ function scuffs(batch, x, z, face, seed) {
       i % 4 === 0 ? 0xa58460 : i % 5 ? 0xe9e5d9 : 0x79675a,
     )
   }
-  for (let line = 0; line < 3; line++) {
+  for (let line = 0; batch.level >= 2 && line < 3; line++) {
     let u = -0.182,
       y = [0.85, 2.1, 5.23][line] + 0.46 * rand()
     for (let i = 0; i < 11; ++i) {
@@ -320,7 +377,9 @@ function enamel(masonry = false) {
         spot = grids[1](i, j),
         pit = grids[2](i, j)
       const grain = rand() - 0.5
-      const bare = spot * 0.5 + pit * 0.34 + cloud * 0.16 + grain * 0.14 > (masonry ? 0.756 : 0.78)
+      const wear = spot * 0.5 + pit * 0.34 + cloud * 0.16 + grain * 0.14
+      const bare = wear > .756
+      const rubbed = !masonry && !bare && (wear > .727 || pit < .195 && cloud > .75)
       const light = masonry
         ? 182 + 33 * cloud + 26 * spot + 17 * pit + grain * 45
         : 198 + 24 * cloud + 19 * spot + 15 * pit + grain * 22
@@ -329,11 +388,11 @@ function enamel(masonry = false) {
           ? masonry
             ? [158, 150, 138, 255]
             : [155 + grain * 35, 108 + grain * 32, 78 + grain * 28, 255]
-          : [light, light + 1, light + 3, 255],
+          : rubbed ? [244,244,238,255] : [light, light + 1, light + 3, 255],
         k * 4,
       )
-      height[k] = grain * (masonry ? 0.18 : 0.085) + pit * 0.115 + spot * 0.11 - (bare ? 0.28 : 0)
-      rough.set([255, masonry || bare ? 238 : 135 + cloud * 35 + 28 * grain, 255, 255], k * 4)
+      height[k] = grain * (masonry ? 0.18 : 0.085) + pit * 0.115 + spot * 0.11 - (bare ? 0.33 : rubbed ? .085 : 0)
+      rough.set([255, masonry || bare ? 238 : rubbed ? 99 : 134 + cloud * 51 + 28 * grain, 255, 255], k * 4)
     }
   const at = (u, v) => height[((u + size) % size) + size * ((v + size) % size)]
   for (let j = 0; j < size; ++j)
@@ -491,7 +550,7 @@ function poster(east) {
 // Wall and slope slabs are dressed directly onto the walkable terrain. The
 // two bank polylines are local coordinates from OSM w36907044, see docs/map.md.
 // No geometry or height of the river surface is changed here.
-function approaches(group, groundY, masonry, floor, half, rail) {
+function approaches(group, groundY, masonry, floor, half, rail, level) {
   const positions = [],
     colors = [],
     uv = [],
@@ -552,29 +611,30 @@ function approaches(group, groundY, masonry, floor, half, rail) {
     }
     const lip = (x) => groundY(x, bank(x)) + 0.151
     // Vertical concrete blocks. The darker lower zone is the splash line.
-    for (let i = -15; i < 15; i++) {
+    const stride = level ? 1 : 3
+    for (let i = -15; i < 15; i+=stride) {
       const left = i * 1.4,
-        width = 1.4,
+        width = 1.4*stride,
         tint = 0.85 + rand() * 0.16
       patch(
-        9,
-        5,
+        [1,1,3,9][level],
+        level === 3 ? 5 : 1,
         (a, v) => {
-          const u = reveal(a, 9, 0.013)
+          const u = level >= 2 ? reveal(a,level === 3 ? 9 : 3, 0.013) : a
           const x = left + u * width
           return [
             x,
             lip(x) - v * 2.35,
             bank(x) - end * 0.427,
-            tint * (u === 0 || u === 1 ? 0.7 : 1) * (1 - 0.68 * v),
+            tint * (level >= 2 && (u === 0 || u === 1) ? 0.7 : 1) * (1 - 0.68 * v),
           ]
         },
         0xa9a397,
         end,
       )
       patch(
-        7,
-        2,
+        level === 3 ? 7 : 1,
+        level === 3 ? 2 : 1,
         (u, v) => {
           const x = left + u * width
           return [x, lip(x), bank(x) + end * (v * 0.88 - 0.428), tint]
@@ -586,18 +646,19 @@ function approaches(group, groundY, masonry, floor, half, rail) {
         const low = levels[row],
           span = levels[row + 1] - low
         const tone = 0.75 + 0.21 * rand(),
-          steps = Math.ceil(span / 0.21) + 2
+          steps = level === 3 ? Math.ceil(span / 0.21) + 2 : [1,2,5][level],
+          columns = [1,1,3,9][level]
         const seamTint = rand() > 0.72 ? 0x7d8057 : 0x6d665e
         patch(
-          9,
+          columns,
           steps,
           (a, b) => {
-            const u = reveal(a, 9, 0.015),
-              v = reveal(b, steps, 0.018 / span)
+            const u = level < 2 ? a : reveal(a, columns, 0.015),
+              v = level < 2 ? b : reveal(b, steps, 0.018 / span)
             const x = left + u * width,
               z = bank(x) + end * (low + span * v)
-            const joint = u === 0 || v === 0 || u === 1 || v === 1
-            let top = groundY(x, z) + (joint ? 0.041 : 0.071)
+            const joint = level >= 2 && (u === 0 || v === 0 || u === 1 || v === 1)
+            let top = groundY(x, z) + (joint ? 0.041 : level < 2 ? .101 : .071)
             if (Math.abs(x) < rail + 0.11) top = Math.min(top, -0.12)
             const y = row === 0 && v === 0 ? lip(x) : top
             return [x, y, z, tone * (joint ? 0.32 : 1) * (0.955 + rand() * 0.09)]
@@ -605,7 +666,7 @@ function approaches(group, groundY, masonry, floor, half, rail) {
           row === 0 ? 0xb9b6ab : 0xb1aa9e,
         )
         // Sparse growth in the damp joints at the foot of the facing.
-        if (row === 0 || Math.abs(left) < 2 || rand() < 0.42) continue
+        if (level < 3 || row === 0 || Math.abs(left) < 2 || rand() < 0.42) continue
         for (let tuft = 0; tuft < 18; ++tuft) {
           const x = left + (rand() - 0.5) * 0.032,
             z = bank(x) + end * (low + span * rand())
@@ -647,7 +708,7 @@ function approaches(group, groundY, masonry, floor, half, rail) {
   group.add(o)
 }
 
-export function buildSuspension(length = 55.21, width = 4.4, textures = {}, groundY) {
+function buildLevel(length, width, textures, groundY, level, shared) {
   const group = new T.Group()
   group.name = 'Юбилейный мост · Орлик'
   const rand = seeded(33918330)
@@ -672,11 +733,12 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
     plate: 0x7d424e,
     nut: 0x9b8380,
   }
-  const metal = new Batch('Окрашенная сталь • перила и подвески', enamel(), 0.81)
-  const concrete = new Batch('Устои и порталы', enamel(true), 1.27)
+  const full = level === 3, close = level >= 2
+  const metal = new Batch('Окрашенная сталь • перила и подвески', shared.steel ??= enamel(), 0.81, level)
+  const concrete = new Batch('Устои и порталы', shared.stone ??= enamel(true), 1.27, level)
   const floor = new Batch(
     'Покрытие',
-    new T.MeshStandardMaterial({
+    shared.asphalt ??= new T.MeshStandardMaterial({
       vertexColors: true,
       roughness: 0.91,
       map: textures.road || null,
@@ -693,12 +755,12 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
   )
   const luminous = new Batch(
     'Гирлянды и плафоны',
-    new T.MeshStandardMaterial({
+    shared.bulbs ??= new T.MeshStandardMaterial({
       vertexColors: true,
       emissive: 0xffbd72,
       emissiveIntensity: 1.55,
       roughness: 0.23,
-    }),
+    }), 1, level,
   )
   const prints = [],
     bulbs = luminous.material,
@@ -709,6 +771,11 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
     for (const print of prints) print.emissiveIntensity = dusk ? 0.21 : 0
   }
   function bolt(x, y, z, sign, r = 0.017) {
+    if (!close) return
+    if (!full) {
+      metal.box(x+sign*.012,y,z,.025,r*2,r*2,colors.nut)
+      return
+    }
     metal.rod(vector(x, y, z), vector(x + sign * 0.012, y, z), r * 1.44, colors.steel, 10)
     metal.rod(vector(x + sign * 0.009, y, z), vector(x + sign * 0.026, y, z), r, colors.nut, 6)
   }
@@ -723,16 +790,19 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
     metal.box(x, -0.378, 0, 0.212, 0.048, length, colors.plate, 0.006)
     metal.box(x, 0.018, 0, 0.185, 0.054, length, colors.plate, 0.008)
     metal.box(x, 0.106, 0, 0.058, 0.103, length, colors.faded, 0.009)
-    metal.rod(vector(x, 1.091, -half), vector(x, 1.091, half), 0.052, colors.rail, 20)
+    metal.handrail(x,length,colors.rail)
     metal.box(x, 1.014, 0, 0.072, 0.062, length, colors.faded, 0.01)
     const panelCount = 26
     for (let i = 0; i <= panelCount; ++i) {
       const z = length * (i / panelCount - 0.5)
-      metal.box(x, 0.541, z, 0.066, 1.014, 0.058, colors.girder)
-      metal.box(x, 0.126, z, 0.106, 0.183, 0.09, colors.plate)
-      metal.box(x, 0.97, z, 0.091, 0.068, 0.083, colors.plate)
-      bolt(x + s * 0.045, 0.125, z, s, 0.012)
-      if (i > 0 && i < panelCount && i % 3 === 0) {
+      if (level || i%2===0)
+        metal.append(metal.boxShape,vector(x,.541,z),.066,1.014,.058,colors.girder,null,'embedded')
+      if (close) {
+        metal.box(x, 0.126, z, 0.106, 0.183, 0.09, colors.plate)
+        metal.box(x, 0.97, z, 0.091, 0.068, 0.083, colors.plate)
+        bolt(x + s * 0.045, 0.125, z, s, 0.012)
+      }
+      if (level && i > 0 && i < panelCount && i % 3 === 0) {
         metal.rod(vector(x, 1.091, z - 0.014), vector(x, 1.091, z + 0.014), 0.056, colors.plate, 20)
         bolt(x - s * 0.043, 0.97, z, -s, 0.01)
       }
@@ -740,11 +810,13 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
       for (let j = 1; j < 15; ++j) {
         const u = z + ((length / panelCount) * j) / 15
         const tint = new T.Color(colors.gold).multiplyScalar(0.78 + 0.36 * rand())
-        metal.box(x, 0.574, u, 0.028, 0.841, 0.026, tint)
-        metal.box(x, 0.176, u, 0.034, 0.046, 0.032, 0xb27a50)
+        if (full) {
+          metal.append(metal.boxShape,vector(x,.574,u),.028,.841,.026,tint,null,'embedded')
+          metal.box(x, 0.176, u, 0.034, 0.046, 0.032, 0xb27a50)
+        } else if (level || j===7) metal.picket(x,u,tint)
       }
     }
-    for (let i = -5; i <= 5; ++i) {
+    for (let i = -5; close && i <= 5; ++i) {
       const z = i * pitch + offset,
         px = x + s * 0.105
       metal.box(px, -0.184, z, 0.026, 0.338, 0.295, colors.plate)
@@ -757,7 +829,7 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
       concrete.box(s * (rail + 0.145), 0.641, end * (half - 1.48), 0.269, 0.107, 2.991, 0xe0b7ad, 0.026)
     }
   }
-  for (const i of [-5, 0, 5]) {
+  for (const i of level ? [-5, 0, 5] : []) {
     const z = i * pitch + offset
     metal.box(0, 0.003, z, 2 * rail, 0.005, 0.046, 0x443c37)
     for (const a of sides) metal.box(0, 0.005, z + a * 0.031, 2 * rail, 0.006, 0.02, 0x82766c)
@@ -773,7 +845,7 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
       for (let j = 0; j < count; ++j) {
         const x = (j - (count - 1) * 0.5) * w
         const shade = new T.Color(colors.ochre).multiplyScalar(0.65 + 0.061 * row + 0.08 * rand())
-        concrete.box(x, -3.17 + row * 0.504, z, w - 0.016, 0.494, 1.56, shade, 0.009)
+        if (close) concrete.box(x, -3.17 + row * 0.504, z, w - 0.016, 0.494, 1.56, shade, 0.009)
       }
     }
     concrete.box(0, -0.861, z, width + 0.485, 0.12, 1.632, 0x9e7543, 0.018)
@@ -784,27 +856,27 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
       const x = pierX * s
       metal.box(x, -0.371, z, 0.55, 0.13, 0.765, 0x6d5246, 0.011)
       portalSkin(concrete, x, 3.012, z, 0.423, 6.7, 0.615, colors.pillar, false, 1082 + 3 * s + 17 * end)
-      for (const r of sides) scuffs(concrete, x, z, r, 1200 + 9 * s + 23 * end + r)
-      for (const h of [0.77, 4.28, 5.51, 6.035]) {
+      if (level) for (const r of sides) scuffs(concrete, x, z, r, 1200 + 9 * s + 23 * end + r)
+      for (const h of level ? [0.77, 4.28, 5.51, 6.035] : []) {
         concrete.box(x, h, z, 0.428, 0.012, 0.621, 0x918175)
       }
       metal.box(x, 6.357, z, 0.47, 0.128, 0.686, 0x8c7661, 0.01)
       metal.box(x, 6.451, z, 0.484, 0.086, 0.713, colors.plate, 0.012)
-      for (const r of sides) {
+      if (close) for (const r of sides) {
         metal.box(s * cableX + r * 0.075, cap, z, 0.041, 0.18, 0.566, colors.steel, 0.011)
         metal.box(x, 4.64, z + r * 0.312, 0.214, 0.232, 0.021, 0xb1967d, 0.005)
-        for (const a of sides)
+        if (full) for (const a of sides)
           for (const b of sides) {
             const xx = x + a * 0.079,
               yy = 4.64 + b * 0.082
             metal.rod(vector(xx, yy, z + r * 0.321), vector(xx, yy, z + r * 0.336), 0.012, 0x6b594a, 6)
           }
       }
-      metal.box(s * (pierX - 0.214), 1.118, z, 0.033, 0.242, 0.261, 0x88604b, 0.006)
-      metal.box(s * (pierX - 0.245), 1.099, z, 0.073, 0.08, 0.173, colors.plate, 0.006)
+      if (level) metal.box(s * (pierX - 0.214), 1.118, z, 0.033, 0.242, 0.261, 0x88604b, 0.006)
+      if (level) metal.box(s * (pierX - 0.245), 1.099, z, 0.073, 0.08, 0.173, colors.plate, 0.006)
       for (const b of sides)
         for (const d of sides) bolt(s * (pierX - 0.231), 1.119 + b * 0.082, z + d * 0.095, -s, 0.013)
-      metal.rod(vector(s * cableX - 0.13, cap, z), vector(s * cableX + 0.13, cap, z), 0.072, colors.dark, 12)
+      if (level) metal.rod(vector(s * cableX - 0.13, cap, z), vector(s * cableX + 0.13, cap, z), 0.072, colors.dark, 12)
       // Small supports and weatherproof heads above the framed panels.
       const lx = 0.63 * s
       metal.box(lx, 6.235, z, 0.116, 0.924, 0.59, 0x9f907c, 0.018)
@@ -819,10 +891,10 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
     metal.box(0, 4.58, z, bw + 0.13, bh + 0.13, 0.116, 0x4b514b, 0.017)
     metal.box(0, 4.58, z - end * 0.062, bw, bh, 0.018, 0xd9d8ca)
     for (const off of [-0.5, 0, 0.5]) metal.box(off * bw, 4.58, z - end * 0.083, 0.028, bh, 0.022, 0xa49d90)
-    const art = poster(end > 0)
+    const art = shared[end] ??= poster(end > 0)
     const face = new T.Mesh(
       new T.PlaneGeometry(bw, bh),
-      new T.MeshStandardMaterial({
+      shared['print'+end] ??= new T.MeshStandardMaterial({
         map: art,
         roughness: 0.72,
         color: 0xefe9e1,
@@ -840,10 +912,10 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
   }
 
   // A low centre cable with straight segments between the paired hangers.
-  for (let i = -4; i <= 4; i++) {
+  for (let i = -4; level && i <= 4; i++) {
     const z = i * pitch + offset
     metal.box(0, -0.217, z, 2 * cableX + 0.397, 0.161, 0.267, colors.girder, 0.013)
-    for (const b of sides) metal.box(0, -0.213 + b * 0.087, z, 2 * cableX + 0.42, 0.022, 0.31, colors.plate)
+    if (close) for (const b of sides) metal.box(0, -0.213 + b * 0.087, z, 2 * cableX + 0.42, 0.022, 0.31, colors.plate)
   }
   for (const s of sides) {
     const cx = s * cableX
@@ -855,10 +927,15 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
       if (last) {
         metal.rod(last, p, 0.037, 0x443738, 16)
         // Stranded cable relief, visible where the curve dips beside the walk.
-        metal.strand(last, p)
+        if (full || (close && i >= -2 && i <= 3)) metal.strand(last, p)
       }
       last = p
       if (Math.abs(i) === 5) continue
+      if (!close) {
+        metal.rod(vector(cx, -.115,z),vector(cx,y,z),.021,colors.girder)
+        if (level) metal.box(cx,y,z,.236,.101,.21,colors.plate)
+        continue
+      }
       for (const d of sides) {
         metal.box(cx, y + d * 0.052, z, 0.236, 0.043, 0.229, colors.plate, 0.008)
         const rx = cx + d * 0.075
@@ -873,7 +950,7 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
 
   // Strings of real bulbs, not point lights: they also read as silhouettes in daylight.
   for (const s of sides) {
-    const count = Math.ceil((2 * tower) / 0.46)
+    const count = Math.ceil((2 * tower) / [2.4,.92,.46,.46][level])
     let last = null
     for (let i = 0; i <= count; ++i) {
       const f = (2 * i) / count - 1
@@ -885,12 +962,12 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
       last = p
       if (i === 0 || i === count) continue
       const h = 0.058 + 0.026 * rand()
-      metal.rod(p, vector(x, y - h, z), 0.014, colors.dark, 7)
-      luminous.globe(x, y - h - 0.023, z, 0.03, 0xffedd7)
+      if (close) metal.rod(p, vector(x, y - h, z), 0.014, colors.dark, 7)
+      luminous.globe(x, y - (close ? h : 0) - 0.023, z, 0.03, 0xffedd7)
     }
   }
 
-  if (groundY) approaches(group, groundY, concrete.material, floor, half, rail)
+  if (groundY) approaches(group, groundY, concrete.material, floor, half, rail, level)
   // Place the main joint near the railing, not as a repeated stripe down the walk.
   for (let i = 0; i < floor.tex.length; i += 2) {
     floor.tex[i] = floor.tex[i] * 0.593 + 0.47
@@ -905,5 +982,42 @@ export function buildSuspension(length = 55.21, width = 4.4, textures = {}, grou
   metal.finish(group)
   concrete.finish(group)
   luminous.finish(group, false)
+  return group
+}
+
+// Work in bridge space, measuring to the whole deck rather than its centre:
+// a visitor at either landing must retain close-up detail. The user-selected
+// ceiling limits memory; no native buffers are built if starting on low.
+export function buildSuspension(length = 55.21, width = 4.4, textures = {}, groundY, quality = 'native') {
+  const shared = {}
+  const make = level => buildLevel(length, width, textures, groundY, level, shared)
+  const ceiling = q => q === 'low' ? 1 : q === 'balanced' ? 2 : 3
+  let current = ceiling(quality)
+  const group = make(current)
+  const slots = group.children.filter(mesh => mesh.name !== 'Афиша • Орёл' && mesh.name !== 'Покрытие')
+  const variants = []
+  variants[current] = slots.map(mesh => mesh.geometry)
+  function prepare(level) {
+    if (variants[level]) return variants[level]
+    const version = make(level)
+    return variants[level] = slots.map(mesh => version.getObjectByName(mesh.name).geometry)
+  }
+  // Prepare the cheaper buffers before the walk starts, never when the
+  // camera crosses a distance boundary for the first time.
+  for (let i=0; i<current; ++i) prepare(i)
+  group.userData.level = current
+  group.userData.update = ([u,v], q=quality, moving=false) => {
+    const cap = ceiling(q)
+    const d = Math.hypot(Math.max(0, Math.abs(u)-width*.5), Math.max(0, Math.abs(v)-length*.5))
+    const margin = moving ? 2 : 0
+    const next = q === 'ultra' ? 3 :
+      d > (current === 0 ? 50 : 63)-margin ? 0 :
+      cap === 1 || d > (current <= 1 ? 18 : 26)-margin ? 1 :
+      cap === 2 || d > (current <= 2 ? 8 : 15)-margin ? 2 : 3
+    if (next === current) return
+    const geometries = prepare(next)
+    for (let i=0; i<slots.length; i++) slots[i].geometry = geometries[i]
+    group.userData.level = current = next
+  }
   return group
 }

@@ -5,6 +5,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
 import { Faces, Parts, paint } from './batch.js'
 import { ALEX, JUBILEE, Index, random, inside, bounds, nearEdge, span, clamp } from './land.js'
 import { roadWidth, medians } from './surface.js'
+import { itinerary } from './walk.js'
 import { buildTrees } from './trees.js'
 
 const iron = 0x323532,
@@ -21,7 +22,7 @@ const forbiddenZ = [
   [44, 54],
   [93, 123],
 ]
-export function buildLife(scene, map, land, solids, tex) {
+export function buildLife(scene, map, land, solids, tex, view) {
   const rand = random(5561),
     props = new Parts(),
     glass = new Parts(),
@@ -339,17 +340,51 @@ export function buildLife(scene, map, land, solids, tex) {
       tree(x, z, 10.5 + rand() * 8)
     }
   }
+  // The old waterfront photographs show compact dark lamp standards at the
+  // edge of the upper path. Sample thinned rows from mapped path w640329157.
+  const path = map.ways.find((o) => o.id === 'w640329157')?.p
+  const trail = itinerary(map, land)
+  if (path)
+    for (let j = 1; j < path.length - 1; j++) {
+      const section = span(path[j - 1], path[j])
+      const n = Math.max(1, Math.round(section.length / 20.5))
+      for (let i = 0; i < n; i++) {
+        const [x, z] = section.from(2.4, section.length * ((i + 0.52) / n - 0.5))
+        if (
+          nearEdge(x, z, trail, 1.24, false) ||
+          land.inHouse(x, z, 1.3) ||
+          land.wet(x, z) ||
+          land.shore(x, z) < 2.9 ||
+          solids.blocked(x, z, 0.81)
+        )
+          continue
+        const y = land.ground(x, z)
+        props.round(x, y + 0.164, z, 0.169, 0.328, iron)
+        props.round(x, y + 0.525, z, 0.095, 0.47, steel)
+        props.round(x, y + 1.93, z, 0.047, 2.52, iron)
+        props.round(x, y + 3.14, z, 0.112, 0.12, steel)
+        glass.add('globe', x, y + 3.424, z, 0.191, 0.262, 0.191, 0xf6ebdf)
+        props.round(x, y + 3.653, z, 0.13, 0.057, iron)
+        props.round(x, y + 3.738, z, 0.038, 0.102, steel)
+        shade(x, z, 0.56)
+        solids.circle(x, z, 0.18)
+      }
+    }
   // The headless route verifier needs the same deterministic placement and solids.
   if (!scene) return { treeCount: trees.length }
-  plants.put(scene, new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }), false)
+  const small = new T.Group()
+  small.name = 'Уличная мебель'
+  scene.add(small)
+  plants.put(small, new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }), false)
   const light = new T.MeshStandardMaterial({
     roughness: 0.43,
     metalness: 0.18,
     emissive: 0xffe6ad,
     emissiveIntensity: 0.23,
   })
-  props.put(scene, new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0.15 }))
-  glass.put(scene, light, false)
+  props.put(small, new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0.15 }))
+  glass.put(small, light, false)
+  view?.within(small, [74, 126, 205], 26)
   const overhead = new LineSegmentsGeometry()
   overhead.setPositions(wires)
   const wireMaterial = new LineMaterial({
@@ -360,7 +395,12 @@ export function buildLife(scene, map, land, solids, tex) {
     depthWrite: false,
   })
   scene.add(new LineSegments2(overhead, wireMaterial))
-  fallen.put(scene, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), false)
+  const leaves = fallen.put(
+    scene,
+    new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+    false,
+  )
+  view?.add(leaves, [19, 32, 55], 12)
   wells.put(
     scene,
     new T.MeshLambertMaterial({ map: tex.soil, vertexColors: true, side: T.DoubleSide }),

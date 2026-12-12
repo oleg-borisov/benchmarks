@@ -79,7 +79,7 @@ export function addBlocks(scene, buildings, reserved, collider) {
     const dy=(eave-y0)/levels
     const fallbackRoof=roofColors[Math.floor(rnd()*roofColors.length)]
     const roof=new T.Color(b.cityRoofColor??fallbackRoof)
-    if(!open&&y0<1.9)collider.obstacle(b.rings)
+    if(!open&&y0<1.9)for(const rings of b.cityCollisionRings || [b.rings])collider.obstacle(rings)
     for(const [x,z,r] of b.cityFacadeObstacles||[])collider.post(x,z,r)
     if(rise)stats.pitched++;else stats.flat++
     roofForm(t,b.rings,eave,roof,rise,b.roof)

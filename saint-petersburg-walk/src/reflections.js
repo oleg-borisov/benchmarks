@@ -64,12 +64,17 @@ export function makeReflections(renderer,scene,camera,level,env,opts) {
     const enabled=opts.reflections && opts.quality!=='low'
     rain.reflectStrength.value=enabled?1:0
     if(!enabled)return
-    if(last.distanceToSquared(camera.position)<.095&&lastQ.angleTo(camera.quaternion)<.016&&currentTime===opts.dayTime)return
+    // Wet surfaces use world-space reprojection. A wider overscan lets several
+    // adjacent views reuse one reflection without swimming as the camera turns.
+    const ultra=opts.quality==='ultra',high=opts.quality==='high'
+    const step=ultra?.30:high?.62:1.18
+    const turn=ultra?.016:high?.055:.102
+    if(last.distanceToSquared(camera.position)<step*step&&lastQ.angleTo(camera.quaternion)<turn&&currentTime===opts.dayTime)return
     last.copy(camera.position);lastQ.copy(camera.quaternion);currentTime=opts.dayTime
     const c=mirrorCamera
     c.position.copy(camera.position);c.position.y*=-1
     c.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ')
-    c.aspect=camera.aspect;c.fov=Math.min(105,camera.fov+10)
+    c.aspect=camera.aspect;c.fov=Math.min(108,camera.fov+(ultra?10:17))
     c.updateProjectionMatrix();c.updateMatrixWorld()
     rain.mirrorMatrix.value.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
     const visible=level.visible
@@ -79,5 +84,5 @@ export function makeReflections(renderer,scene,camera,level,env,opts) {
     env.sky.position.copy(camera.position)
     level.visible=visible;env.water.visible=true
   }
-  return {draw,resize}
+  return {draw,resize,invalidate(){currentTime=-1}}
 }

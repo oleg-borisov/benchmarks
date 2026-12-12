@@ -10,6 +10,7 @@ import { addBlocks } from './facades.js'
 import { addGround, surfaceData } from './ground.js'
 import { addIronwork } from './ironwork.js'
 import { addStreet } from './street.js'
+import { makeVisibility, motionBudget, frameQueue } from './performance.js'
 import { makeOptics } from './optics.js'
 import { addPalaceSquare } from './landmarks.js'
 import { addAdmiralty } from './admiralty.js'
@@ -30,11 +31,20 @@ const defaults={
   reflections:true,sound:true,
 }
 const options={...defaults}
+const qualityKey='petersburg-walk:quality'
+const isQuality=value=>['low','balanced','high','ultra'].includes(value)
+try {
+  const saved=localStorage.getItem(qualityKey)
+  if(isQuality(saved))options.quality=saved
+}catch{/* Storage can be disabled in embedded or private browsing contexts. */}
+if(isQuality(params.get('quality')))options.quality=params.get('quality')
 const player={...places[0]}, collider=new Walkable()
 const audio=ambience(options)
 let map,env,rain,street,inputs,renderer,optics,scene,camera,ready=false,dirty=true,last=0,placeIndex=0
 let fallback=false,panels,clock=0,qualityScale=1
-const culls=[]
+let visibility,fullWidth,fullHeight,scaleNow=1,idleMs=0,queue,pendingMs=0
+const budget=motionBudget()
+const lastPosition=new T.Vector3(),lastOrientation=new T.Quaternion()
 const ui=setupUI({options,places,actions:{
   play(){if(fallback)return;inputs?.lock();audio.state(true);dirty=true},
   pause(){inputs?.stop();audio.state(false);dirty=true},
@@ -45,9 +55,16 @@ const ui=setupUI({options,places,actions:{
 
 function update(key) {
   if(key==='sound')audio.state(ui.isPlaying()&&!map?.isOpen())
-  if(key==='quality')resize()
-  env?.apply()
-  if(street)street(env.common.daylight.value)
+  if(key==='quality'){
+    try{localStorage.setItem(qualityKey,options.quality)}catch{/* No persistent storage. */}
+    resize()
+  }
+  if(key==='dayTime'||key==='quality'||key==='flashlight'||key==='bounce'||key==='reflections'){
+    const relight=key==='dayTime'||key==='quality'
+    env?.apply(relight)
+    if(street&&relight)street(env.common.daylight.value)
+    rain?.invalidate()
+  }
   dirty=true
 }
 function jump(x,z){
@@ -74,23 +91,46 @@ function resize(){
   const scale=({low:.60,balanced:Math.min(devicePixelRatio,1.24),high:Math.min(devicePixelRatio,2.4),ultra:Math.max(1.5,Math.min(devicePixelRatio*1.35,2.8))})[options.quality]
   const max=({low:650000,balanced:1720000,high:4050000,ultra:7900000})[options.quality]
   qualityScale=Math.min(scale,Math.sqrt(max/w/h))
-  const width=Math.max(2,Math.round(w*qualityScale)),height=Math.max(2,Math.round(h*qualityScale))
-  renderer.setSize(width,height,false)
-  rain?.resize(width,height)
-  optics.resize(width,height);ui.setDimensions(width,height)
+  fullWidth=Math.max(2,Math.round(w*qualityScale))
+  fullHeight=Math.max(2,Math.round(h*qualityScale))
+  budget.reset()
+  setScale(1)
+  rain?.resize(fullWidth,fullHeight)
   renderer.shadowMap.enabled=options.quality!=='low'
   dirty=true
 }
-function drawFrame(dt=0) {
+function setScale(scale){
+  scaleNow=scale
+  const w=Math.max(2,Math.round(fullWidth*scale)),h=Math.max(2,Math.round(fullHeight*scale))
+  renderer.setSize(w,h,false)
+  optics.resize(w,h)
+  ui.setDimensions(w,h)
+}
+function drawFrame(dt=0,interval=0) {
   inputs.simulate(dt,collider,camera,audio)
+  // Controls and collisions keep running when the GPU is busy. Submit only
+  // the newest pose and adapt to the actual interval between rendered views.
+  if(interval&&!queue.hasRoom()){pendingMs+=interval;return}
+  if(interval)interval+=pendingMs
+  pendingMs=0
+  const moving=!camera.position.equals(lastPosition)||!camera.quaternion.equals(lastOrientation)
+  lastPosition.copy(camera.position);lastOrientation.copy(camera.quaternion)
+  const scale=interval&&options.quality==='balanced'?budget.sample(interval,moving):1
+  if(scale!==scaleNow){setScale(scale);dirty=true}
+  // Keep sampling controls at full speed. Only water animates when still.
+  idleMs+=interval
+  if(interval&&!moving&&!dirty&&idleMs<50)return
+  idleMs=0
   env.tick(clock)
-  for(const [mesh,center,radius] of culls)mesh.visible=camera.position.distanceToSquared(center)<radius*radius
+  visibility(camera.position,options.quality)
   rain.draw()
   optics.render()
+  if(interval)queue.mark()
   dirty=false
 }
 async function screenshot(){
   if(fallback)return false
+  rain.invalidate()
   drawFrame(0)
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.962))
   if(!blob)throw new Error('Empty frame')
@@ -101,11 +141,17 @@ async function screenshot(){
 function frame(now){
   if(!ready||fallback)return
   requestAnimationFrame(frame)
-  const dt=clamp((now-last)/1000,0,.105);last=now
-  if(document.hidden)return
-  const active=ui.isPlaying()&&!map.isOpen()
-  if(active)clock+=dt
-  if(active||dirty)drawFrame(active?dt:0)
+  if(document.hidden||map.isOpen()){last=0;budget.pause();return}
+  const interval=last?now-last:0
+  if(!ui.isPlaying()){
+    last=0;budget.pause()
+    if(dirty)drawFrame()
+    return
+  }
+  last=now
+  const dt=clamp(interval/1000,0,.175)
+  clock+=dt
+  drawFrame(dt,interval)
 }
 const yieldToPage=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
 async function stage(percent,label){
@@ -129,6 +175,7 @@ async function start(){
     Object.assign(player,places[panels.getIndex()]); mountMap(); ui.ready()
     return
   }
+  queue=frameQueue(gl)
   renderer=new T.WebGLRenderer({canvas,context:gl,alpha:false,antialias:false})
   renderer.shadowMap.type=T.PCFSoftShadowMap
   scene=new T.Scene()
@@ -148,6 +195,8 @@ async function start(){
   await stage(.21,'Мостовые, реки и мосты')
   const level=new T.Group();scene.add(level)
   addGround(level,surfaces,roads,collider)
+  // Let opaque architecture reject expensive pavement samples first.
+  level.traverse(m=>{if(m.isMesh)m.renderOrder=5})
   rain=makeReflections(renderer,scene,camera,level,env,options)
   resize()
   await stage(.38,'Зимний дворец и Главный штаб')
@@ -163,7 +212,7 @@ async function start(){
   await stage(.71,'Сады, фонари и набережные')
   addIronwork(scene,areas,collider,surfaces.asphalt)
   street=addStreet(scene,data,collider);street(env.common.daylight.value)
-  scene.traverse(m=>{if(m.userData.range)culls.push([m,m.boundingSphere.center,m.userData.range+m.boundingSphere.radius])})
+  visibility=makeVisibility(scene)
   sealed=true;manager.itemEnd('city:build')
   await stage(.84,'Загружаем фотографии и фактуры')
   await loaded
@@ -177,9 +226,6 @@ async function start(){
   inputs=controls({canvas,player,ui,options,settings:update,map:()=>map})
   teleport(clamp(Math.trunc(Number(params.get('place'))||0),0,places.length-1))
   await stage(.94,'Выставляем свет')
-  if(params.get('quality')&&['low','balanced','high','ultra'].includes(params.get('quality'))){
-    options.quality=params.get('quality');resize()
-  }
   if(params.has('time')){options.dayTime=clamp(Number(params.get('time'))||0,0,1);update('dayTime')}
   drawFrame()
   await yieldToPage()

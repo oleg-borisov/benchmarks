@@ -30,36 +30,41 @@ function sprayMap() {
 
 function skeleton(seed,leaf,wood){
   const rand=random(seed), twigs=new Batch(), leaves=new Batch()
+  const trunks=new Batch(),sprays=new Batch()
   const tone=new T.Color('#74604a'), a=new T.Vector3(),b=new T.Vector3()
-  function limb(x,y,z,u,v,w,r0,r1){
+  function limb(x,y,z,u,v,w,r0,r1,batch=twigs){
     const dir=new T.Vector3(u-x,v-y,w-z).normalize()
     a.crossVectors(dir,new T.Vector3(1,0,0)).normalize()
     b.crossVectors(dir,a)
-    const n=r0>.075?8:4
+    const n=batch===trunks?4:r0>.075?8:4
     function point(k,top){
       const theta=k*Math.PI*2/n
       const axis=top?[u,v,w]:[x,y,z]
       const radius=top?r1:r0
       return axis.map((c,i)=>c+radius*(a.getComponent(i)*Math.cos(theta)+b.getComponent(i)*Math.sin(theta)))
     }
-    for(let i=0;i<n;i++)twigs.quad(point(i,false),point(i+1,false),point(i+1,true),point(i,true),tone)
+    for(let i=0;i<n;i++)batch.quad(point(i,false),point(i+1,false),point(i+1,true),point(i,true),tone)
   }
-  function tuft(x,y,z,size,yaw,up,color) {
+  function tuft(x,y,z,size,yaw,up,color,batch=leaves) {
     const right=[Math.cos(yaw),0,Math.sin(yaw)]
     const rise=[-Math.sin(yaw)*Math.sin(up),Math.cos(up),Math.cos(yaw)*Math.sin(up)]
     function corner(i,j){
       return [x,y,z].map((c,k)=>c+size*(i*right[k]*.5+j*rise[k]*.55))
     }
-    leaves.quad(corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1),color)
+    batch.quad(corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1),color)
   }
   limb(0,0,0,.06,3.8,.07,.22,.141)
   limb(.06,3.8,.07,-.15,7.9,.12,.15,.035)
+  limb(0,0,0,-.15,7.9,.12,.22,.035,trunks)
   for(let i=0;i<18;i++){
     const t=i/18,phi=i*2.39+rand()*.45,h=2.3+t*4.85
     const spread=(1.03+rand()*1.66)*(.8+.3*Math.sin(t*5))
     const x=spread*Math.cos(phi),z=spread*Math.sin(phi),y=h+.76+rand()*1.15
     limb(0,h,0,x*.52,y-.59,z*.52,.085,.044)
     limb(x*.52,y-.59,z*.52,x,y,z,.051,.018)
+    // At distance keep the same branch endpoints and hues; collapse each
+    // nine-spray tuft to two crossed, broader sprays and one primary stem.
+    if(i%3===0)limb(0,h,0,x,y,z,.095,.026,trunks)
     for(let j=0;j<4;j++){
       const d=rand()*.98,dir=phi+(rand()-.5)*4.2
       const u=x+d*Math.cos(dir),v=y-.26+rand()*1.22,w=z+d*Math.sin(dir)
@@ -69,11 +74,16 @@ function skeleton(seed,leaf,wood){
       const a=dir+rand()*2.7
       tuft(u,v,w,sz,a,rand()*.94-.46,hue)
       tuft(u,v,w,sz*.92,a+1.49,rand()*1.83-.75,hue)
-      if(j===0)tuft(u,v,w,sz,a+.31,1.29,hue)
+      if(j===0){
+        tuft(u,v,w,sz,a+.31,1.29,hue)
+        tuft(x,y+.28,z,sz*1.35,a,.24,hue,sprays)
+        tuft(x,y+.28,z,sz*1.32,a+1.49,-.38,hue,sprays)
+      }
     }
   }
   const collector=new T.Group()
   return {
+    farStem:trunks.mesh(collector,wood).geometry,farCrown:sprays.mesh(collector,leaf).geometry,
     stem:new Instances(twigs.mesh(collector,wood).geometry,wood),
     crown:new Instances(leaves.mesh(collector,leaf).geometry,leaf),
   }
@@ -89,8 +99,8 @@ export function treeNursery(){
   }
   function finish(scene){
     for(const tree of trees){
-      tree.stem.build(scene,true,true,138,293)
-      tree.crown.build(scene,true,false,138,345)
+      for(const m of tree.stem.build(scene,true,true,92,293))m.userData.lod={at:104,far:tree.farStem}
+      for(const m of tree.crown.build(scene,true,false,92,345))m.userData.lod={at:104,far:tree.farCrown}
     }
   }
   return {add,finish}

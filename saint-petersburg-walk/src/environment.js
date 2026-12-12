@@ -32,11 +32,12 @@ export function createEnvironment(scene, camera, opts) {
   const sky=new T.Mesh(new T.SphereGeometry(1950,32,18),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,uniforms:common,
     vertexShader:`varying vec3 dir;
-      void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999;}`,
+      void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w;}`,
     fragmentShader:`varying vec3 dir; `+skyGLSL+`
       void main(){gl_FragColor=vec4(atmosphere(normalize(dir)),1.);}`,
   }))
-  sky.renderOrder=-9999;sky.frustumCulled=false;scene.add(sky)
+  // Shade only clear-depth pixels after the opaque city and the river.
+  sky.renderOrder=20;sky.frustumCulled=false;scene.add(sky)
   const water = new T.Mesh(new T.PlaneGeometry(4600,3900,1,1),new T.ShaderMaterial({
     uniforms:common,
     vertexShader:`varying vec3 w;
@@ -91,7 +92,7 @@ export function createEnvironment(scene, camera, opts) {
   sun.shadow.radius=2
   sun.shadow.autoUpdate=false
   const last=new T.Vector2(1e6,1e6)
-  function apply(){
+  function apply(refreshShadow=true){
     const t=opts.dayTime
     const day=clamp(Math.sin((t+.03)*Math.PI*1.07)*3.25,0,1)
     const dusk=clamp(1.18-Math.sin(t*Math.PI)*1.15,.06,1)
@@ -108,7 +109,7 @@ export function createEnvironment(scene, camera, opts) {
     scene.fog.color.set(0xd8dcd8).lerp(new T.Color(0xf3c798),.62*dusk).lerp(new T.Color(0x394659),1-day)
     scene.fog.density=.00147+.00024*dusk
     torch.intensity=opts.flashlight?97:0
-    last.set(1e6,1e6)
+    if(refreshShadow)last.set(1e6,1e6)
   }
   function tick(time){
     common.time.value=time

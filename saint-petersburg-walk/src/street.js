@@ -1,3 +1,4 @@
+import { monumentLighting } from './illumination.js'
 import * as T from 'three'
 import { random, colorHash, bounds, contains } from './geography.js'
 import { Instances } from './geometry.js'
@@ -76,5 +77,6 @@ export function addStreet(scene,data,collider){
   }
   trees.finish(scene)
   for(const obj of [lamps,cylinder,box,cone])obj.build(scene,true,true,180,170)
-  return day=>{glass.emissiveIntensity=.1+2.6*(1-day)}
+  const monuments=monumentLighting(scene)
+  return day=>{glass.emissiveIntensity=.1+2.6*(1-day);monuments(day)}
 }

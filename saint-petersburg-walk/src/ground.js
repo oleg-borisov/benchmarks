@@ -1,18 +1,19 @@
 import * as T from 'three'
 import { Batch, Instances } from './geometry.js'
-import { inside, segmentDistance2 } from './geography.js'
+import { inside, segmentDistance2, random } from './geography.js'
 const white = new T.Color(0xffffff)
 const names=['square','asphalt','foot','lawn','sidewalk','bank','bridge']
 const loading = new T.TextureLoader()
-export function matTexture(name, linear=false) {
-  const img = loading.load('./assets/materials/'+name+'.webp')
+export function matTexture(name, linear=false, folder='materials') {
+  const img = loading.load('./assets/'+folder+'/'+name+'.webp')
   img.colorSpace = linear ? T.NoColorSpace : T.SRGBColorSpace
   img.wrapS = img.wrapT = T.RepeatWrapping
   img.anisotropy = 8
   return img
 }
 async function surface(name) {
-  const r=await fetch('./data/'+name+'.bin')
+  const layer=name==='square'?'square-paving':name
+  const r=await fetch('./data/'+layer+'.bin')
   if(!r.ok)throw Error('Missing ground: '+name)
   const stream=r.body.pipeThrough(new DecompressionStream('gzip'))
   return [name,await new Response(stream).json()]
@@ -21,36 +22,22 @@ export async function surfaceData() {
   return Object.fromEntries(await Promise.all(names.map(surface)))
 }
 
-function paving(name,tint,strength,roughness) {
-  const mat = new T.MeshStandardMaterial({
-    map:matTexture(name),normalMap:matTexture(name+'-normal', true),
+function paving(name,tint,strength,roughness,folder) {
+  return new T.MeshStandardMaterial({
+    map:matTexture(name,false,folder),normalMap:matTexture(name+'-normal',true,folder),
     normalScale:new T.Vector2(strength,strength),color:tint,
     vertexColors:true, roughness, side:T.DoubleSide,
   })
-  if(name==='square'){
-    mat.onBeforeCompile=shader=>{
-      // Contrasting pink granite setts follow the same rotated axes as the palace.
-      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-        #include <map_fragment>
-        vec2 p = vMapUv * 3.45;
-        vec2 d = abs(fract(p / 10.4 + .5) - .5) * 10.4;
-        float ds = min(d.x,d.y);
-        float aa = max(fwidth(ds), .012);
-        float band = 1.0-smoothstep(.185-aa,.185+aa,ds);
-        float seam = 1.0-smoothstep(.016,.016+aa,abs(ds-.185));
-        float patina = .98 + .035*sin(p.x*1.1 + sin(p.y*1.8)) + .065*sin(p.x*.22+p.y*.23);
-        diffuseColor.rgb *= patina * mix(vec3(.82,.93,1.06),vec3(1.42,1.17,1.18),band)*(1.-.19*seam);
-      `)
-    }
-  }
-  return mat
 }
 
 export function addGround(scene, data, roads, collider) {
   const sidewalk=paving('sidewalk',new T.Color(1.9,1.86,1.72),.7,.74)
   const granite=paving('granite',new T.Color(1.45,1.28,1.2),.65,.59)
+  const square=data.square
+  const bearing=-square.azimuth*Math.PI/180
+  const vary=random(8791)
   const surfaces={
-    square:[paving('square',new T.Color(1.1,1.17,1.24),.83,.43),3.45,-.629],
+    square:[paving('diabase',white,.86,.49,'paving'),square.metres,bearing],
     asphalt:[paving('asphalt',new T.Color(.94,.97,1),.59,.66),3],
     foot:[sidewalk,2.3],
     lawn:[paving('grass',new T.Color(.79,1.18,.79),.83,.9),2.51],
@@ -60,11 +47,38 @@ export function addGround(scene, data, roads, collider) {
   scene.userData.moist.forEach((m,i)=>m.userData.damp=[.84,.49,.5,.38][i])
   for(const [kind,[mat,scale,angle]] of Object.entries(surfaces)){
     const batches=new Map()
-    for(const rings of data[kind]){
+    function floor(rings,color=white,pitch=scale,rotation=angle,grout=false){
       const [x,z]=rings[0][0]
       const key=Math.floor((x+1300)/520)+','+Math.floor((z+1040)/520)
       if(!batches.has(key))batches.set(key,new Batch())
-      batches.get(key).floor(rings,0,white,scale,angle)
+      const batch=batches.get(key),first=batch.uv.length
+      batch.floor(rings,0,color,pitch,rotation)
+      // Center the granite slabs over the inlay rather than splitting a
+      // narrow strip down its entire length with a false grout line.
+      if(grout)for(let i=first;i<batch.uv.length;i+=2){
+        batch.uv[i]+=1/6
+        batch.uv[i+1]=batch.uv[i+1]*3/2+.25
+      }
+    }
+    // Real inlays, not a color mask over a cobble normal map. Share the
+    // existing road and granite batches; no extra per-pixel grid shader.
+    if(kind==='square'){
+      // Quarter turns keep each circular course centered but break up
+      // the repetition of chipped edges / light stones from bay to bay.
+      for(const rings of square.diabase){
+        const rotation=bearing+Math.floor(vary()*4)*Math.PI/2
+        floor(rings,new T.Color().setScalar(.92+.16*vary()),scale,rotation)
+      }
+    }else{
+      for(const rings of data[kind])floor(rings)
+      if(kind==='asphalt')for(const rings of square.asphalt)floor(rings)
+      if(kind==='sidewalk'){
+        for(const [key,tint] of [
+          ['gray',new T.Color(1.30,1.80,2.20)],
+          ['rose',new T.Color(1.48,1.55,1.65)],
+          ['base',new T.Color(1.14,.86,.83)],
+        ])for(const rings of square[key])floor(rings,tint,square.metres*.30,bearing,true)
+      }
     }
     for(const batch of batches.values())batch.mesh(scene,mat,false,true)
   }

@@ -1,3 +1,4 @@
+import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling } from './realism2.js'
 // Palace Square — exterior reconstruction from OSM footprints and licensed elevation photographs.
 // See LANDMARKS.md for survey anchors, photographic credits and intentional approximations.
 // Distances in metres. The square's local U,V axes are rotated 36.04° from east/south.
@@ -7,7 +8,7 @@ const world = ([u,v]) => [u*C+v*S,-u*S+v*C]
 const TAU = 2*Math.PI
 const cream=0xf5ebd8, shade=0xb9ae9e, mint=0x75af9e, ochre=0xe6b66e, gold=0xc49743
 const dark=0x262724, bronze=0x4c4940, stone=0x89847e, roof=0x667970
-const plate = {winter:331.75, 'winter-river':344.5, staff:640.75,
+const plate = {...entrancePlates, winter:331.75, 'winter-river':344.5, staff:640.75,
   'alexander-north':720,'alexander-south':720,'alexander-east':720,'alexander-west':720}
 const PI = Math.PI
 const architecturalIds = ['r69424','r1453436','r1453435','w309796655','w100016301','w102048766','r2000648','w827660977']
@@ -31,7 +32,7 @@ function workshop(T, scene) {
       tex.colorSpace=T.SRGBColorSpace; tex.anisotropy=8
       opts.map=tex
       // Picture luminance only gives shallow tool marks, not measured 3D geometry.
-      opts.bumpMap=tex
+      if (!entrancePlates[type]) opts.bumpMap=tex
       opts.bumpScale=type.startsWith('alexander-')?.021:.045
     }
     if(type==='masonry') {
@@ -114,9 +115,9 @@ function workshop(T, scene) {
     function box(x,y,z,w,h,d,col,type) {
       add(primitive('b',()=>new T.BoxGeometry()),x,y,z,w,h,d,col,type)
     }
-    function cyl(x,bottom,z,r,h,col,rt=r,segments=12,type) {
+    function cyl(x,bottom,z,r,h,col,rt=r,segments=12,type,open=false) {
       const ratio=Math.round(rt/r*100)/100
-      const g=primitive('c'+ratio+'/'+segments,()=>new T.CylinderGeometry(ratio,1,1,segments))
+      const g=primitive((open?'o':'c')+ratio+'/'+segments,()=>new T.CylinderGeometry(ratio,1,1,segments,1,open))
       add(g,x,bottom+h/2,z,r,h,r,col,type)
     }
     function ball(x,y,z,rx,ry,rz,col,type='metal',seg=7) {
@@ -224,10 +225,15 @@ function palacePier(f,x,d=.32,r=.51) {
   // Superimposed orders: ground story and piano nobile with gilt capitals.
   for(const [lo,hi] of [[.1,8.52],[9.2,20.52]]) {
     f.box(x,lo+.36,d,2.38*r,.72,2.23*r,cream)
-    f.cyl(x,lo+.67,d,r*1.12,.24,shade,r*1.1,10)
-    f.cyl(x,lo+.83,d,r,hi-lo-1.42,cream,r*.89,12)
-    f.cyl(x,hi-.71,d,r*.91,.15,shade,r*.96,10)
-    f.cyl(x,hi-.56,d,r,.48,gold,r*1.29,12,'metal')
+    if(lo<1&&r>.52)f.box(x,lo+.07,d,2.51*r,.13,2.49*r,0xa29585)
+    if(lo<1&&r>.52)f.box(x,lo+.69,d,2.46*r,.104,2.40*r,0xe3dace)
+    // Every joint is closed by the adjoining profile; interior caps would
+    // cost more triangles per pier than all of its visible gold relief.
+    f.cyl(x,lo+.71,d,r*1.13,.105,shade,r*1.11,10,'masonry',true)
+    f.cyl(x,lo+.815,d,r*1.11,.105,cream,r,10,'masonry',true)
+    f.cyl(x,lo+.92,d,r,hi-lo-1.63,cream,r*.89,10,'masonry',true)
+    f.cyl(x,hi-.71,d,r*.89,.21,shade,r*1.04,10,'masonry',true)
+    palaceCapital(f,x,hi,d,r)
     f.box(x,hi-.01,d,2.7*r,.16,2.48*r,cream)
   }
 }
@@ -246,7 +252,7 @@ function balustrade(f,w,front) {
 function palacePortal(f,x,w) {
   const r=w/2, spring=6.28, h=2.28
   f.box(x,4.44,-2.60,w+.24,8.95,.36,0x282625)
-  f.box(x,8.61,-1.26,w,.29,2.88,shade)
+  f.box(x,8.78,-1.26,w,.29,2.88,shade)
   for(const side of [-1,1]) {
     f.box(x+side*(r+.18),3.18,-1.23,.42,6.36,2.98,shade)
     f.box(x+side*(r+.13),3.23,.27,.25,6.46,.42,cream)
@@ -256,30 +262,12 @@ function palacePortal(f,x,w) {
     const a=PI*i/18,b=PI*(i+1)/18
     const px=x+r*Math.cos(a),qx=x+r*Math.cos(b),py=spring+h*Math.sin(a),qy=spring+h*Math.sin(b)
     f.quad([[px,py,.03],[px,8.78,.03],[qx,8.78,.03],[qx,qy,.03]],mint)
-    f.quad([[px,py,.03],[qx,qy,.03],[qx,qy,-2.6],[px,py,-2.6]],i%2?0x635f55:0x70685c)
+    portalCeiling(f,x,r,spring,h,a,b)
     f.quad([[px,py,-2.47],[x,spring-.05,-2.47],[qx,qy,-2.47]],0x262727)
   }
   lineArch(f,x,spring,.36,r,h,.36,cream,24,.34)
   lineArch(f,x,spring,.40,r+.29,h+.29,.095,shade,24,.17)
-  // Recessed wrought gates: detailed repeating openwork, gilt finials, medallion and wings.
-  f.box(x,2.56,-.88,w,5.03,.04,0x232627,'metal')
-  const gateU=w>7?462.3:419.28,half=w>7?14.0:8.4
-  f.panel(x-r,x+r,.14,5.04,-.812,'winter',[gateU-half,219,gateU+half,241.5],1.28)
-  for(let k=0;k<4;k++)f.box(x,[.21,1.47,3.8,4.92][k],-.72,w,.085,.075,bronze,'metal')
-  const count=Math.round(w/.235)
-  for(let j=0;j<=count;j++) {
-    const u=j/count*2-1, xx=x+r*u,hh=5.1+.63*u*u+.48*Math.cos(u*6.28)
-    f.cyl(xx,0,-.7,.029,hh,0x464747,.032,5,'metal')
-    if(j%2===0)f.cyl(xx,hh,-.7,.09,.27,gold,.006,5,'metal')
-  }
-  for(const s of [-1,1]){
-    f.bar([x,5.02,-.58],[x+s*.78,5.68,-.58],.13,gold,'metal',.20)
-    for(let i=0;i<4;i++)f.bar([x+.14*s,4.97,-.58],[x+s*(.54+i*.12),5.03+i*.135,-.58],.07,gold,'metal',.025)
-    lineArch(f,x+s*w*.205,2.52,-.62,.49,.74,.075,gold,12)
-    lineArch(f,x+s*w*.205,2.4,-.62,.33,.52,.06,bronze,12)
-  }
-  f.cyl(x,.1,-.60,.085,5.2,bronze,.09,7,'metal')
-  f.ball(x,5.24,-.56,.23,.34,.15,gold)
+  palaceGate(f,x,w)
 }
 function winterPalace(T,work,building) {
   const {frame,flush}=work, root=frame(), rings=building.rings.map(r=>r.map(local))
@@ -291,7 +279,13 @@ function winterPalace(T,work,building) {
     const bottom=river?211.8:236
     f.panel(x0,x1,1.56,22.05,.001,name,[u0,top,u1,bottom], [.75,.75,.98,.98])
     if(river)f.box((x0+x1)/2,.83,-.065,x1-x0,1.62,.31,0x93806a)
-    else {
+    else if(u1-u0>20) {
+      palaceWindows(f,x0,x1,u0,u1,top)
+      // Continue each sill down the same axis before the basement; avoid
+      // the lowest part of the photograph containing visitors and vehicles.
+      f.panel(x0,x1,.16,1.56,.005,name,[u0,236,u1,243.2],[.55,.55,.75,.75])
+      f.box((x0+x1)/2,.716,.058,x1-x0,.078,.194,0xb6ac9c)
+    } else {
       const n=Math.max(1,Math.round((x1-x0)/4.2))
       for(let j=0;j<n;j++)
         f.panel(x0+(x1-x0)*j/n,x0+(x1-x0)*(j+1)/n,.16,1.56,.005,name,[351,236,366.6,246.9])
@@ -368,6 +362,7 @@ function winterPalace(T,work,building) {
   for(const [lo,hi,u0,u1,top] of ranges.slice(5,10)){
     if(lo===-15.58){
       front.panel(lo,hi,8.84,22.05,0,'winter',[u0,top,u1,201.65])
+      palaceWindows(front,lo,hi,u0,u1,top,true)
       for(const [l,r] of [[-15.64,-13.94],[-8.17,-5.27],[3.1,6.07],[11.74,13.53]])
         front.box((l+r)/2,4.46,-1.38,r-l,8.95,2.8,mint)
     }else bay(front,lo,hi,u0,u1,248,top)

@@ -208,5 +208,25 @@
     "webpQuality": 70,
     "bytes": 1055762,
     "sha256": "707d2d3117f9909e1e0a41c89487d75f442dd51a5bd10e336dfd9bb4bfbf8895"
+  },
+  "winter-gate.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Winter_Palace%2C_St._Petersburg_%2817%29_%2837018902002%29.jpg",
+    "sourceSha256": "452bbf51b5251741911cd3c67aedb14f1a3ee1b085616d4a7fcc7762e63f9bdd",
+    "license": "CC-BY-2.0",
+    "width": 1920,
+    "height": 1267,
+    "webpQuality": 84,
+    "bytes": 256596,
+    "sha256": "3ebe9468018cf864a4df5b9f177a8317b890ec784061c157d84169d8c8a02ab5"
+  },
+  "winter-iron.webp": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/60/Winter_Palace_%285080341761%29.jpg",
+    "sourceSha256": "6adaff0ee7db797bfe3e62369aa0a5554dfb1f2c60b619cfdf3f739ca03f43dd",
+    "license": "CC-BY-2.0",
+    "width": 960,
+    "height": 1438,
+    "webpQuality": 82,
+    "bytes": 211528,
+    "sha256": "aa34d8cce67919d00dd7d708a1a07f44f6b271ef47ad802a07aefc67a8737609"
   }
 }

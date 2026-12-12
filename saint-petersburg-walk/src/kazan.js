@@ -33,11 +33,11 @@ export function addKazan(T, scene, project, buildings) {
   const metal=new Set([patina,ridge,roof,bronze,gold,brass,glass]);
   const swatches = new Map();
   function batch() { return { xyz:[], rgb:[], uv:[], idx:[] }; }
-  const main=[batch(),batch()], shaft=batch();
+  const main=[batch(),batch()], shaft=batch(), distant=batch();
   let instance=false;
   // Pairs of triangles share their corners, normals stay sharp over stone courses.
   function face(color,a,b,c,d,top=1,bottom=1) {
-    const m=instance?shaft:main[+metal.has(color)];
+    const m=instance||main[+metal.has(color)];
     const idx=m.xyz.length/3;
     let col=swatches.get(color);
     if(!col){col=new T.Color(color);swatches.set(color,col);}
@@ -112,7 +112,7 @@ export function addKazan(T, scene, project, buildings) {
   }
   // One detailed column is shared by all three porticoes and both curving galleries.
   const columns=[];
-  instance=true;
+  instance=shaft;
   centre.box(0,.12,0,1.92,.31,1.92,plinth,.66,.9);
   centre.box(0,.43,0,1.78,.23,1.78,pale);
   lathe([[.9,.65],[.9,.8],[.74,.94],[.79,1.05],[.725,1.15]],16,pale);
@@ -133,6 +133,10 @@ export function addKazan(T, scene, project, buildings) {
   }
   centre.box(0,13.55,0,1.84,.25,1.84,pale);
   centre.box(0,13.8,0,1.97,.24,1.97,bone);
+  // Preserve all 128 piers in the skyline. Beyond the colonnade's
+  // approach the carved capitals and individual flutes are subpixel.
+  instance=distant;
+  lathe([[.9,.12],[.72,1.12],[.56,12.55],[.95,14.04]],8,stone);
   instance=false;
   function column(x,z,orientation=0,brightness=1) {
     columns.push([x,z,orientation,brightness]);
@@ -439,6 +443,7 @@ export function addKazan(T, scene, project, buildings) {
     portico.setColorAt(i,light.setRGB(v,v,v));
   });
   portico.computeBoundingSphere();
+  portico.userData.lod={at:275,far:geo(distant)};
   portico.name='Колоннады и портики';
   for(const mesh of [new T.Mesh(geo(main[0]),stoneMaterial),new T.Mesh(geo(main[1]),metalMaterial),portico]){
     mesh.castShadow=mesh.receiveShadow=true;root.add(mesh);

@@ -33,8 +33,9 @@ export function makeOptics(renderer,camera,scene,environment,opts){
       return vec3((uv*2.-1.)*z*viewScale,-z);
     }
     float ambientAt(vec2 uv) {
+      if(aoPower<.1)return 1.;
       vec3 center=positionAt(uv);
-      if(center.z < -245. || aoPower<.1) return 1.;
+      if(center.z < -245.) return 1.;
       vec2 dx=vec2(inverseSize.x,0.),dy=vec2(0.,inverseSize.y);
       vec3 l=center-positionAt(uv-dx),r=positionAt(uv+dx)-center;
       vec3 b=center-positionAt(uv-dy),t=positionAt(uv+dy)-center;
@@ -43,10 +44,14 @@ export function makeOptics(renderer,camera,scene,environment,opts){
       float offset=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283;
       vec2 radiusUV=clamp(radius/(viewScale*(-center.z)*2.),inverseSize*2.,vec2(.07));
       float occ=0.;
+      vec2 ray=vec2(cos(offset),sin(offset));
+      // Rotate the kernel by the golden angle instead of evaluating 24
+      // trigonometric functions per pixel. Same 12 directions and radii.
+      const mat2 spiral=mat2(-.73737,.67549,-.67549,-.73737);
       for(int i=0;i<12;i++){
         float f=(float(i)+.5)/12.;
-        float angle=offset+float(i)*2.39996;
-        vec2 delta=vec2(cos(angle),sin(angle))*(.08+f*f*.92)*radiusUV;
+        vec2 delta=ray*(.08+f*f*.92)*radiusUV;
+        ray=spiral*ray;
         vec3 dir=positionAt(uv+delta)-center;
         float dist=length(dir);
         occ+=max(0.,(dot(norm,dir)-.015*radius)/(dist+.001)-.08)*(1.-smoothstep(.0,radius,dist));

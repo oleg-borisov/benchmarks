@@ -91,3 +91,16 @@
   .map-header p { display: none; }
   .map-list { width: 164px; }
 }
+
+.map-coverage { padding: 8px 20px; border-top: 1px solid var(--line); font-size: 13px; }
+.map-coverage-key { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 5px; }
+.map-coverage-key span { display: inline-flex; gap: 6px; align-items: center; }
+.map-coverage-key i { width: 10px; height: 10px; border: 1px solid #fff5; border-radius: 2px; }
+.map-coverage p { margin: 5px 0 0; color: #d3d8d9; }
+.map-coverage p a { color: var(--ice); }
+.map-coverage-toggle {
+  border-radius: 8px; padding: 5px 8px; min-height: 36px; border: 1px solid #ddeeff4a;
+  white-space: nowrap; color: var(--milk);
+}
+.map-coverage-toggle[aria-pressed="true"] { border-color: var(--sand); color: var(--sand); }
+@media (max-width: 760px), (max-height: 500px) { .map-coverage { padding: 6px 12px; font-size: 12px; } }

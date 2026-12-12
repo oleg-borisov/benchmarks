@@ -1,4 +1,5 @@
 import './map.css';
+import { coverageStyles, readCoverage } from './src/mapCoverage.js';
 
 // Local metres (east, south) from the column on Palace Square.
 const bounds = [-1219, -876, 1231, 1100];
@@ -28,7 +29,7 @@ const labels = [
 
 // Paint the OSM layers only while the map is open. The cached atlas keeps panning
 // independent of the number of paths, without retaining its texture during play.
-function atlas({ areas, roads, buildings, props = [] }) {
+function atlas({ areas, roads, buildings, props = [] }, coverage) {
   const tile = document.createElement('canvas');
   tile.width = Math.round(spanX); tile.height = Math.round(spanZ);
   const c = tile.getContext('2d', { alpha: false });
@@ -67,9 +68,11 @@ function atlas({ areas, roads, buildings, props = [] }) {
     if (prop.type !== 'tree') continue;
     c.beginPath(); c.arc(prop.x, prop.z, 2.1, 0, Math.PI * 2); c.fill();
   }
-  for (const item of buildings) {
-    polygon(item, item.name ? '#838986' : '#64717b', '#243542');
-  }
+  buildings.forEach((item, index) => {
+    const model = coverage?.[index];
+    const fill = model ? coverageStyles[model].color : item.name ? '#838986' : '#64717b';
+    polygon(item, fill, '#243542');
+  });
   return tile;
 }
 
@@ -99,8 +102,13 @@ const mapMarkup = `
       <header><span class="sun"></span><span class="eyebrow">Места для прогулки</span></header>
     </nav>
   </div>
+  <div class="map-coverage" hidden>
+    <div class="map-coverage-key"></div>
+    <p>Категории показывают, как сделаны модели, а не точность обмеров. <a href="./data/building-inventory.json" target="_blank" rel="noopener noreferrer">Полный реестр контуров</a></p>
+  </div>
   <footer class="map-footer">
     <span class="map-heading"><svg viewBox="0 0 24 24"><path d="M12 1 3 22l9-4 9 4Z"/></svg>Вы здесь</span>
+    <button class="map-coverage-toggle" type="button" aria-pressed="false">Покрытие 3D</button>
     <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
   </footer>`;
 
@@ -123,13 +131,49 @@ export function setupMap({data, places, player, ui, onOpen, onClose, onTravel}) 
   let tile, width, height, dpr, fit, scale, zoom = 1, cx, cz;
   let markers = [], highlighted = -1, moved = false, pinch = 0, last;
   let request, noticeTimer;
+  let coverage, showCoverage = false;
+  const coverageButton = modal.querySelector('.map-coverage-toggle');
+  const coverageBox = modal.querySelector('.map-coverage');
+
+  coverageButton.addEventListener('click', async () => {
+    if (!coverage) {
+      coverageButton.disabled = true;
+      coverageButton.textContent = 'Загрузка…';
+      try {
+        const response = await fetch(new URL('./data/building-inventory.json', document.baseURI));
+        if (!response.ok) throw new Error('Coverage unavailable');
+        coverage = readCoverage(await response.json(), data.buildings);
+      } catch {
+        if (modal.open) inform('Не удалось загрузить реестр. Попробуйте ещё раз.');
+        return;
+      } finally {
+        coverageButton.disabled = false;
+        coverageButton.textContent = 'Покрытие 3D';
+      }
+      const key = coverageBox.querySelector('.map-coverage-key');
+      for (const [model, {color, label}] of Object.entries(coverageStyles)) {
+        const entry = document.createElement('span'), swatch = document.createElement('i');
+        swatch.style.backgroundColor = color;
+        swatch.setAttribute('aria-hidden', 'true');
+        entry.append(swatch, document.createTextNode(label + ': ' + coverage.counts[model].toLocaleString('ru-RU')));
+        key.append(entry);
+      }
+    }
+    if (!modal.open) return;
+    showCoverage = !showCoverage;
+    coverageButton.setAttribute('aria-pressed', String(showCoverage));
+    coverageBox.hidden = !showCoverage;
+    tile.width = tile.height = 1;
+    tile = atlas(data, showCoverage ? coverage.models : null);
+    resize();
+  });
 
   function isOpen() { return modal.open; }
   function open() {
     if (isOpen()) return;
     modal.showModal();
     onOpen?.();
-    tile = atlas(data);
+    tile = atlas(data, showCoverage ? coverage.models : null);
     notice.textContent = '';
     fitAll();
     list.scrollTop = 0;

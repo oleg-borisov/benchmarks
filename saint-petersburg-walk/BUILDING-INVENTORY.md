@@ -54,3 +54,8 @@ python tools/check_building_sources.py --online
 ```
 
 При расхождении проверяйте страницу вручную, не подменяйте оригинал автоматически. Геоданные и производная база: © [участники OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), см. [GEODATA.md](GEODATA.md). Структурированные данные [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) — CC0. Для каждого изображения действуют его собственные условия.
+
+The in-game map can show this same register: open **Карта → Покрытие 3D**.
+The overlay distinguishes the standard volumes, source-specific frontages and
+dedicated models. It loads only when requested, not during the initial walk.
+Highlighted contours do not imply that unseen surfaces have been surveyed.

@@ -453,14 +453,28 @@
   stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===stickId)clearStick()};
   $('duck').onclick=()=>{player.crouch=!player.crouch;$('duck').setAttribute('aria-pressed',String(player.crouch))};
  }
+ let lastPaint=-Infinity,previousFrame=-Infinity,wasMoving=false;
+ const painted=[Infinity,Infinity,Infinity,Infinity,Infinity,Infinity];
  function animate(now){
    const dt=clamp((now-last)/1000,0,.36);last=now;
-   if(mode==='walk'){
+   if(mode==='walk'&&!document.hidden){
      if(player.walk(dt))audio.step(player.shore?'paving':player.field.ground(player.x,player.z));
-     dirt=true;
+     const moving=Math.abs(painted[0]-player.x)+Math.abs(painted[1]-player.z)+Math.abs(painted[2]-player.y)>.001||
+       Math.abs(painted[3]-player.yaw)+Math.abs(painted[4]-player.pitch)+Math.abs(painted[5]-player.roll)>.0001;
+     if(moving&&wasMoving){
+       const resolution=renderer.adapt(now-previousFrame,now);
+       if(resolution)$('resolution').textContent=resolution;
+     }else if(!moving)renderer.slowFrames=renderer.quickFrames=0;
+     wasMoving=moving;
+     dirt=dirt||moving||(!still&&now-lastPaint>95);
+   }else{
+     wasMoving=false;
    }
-   if(dirt&&mode!=='panorama'){
-     renderer.draw(player,now/1000);dirt=false;
+   previousFrame=now;
+   if(dirt&&mode!=='panorama'&&!document.hidden){
+     renderer.draw(player,now/1000);dirt=false;lastPaint=now;
+     painted[0]=player.x;painted[1]=player.z;painted[2]=player.y;
+     painted[3]=player.yaw;painted[4]=player.pitch;painted[5]=player.roll;
    }
    requestAnimationFrame(animate);
  }

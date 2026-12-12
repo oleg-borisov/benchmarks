@@ -86,11 +86,11 @@ Object.assign(Zone, (()=>{
  }
  function optics(){
   const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,
-   uniforms:{frame:{value:null},depth:{value:null},project:{value:new T.Vector2()},ao:{value:true},texel:{value:new T.Vector2()},ev:{value:1},lens:{value:.65},sharp:{value:.36},
+   uniforms:{frame:{value:null},depth:{value:null},project:{value:new T.Vector2()},ao:{value:true},aoSamples:{value:12},texel:{value:new T.Vector2()},ev:{value:1},lens:{value:.65},sharp:{value:.36},
     grain:{value:0},shafts:{value:true},lightPos:{value:new T.Vector2()},front:{value:0}},
    vertexShader:`varying vec2 coord;void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}`,
    fragmentShader:`varying vec2 coord;uniform sampler2D frame;uniform vec2 texel;uniform float ev,lens,sharp,grain,front;
-    uniform vec2 lightPos;uniform bool shafts,ao;uniform sampler2D depth;uniform vec2 project;
+    uniform vec2 lightPos;uniform bool shafts,ao;uniform int aoSamples;uniform sampler2D depth;uniform vec2 project;
     vec3 surface(vec2 p){
      const float near=.082, far=2300.;
      float d=near*far/(far-texture2D(depth,p).x*(far-near));
@@ -111,14 +111,15 @@ Object.assign(Zone, (()=>{
      float a=fract(dot(floor(gl_FragCoord.xy),vec2(.073,.311)))*6.283;
      vec2 dir=vec2(cos(a),sin(a));
      for(int i=1;i<=12;i++){
-       float k=(float(i)+1.)*.0769;
+       if(i>aoSamples)break;
+       float k=(float(i)+1.)/float(aoSamples+1);
        vec3 v=surface(p+texR*dir*k*k)-c;
        float l=length(v);
        float toward=max(dot(normal,v)/max(l,.0005)-.085,0.);
        occ+=toward*(1.-smoothstep(radius*.12,radius*1.23,l))*smoothstep(.004,.016,l);
        dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
      }
-     return 1.-min(.53,occ*.176)*(1.-smoothstep(68.,100.,d));
+     return 1.-min(.53,occ*.176*12./float(aoSamples))*(1.-smoothstep(68.,100.,d));
     }
     float noise(vec2 p){return fract(52.982 * fract(dot(p,vec2(.06711056,.00583715))));}
     vec3 srgb(vec3 x){return mix(12.92*x,1.055*pow(max(x,0.),vec3(1./2.4))-.055,step(.0031308,x));}
@@ -180,6 +181,10 @@ Object.assign(Zone, (()=>{
     this.target=new T.WebGLRenderTarget(32,32,{depthTexture:new T.DepthTexture(32,32,T.UnsignedIntType),type:gl.getExtension('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType});
     const formats=gl.getInternalformatParameter(gl.RENDERBUFFER,this.target.texture.type===T.HalfFloatType?gl.RGBA16F:gl.RGBA8,gl.SAMPLES);
     this.msaa=Math.min(4,Math.max(0,...(formats||[])));
+    this.quickSamples=Math.max(0,...Array.from(formats||[]).filter(n=>n<=2));
+    this.renderScale=1;this.slowFrames=0;this.quickFrames=0;this.lastAdjust=-Infinity;
+    this.cullAt=new T.Vector2(Infinity,Infinity);this.cullRange=0;
+    this.mirrorPosition=new T.Vector3();this.mirrorRotation=new T.Quaternion();
     this.post=new T.Scene();this.postCam=new T.OrthographicCamera(-1,1,1,-1,0,2);this.postCam.position.z=1;
     this.finish=optics();this.post.add(new T.Mesh(new T.PlaneGeometry(2,2),this.finish));
     this.water=makeWater(this.mirror);
@@ -195,14 +200,28 @@ Object.assign(Zone, (()=>{
   place(shore){
    this.shore=shore;this.city.root.visible=!shore;this.coast.root.visible=shore;
    this.scene.fog.density=shore?.00102:this.quality==='low'?.008:.0047;
-   this.shadowAt.x=1e6;this.lastMirror=-Infinity;
+   this.shadowAt.x=1e6;this.lastMirror=-Infinity;this.cullAt.set(Infinity,Infinity);
    this.cam.fov=shore?49:61;
   }
+  adapt(frameMs,now){
+    if(this.quality!=='balanced'||frameMs<1||frameMs>2000)return false;
+    this.slowFrames=frameMs>34?this.slowFrames+(frameMs>80?3:1):Math.max(0,this.slowFrames-2);
+    this.quickFrames=frameMs<19?this.quickFrames+1:0;
+    if(now-this.lastAdjust<1300)return false;
+    const prev=this.renderScale;
+    if(this.slowFrames>=9)this.renderScale=Math.max(.56,prev-(frameMs>80?.18:.12));
+    else if(this.quickFrames>=100)this.renderScale=Math.min(1,prev+.08);
+    if(Math.abs(this.renderScale-prev)<.001)return false;
+    this.lastAdjust=now;this.slowFrames=this.quickFrames=0;
+    return this.resize();
+  }
   resize(quality=this.quality){
+    const different=this.quality!==quality;
+    if(different){this.renderScale=1;this.slowFrames=this.quickFrames=0;this.lastAdjust=-Infinity}
     this.quality=quality;
     const w=innerWidth,h=innerHeight;
-    const maxPixels={low:610000,balanced:1290000,native:3600000,ultra:6240000}[quality];
-    const dpr=Math.min(Math.sqrt(maxPixels/(w*h)),({low:.7,balanced:1,native:devicePixelRatio,ultra:Math.max(1.5,devicePixelRatio)})[quality]);
+    const maxPixels={low:610000,balanced:940000,native:3600000,ultra:6240000}[quality];
+    const dpr=Math.min(Math.sqrt(maxPixels/(w*h)),({low:.7,balanced:1,native:devicePixelRatio,ultra:Math.max(1.5,devicePixelRatio)})[quality])*(quality==='balanced'?this.renderScale:1);
     const width=Math.max(2,Math.floor(w*dpr)),height=Math.max(2,Math.floor(h*dpr));
     const size=quality==='low'?1536:quality==='balanced'?2560:quality==='ultra'?4096:3072;
     if(size!==this.sun.shadow.mapSize.x){
@@ -212,13 +231,13 @@ Object.assign(Zone, (()=>{
     this.gl.setSize(width,height,false);
     this.cam.aspect=w/h;
     this.cam.updateProjectionMatrix();
-    const msaa=quality==='low'?0:this.msaa;
+    const msaa=quality==='low'?0:quality==='balanced'?this.quickSamples:this.msaa;
     if(this.target.samples!==msaa){this.target.dispose();this.target.samples=msaa}
     this.target.setSize(width,height);this.mirror.setSize(Math.ceil(width*.6),Math.ceil(height*.6));
     this.finish.uniforms.texel.value.set(1/width,1/height);
     this.water.material.uniforms.resolution.value.set(width,height);
     this.scene.fog.density=this.shore?.00102:quality==='low'?.008:.0047;
-    this.shadowAt.x=1e6;
+    if(different||!this.sun.shadow.map)this.shadowAt.x=1e6;
     this.lastMirror=-Infinity;
     return width+' × '+height;
   }
@@ -229,16 +248,21 @@ Object.assign(Zone, (()=>{
     cam.position.set(x,y,z);cam.rotation.set(pitch,yaw,roll||0,'YXZ');
     cam.updateMatrixWorld();this.dome.position.copy(cam.position);
     torch.position.copy(cam.position);torch.target.position.set(0,0,-1).applyMatrix4(cam.matrixWorld);
-    if(this.shadowAt.distanceToSquared(cam.position)>12**2){
+    if(this.shadowAt.distanceToSquared(cam.position)>(this.quality==='balanced'?8:12)**2){
       this.shadowAt.copy(cam.position);
       sun.position.copy(cam.position).addScaledVector(sunDir,151);
       sun.target.position.copy(cam.position);this.gl.shadowMap.needsUpdate=true;
     }
     const world=this.shore?this.coast:this.city;
     world.stream ||= new Zone.Stream(world,this.pix,this.breeze);
-    if(world.stream.sync(x,z,this.quality,cam))gl.shadowMap.needsUpdate=true;
-    world.cull(x,z,this.shore?1380:this.quality==='low'?200:340);
+    const streamed=world.stream.sync(x,z,this.quality,cam);
+    if(streamed&&(this.quality==='native'||this.quality==='ultra'))gl.shadowMap.needsUpdate=true;
+    const range=this.shore?1380:this.quality==='low'?200:340;
+    if(this.cullRange!==range||(x-this.cullAt.x)**2+(z-this.cullAt.y)**2>9){
+      this.cullRange=range;this.cullAt.set(x,z);world.cull(x,z,range+3);
+    }
     this.finish.uniforms.ao.value=this.quality!=='low';
+    this.finish.uniforms.aoSamples.value=this.quality==='balanced'?7:12;
     const fy=Math.tan(cam.fov*Math.PI/360);this.finish.uniforms.project.value.set(fy*cam.aspect,fy);
     const lens=this.finish.uniforms,origin=cam.position.clone().addScaledVector(sunDir,900).project(cam);
     lens.front.value=clamp(sunDir.dot(cam.getWorldDirection(new T.Vector3()))*3-1.6,0,1);
@@ -246,7 +270,12 @@ Object.assign(Zone, (()=>{
     lens.grain.value=(t*31)%257;
     if(this.shore){
      water.material.uniforms.flow.value=t;water.material.uniforms.reflecting.value=this.reflections;
-     if(this.reflections&&(t-this.lastMirror>.06||t<this.lastMirror)){
+     const quick=this.quality==='balanced'||this.quality==='low';
+     const mirrorMoved=!quick||this.mirrorPosition.distanceToSquared(cam.position)>.23**2||
+       Math.abs(this.mirrorRotation.dot(cam.quaternion))<.99999;
+     if(this.reflections&&(t<this.lastMirror||this.lastMirror===-Infinity||
+        (mirrorMoved&&t-this.lastMirror>(quick?.105:.06)))){
+      this.mirrorPosition.copy(cam.position);this.mirrorRotation.copy(cam.quaternion);
       this.lastMirror=t;secondary.copy(cam);secondary.position.y=-cam.position.y-.09;
       secondary.rotation.set(-pitch,yaw,-(roll||0),'YXZ');secondary.updateMatrixWorld();
       water.visible=false;this.dome.position.copy(secondary.position);

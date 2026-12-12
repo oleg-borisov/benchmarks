@@ -5,7 +5,7 @@ Object.assign(Zone, (()=>{
  const {T,World,clamp}=Zone;
  const performanceTiers={
   low:     {shell:72,blocks:4,grove:[12,33,96,206],budget:[4,20,115]},
-  balanced:{shell:113,blocks:8,grove:[22,57,132,340],budget:[12,55,240]},
+  balanced:{shell:113,blocks:8,grove:[22,57,108,340],budget:[12,55,185]},
   native:  {shell:137,blocks:12,grove:[26,68,155,375],budget:[17,74,340]},
   ultra:   {shell:157,blocks:16,grove:[31,78,181,410],budget:[25,90,475]}
  };
@@ -21,7 +21,8 @@ Object.assign(Zone, (()=>{
  }
  const S=160;
  function groundPatch(w){
-   const geo=new T.PlaneGeometry(S,S,228,228);geo.rotateX(-Math.PI/2);
+   const divisions=112;
+   const geo=new T.PlaneGeometry(S,S,divisions,divisions);geo.rotateX(-Math.PI/2);
    const count=geo.attributes.position.count,color=new T.Color(0xefebc2),colors=new Float32Array(count*3);
    for(let i=0;i<count;i++)color.toArray(colors,3*i);
    geo.setAttribute('color',new T.BufferAttribute(colors,3));
@@ -30,7 +31,7 @@ Object.assign(Zone, (()=>{
    let cx=Infinity,cz=Infinity;
    return (x,z)=>{
     if(Math.abs(x-cx)<17&&Math.abs(z-cz)<17)return;
-    const step=S/228;
+    const step=S/divisions;
     cx=Math.round(x/step)*step;cz=Math.round(z/step)*step;
     const {position,uv}=geo.attributes;
     for(let i=0;i<count;i++){
@@ -160,6 +161,7 @@ Object.assign(Zone, (()=>{
      }
      for(const item of this.batches.values())for(const node of item.models){
        node.count=item.count;node.visible=item.count>0;
+       node.castShadow=item.lod<2||(item.lod===2&&(quality==='native'||quality==='ultra'));
        if(node.visible){
          node.instanceMatrix.needsUpdate=true;
          node.instanceColor.needsUpdate=true;

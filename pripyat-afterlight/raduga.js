@@ -123,7 +123,9 @@
  window.updateGlassProbe=function(r,w,cam){
    const mat=w.materials.vitre,u=mat.uniforms,{x,z}=cam.position;
    const stream=w.stream;
-   if(!stream.hasGlass||r.quality==='low'){u.probe.value=0;return}
+   // Standard mode uses the HDR sky reflection already in the glass shader.
+   // Keep the live six-face reflection for explicit full-detail presets.
+   if(!stream.hasGlass||r.quality==='low'||r.quality==='balanced'){u.probe.value=0;return}
    if(u.probe.value!==0&&u.probeEye.value.distanceToSquared(cam.position)<15*15)return;
    if(!w.probe){
      const rt=new T.WebGLCubeRenderTarget(192,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});

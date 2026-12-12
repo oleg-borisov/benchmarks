@@ -19,6 +19,7 @@ def capture():
     parser.add_argument("indices", type=int, nargs="*", help="Capture only these zero-based views")
     parser.add_argument("--chromium", help="Path to a local Chromium executable")
     parser.add_argument("--software", action="store_true", help="Use SwiftShader instead of the GPU")
+    parser.add_argument("--quality", choices=("low", "balanced", "high", "ultra"), default="ultra", help="Fixed quality for stills")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     dist = root / "dist"
@@ -35,7 +36,7 @@ def capture():
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
-        page.goto(f"http://127.0.0.1:{server.server_port}/?diagnostics&quality=ultra")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?diagnostics&quality={args.quality}")
         page.wait_for_function("window.walkTest?.ready", timeout=120000)
         places = page.evaluate("walkTest.places")
         for i in args.indices or range(len(places)):

@@ -1,6 +1,7 @@
 // The two southern balconies are carried on open porticoes, not two
 // windowed extensions to the rooms upstairs. Local +z faces the square;
 // the front edge of the canopy is at z=0. See WINTER-PALACE.md.
+import { shell as crest, capitalLeaves } from './palace-relief.js'
 const shell=0xf5ebd8,shadow=0xc6bca9,mint=0x81b3a5,shade=0x605752
 const granite=0x906f63,bronze=0x464844,brass=0xb08a4f,green=0x244136
 const spring=5.29, rise=2.16
@@ -20,9 +21,7 @@ function wedge(f,r,run,face){
     f.quad(i===0?[a,d,b]:i===N-1?[a,c,b]:[a,c,d,b],0xd9cbb9,'masonry',
       undefined,i===0?[.68,.46,.68]:i===N-1?[.68,.46,.68]:[.68,.46,.46,.68])
     if(!face)continue
-    for(const z of [.42]){
-      f.quad([pt(i,0,z),pt(i+1,0,z),[b[0],8.87,z],[a[0],8.87,z]],z>.1?mint:shadow)
-    }
+    f.quad([pt(i,0,.42),pt(i+1,0,.42),[b[0],8.87,.42],[a[0],8.87,.42]],mint)
     const p=(j,o,z)=>pt(j,o,z)
     f.quad([a,b,p(i+1,0,.54),p(i,0,.54)],shadow)
     for(const [lo,hi,z,col] of [[0,.209,.54,shell],[.209,.253,.57,shadow]]){
@@ -56,7 +55,7 @@ function door(f,w){
 
 // The 4 corner supports carry clusters of shafts, rather than one square
 // extrusion. Corner blocks share the underside of the gallery/parapet.
-function pier(f,x,z,s,back,capital){
+function pier(f,x,z,s,back){
   const r=.355
   f.box(x,.65,z,1.533,1.31,1.47,granite)
   f.box(x,1.322,z,1.558,.126,1.52,0xac8e75)
@@ -64,7 +63,8 @@ function pier(f,x,z,s,back,capital){
   const shafts=back?[[s*.357,.085]]:[[s*.361,.244],[-s*.356,.244],[s*.361,-.474]]
   for(const [u,v] of shafts){
     f.cyl(x+u,1.356,z+v,r,3.475,shell,r*.924,20,'masonry',true)
-    capital(f,x+u,5.24,z+v,r*.916)
+    f.cyl(x+u,4.708,z+v,r,.5,brass,r*1.216,14,'masonry',true)
+    capitalLeaves(f,x+u,5.24,z+v,r*.916)
   }
   for(const [y,w,h,col] of [[5.315,1.61,.21,shell],[5.488,1.71,.133,shadow],
     [5.65,1.82,.194,shell],[8.93,1.72,.298,shell],[9.63,1.36,.98,mint],[10.223,1.54,.213,shell]])
@@ -86,18 +86,20 @@ function handrail(f,r){
   }
 }
 
-export function portico(f,width,depth,capital){
+export function portico(f,width,depth){
   const r=width*.5-.76,run=(depth-1.42)*.5
   const centre=f.child(0,-run-.694)
   const front=centre.child(0,run)
   const rear=centre.child(0,-run,Math.PI)
   wedge(front,r,run,true);wedge(rear,r,run,false)
   handrail(front,r)
+  crest(front,0,8.093,.508,1.59,1.18,true)
   for(const s of [-1,1]){
     const side=centre.child(s*r,0,-s*Math.PI/2)
     wedge(side,run,r,true)
     handrail(side,run)
-    for(const back of [false,true])pier(centre,s*r,back?-run:run,s,back,capital)
+    crest(side,0,8.093,.501,1.493,1.12,true)
+    for(const back of [false,true])pier(centre,s*r,back?-run:run,s,back)
   }
   for(const [y,h,p,c] of [[8.718,.196,.035,shadow],[8.93,.273,.207,shell],[9.107,.11,.271,shadow]])
     centre.box(0,y,0,width+2*p,h,depth-.08+p,c)

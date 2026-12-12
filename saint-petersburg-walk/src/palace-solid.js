@@ -284,12 +284,12 @@ export function palaceDetails(work) {
     // All three storeys in a bay reuse a single solid template. The
     // transform carries the actual axis, width and bearing of that bay.
     // Avoid allocating hundreds of copies of the same rings and scrolls.
-    bay(tile,key,frame,x,width,draw){
+    bay(tile,key,frame,x,width,draw,y=0,z=0,depth=1){
       if(!templates.has(key))templates.set(key,{draw,tiles:new Map()})
       const {tiles}=templates.get(key)
       if(!tiles.has(tile))tiles.set(tile,[])
-      const [a,,b]=frame.p(x,0,0),[u,,v]=frame.p(x+width,0,0),[p,,q]=frame.p(x,0,1)
-      tiles.get(tile).push(new T.Matrix4().set(u-a,0,p-a,a, 0,1,0,0, v-b,0,q-b,b, 0,0,0,1))
+      const [a,,b]=frame.p(x,0,z),[u,,v]=frame.p(x+width,0,z),[p,,q]=frame.p(x,0,z+depth)
+      tiles.get(tile).push(new T.Matrix4().set(u-a,0,p-a,a, 0,1,0,y, v-b,0,q-b,b, 0,0,0,1))
     },
     flush(){
       for(const mesh of work.origin.children)if(mesh.name.startsWith('Зимний дворец / '))dress(mesh)
@@ -408,7 +408,7 @@ export function palaceBalcony(f,details) {
 
 // Curved baroque crown, projecting fillet, keystone and shell ribs.
 // The offsets are local to the measured opening, not a uniform facade grid.
-export function windowCrown(f,x,r,y1,ground,arched) {
+export function windowCrown(f,x,r,y1,ground,arched,sculpted=false) {
   const cream=0xf0e3ce, shade=0xb3a38b, gold=0xc4974d
   const w=r+.32,h=ground?.44:.345
   const path=[]
@@ -430,6 +430,7 @@ export function windowCrown(f,x,r,y1,ground,arched) {
     f.box(x+s*w,y1+.158,.106,.24,.222,.237,shade)
     f.box(x+s*w,y1+.25,.153,.28,.066,.32,cream)
   }
+  if(sculpted)return
   const y=y1+.23
   const fn=(u,v,d)=>[x+u*r,y+h*v,d]
   for(let i=-3;i<=3;i++){

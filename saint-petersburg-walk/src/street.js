@@ -26,7 +26,7 @@ export function addStreet(scene,data,collider){
   for(const p of all){
     const {x,z,type}=p
     if(Math.hypot(x,z)<21)continue
-    if(type==='street_lamp'&&+p.id.slice(1)>=11126126049&&+p.id.slice(1)<=11126126073)continue
+    if(type==='street_lamp'&&+p.id.slice(1)>=11126126047&&+p.id.slice(1)<=11126126073)continue
     const seed=colorHash(p.id),rand=random(seed),angle=p.direction!==undefined?p.direction*Math.PI/180:(seed%4)*Math.PI*.5+.63
     const offset=(u,v)=>[x+Math.cos(angle)*u+Math.sin(angle)*v,z-Math.sin(angle)*u+Math.cos(angle)*v]
     if(type==='tree'){

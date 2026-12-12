@@ -52,14 +52,21 @@ video = """## Переход через Зимнюю канавку
 
 Референс видеосъёмки: [ролик с Невы, 2018, Pierre André Leclercq](https://commons.wikimedia.org/wiki/File:Saint_Petersburg_Winter_Palace_Embankment_facade_en_2018.ogv), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Фрагменты использованы для анализа нескольких положений камеры. В прогулке нет кадров и звука этого видео: переход построен в геометрии и сверён по фото.
 """
+square = """## Дворцовая площадь
+
+[Пешеходная граница и критерии реконструкции](PALACE-SQUARE.md).
+[Фонари и покрытие](PAVING.md) · [ограды и фонари у Александровской колонны](COLUMN-DETAIL.md)
+· [Южные крыльца Зимнего дворца](WINTER-PALACE.md) · [Штаб гвардейского корпуса](GUARDS.md).
+"""
 content = subprocess.run(
     ["pandoc", "-f", "gfm", "-t", "html5", "--wrap=none"],
-    input="\n\n".join([intro, materials, facades, kazan, arch, casts, city, column, video]),
+    input="\n\n".join([intro, materials, facades, kazan, arch, casts, city, column, video, square]),
     check=True, text=True, capture_output=True,
 ).stdout
 # Static deployment includes the geodata and in-app credits, but not source files.
 for target in ("CITY-MODELS.md", "ADMIRALTY.md", "KAZAN.md", "src/cast-profiles.js",
-               "MATERIALS.md", "FRONTAGES.md", "src/cast-relief.js", "GEODATA.md"):
+               "MATERIALS.md", "FRONTAGES.md", "src/cast-relief.js", "GEODATA.md",
+               "PALACE-SQUARE.md", "PAVING.md", "COLUMN-DETAIL.md", "WINTER-PALACE.md", "GUARDS.md"):
     source_url = "https://github.com/oleg-borisov/benchmarks/blob/feat/saint-petersburg-walk/saint-petersburg-walk/" + target
     content = content.replace(f'href="{target}"', f'href="{source_url}"')
     content = content.replace(f'href="./{target}"', f'href="{source_url}"')

@@ -3,6 +3,7 @@
 // Source photographs and CC BY 2.0 attribution: MATERIALS.md and credits.html.
 // The same samples follow the geometry at all times of day and from any angle.
 export const entrancePlates = {'winter-gate': 633.5, 'winter-iron': 1438}
+import {capitalLeaves,shell,apron} from './palace-relief.js'
 import {windowCrown} from './palace-solid.js'
 const gilt='winter-gate',ivory=0xeee7d9
 export { palaceGate, palaceVault, palaceDetails, palaceBalcony } from './palace-solid.js'
@@ -10,7 +11,14 @@ const quad=(f,vertices,uv,light=1,type=gilt)=>f.quad(vertices,0xffffff,type,uv,l
 
 // The flared, voluted capital is a curved surface, not a flat ornament.
 // The raised rings remain separate geometry for a correctly lit silhouette.
-export function palaceCapital(f,x,y,z,r) {
+export function palaceCapital(f,x,y,z,r,details) {
+  if(details){
+    const u=f.p(x,0,z)[0]
+    f.cyl(x,y-.52,z,r*1.04,.47,0xad7e3a,r*1.32,16,'masonry',true)
+    const tile='Площадь '+Math.round(u/63)
+    details.bay(tile,'капитель',f,x,2*r,unit=>capitalLeaves(unit,0,0,0,.5),y,z,2*r)
+    return
+  }
   const y0=y-.52,y1=y-.05
   for(let i=0;i<16;i++){
     const a=-Math.PI+i*Math.PI/8, b=a+Math.PI/8
@@ -98,11 +106,17 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
     }
     piece(last,a,top,bottom)
     const nominal=lx(b)-lx(u),profile=nominal<.77?.65:nominal>1.15?1.35:1
-    const key=[top,upperOnly?'портал':river?'река':'фасад',profile].join('-')
+    const square=zone==='Площадь'
+    const key=[top,upperOnly?'портал':river?'река':square?'главный':'фасад',profile].join('-')
     details.bay(tile,key,f,lx(u),nominal/profile,unit=>{
       for(const [i,[t,v,arch]] of ranges.entries()){
-        windowTrim(unit,0,profile,ly(v),ly(t),ly(t+arch),i===2?-.298:-.255,i===2)
+        windowTrim(unit,0,profile,ly(v),ly(t),ly(t+arch),i===2?-.298:-.255,i===2,square)
         if(i===2&&!river)basementGrille(unit,0,profile)
+        if(square){
+          if(i===2)apron(unit,0,ly(t)+.367,.245,profile*.838,.687,1)
+          else shell(unit,0,ly(t)+.265,.23,profile*(i===0?.621:.74),i===0?.49:.634)
+          if(i!==1)apron(unit,0,ly(v)-.274,.101,profile*.626,.336,-1)
+        }
       }
     })
     let prev=top
@@ -143,7 +157,7 @@ export function palaceWindows(f,x0,x1,u0,u1,top,upperOnly,river,details,pier) {
   piece(last,u1,top,bottom)
 }
 
-function windowTrim(f,x,r,y0,y1,yc,depth,ground) {
+function windowTrim(f,x,r,y0,y1,yc,depth,ground,square) {
   const cream=0xe6dccc,stone=0xc4b5a2
   // The outer moulding rises from the wall, not from the glass.
   for(const s of [-1,1]){
@@ -164,7 +178,7 @@ function windowTrim(f,x,r,y0,y1,yc,depth,ground) {
     }
     f.box(x,y1+.085,.114,.223,.275,.238,0xe4cfaa)
   }
-  windowCrown(f,x,r,y1,ground,y1!==yc)
+  windowCrown(f,x,r,y1,ground,y1!==yc,square)
   if(ground){
     for(const s of [-1,1]){
       const u=x+s*(r+.256)

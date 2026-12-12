@@ -1,4 +1,7 @@
+import { railings, standards } from './column-enclosure.js'
+import { addSquareLanterns } from './squareLanterns.js'
 import { mountColumnStereo } from './column-stereo.js'
+import { pediment,cartouche } from './palace-relief.js'
 import { portico } from './palace-portico.js'
 import { staffSolids } from './staff-solid.js'
 import { entrancePlates, palaceCapital, palaceGate, palaceWindows, portalCeiling, palaceDetails, palaceVault, palaceBalcony } from './realism2.js'
@@ -228,7 +231,7 @@ function dome(f,x,y,z,r,h,col,metal=true) {
   }
 }
 
-function palacePier(f,x,d=.32,r=.51) {
+function palacePier(f,x,d=.32,r=.51,details) {
   // Superimposed orders: ground story and piano nobile with gilt capitals.
   for(const [lo,hi] of [[.1,8.52],[9.2,20.52]]) {
     f.box(x,lo+.36,d,2.38*r,.72,2.23*r,cream)
@@ -240,7 +243,7 @@ function palacePier(f,x,d=.32,r=.51) {
     f.cyl(x,lo+.815,d,r*1.11,.105,cream,r,10,'masonry',true)
     f.cyl(x,lo+.92,d,r,hi-lo-1.63,cream,r*.89,10,'masonry',true)
     f.cyl(x,hi-.71,d,r*.89,.21,shade,r*1.04,10,'masonry',true)
-    palaceCapital(f,x,hi,d,r)
+    palaceCapital(f,x,hi,d,r,details)
     f.box(x,hi-.01,d,2.7*r,.16,2.48*r,cream)
   }
 }
@@ -273,7 +276,7 @@ function palacePortal(f,x,w,details) {
   }
   lineArch(f,x,spring,.36,r,h,.36,cream,24,.34)
   lineArch(f,x,spring,.40,r+.29,h+.29,.095,shade,24,.17)
-  palaceGate(f,x,w,details,palaceCapital)
+  palaceGate(f,x,w,details,(f,x,y,z,r)=>palaceCapital(f,x,y,z,r,details))
 }
 function winterPalace(T,work,building,obstacles) {
   const {frame,flush}=work, root=frame(), rings=building.rings.map(r=>r.map(local))
@@ -361,14 +364,16 @@ function winterPalace(T,work,building,obstacles) {
       const lo=9.2,hi=20.52
       f.box(x,lo+.36,.34,1.14,.72,1.085,cream)
       f.cyl(x,lo+.71,.34,.49,hi-lo-1.19,cream,.434,16,'masonry',true)
-      palaceCapital(f,x,hi,.34,.425)
+      palaceCapital(f,x,hi,.34,.425,details)
       f.box(x,hi,.34,1.28,.179,1.17,cream)
     }
     for(const [y,h,d,c] of [[8.9,.26,.88,shade],[9.13,.20,1.31,cream],[21.21,.38,1.06,shade],[21.65,.32,1.27,cream],[21.91,.17,1.56,cream]])
       f.box(0,y,.31,w,h,d,c)
     balustrade(f,w,true)
     const port=frame(mid,(z+v)/2)
-    details.add('Крыльцо '+left,315,()=>portico(port,b-a,depth,palaceCapital))
+    details.add('Крыльцо '+left,315,()=>portico(port,b-a,depth))
+    pediment(f,centre,4.41,2.411)
+    details.add('Крыльцо '+left,315,()=>cartouche(f,centre,23.224,.58,1.016))
     const half=(b-a)/2+8.7
     obstacles.push([[-half,-depth+.25],[half,-depth+.25],[half,-.39],[-half,-.39]]
       .map(([u,d])=>world([mid+u,(z+v)/2+d])))
@@ -391,7 +396,7 @@ function winterPalace(T,work,building,obstacles) {
       const rect=ranges.find(([lo,hi])=>Math.abs(a[0]-lo)<.2&&Math.abs(b[0]-hi)<.2)
       if(!rect){row(f,w,true);continue}
       run(f,-w/2,w/2,a[0]>89?5:4)
-      palacePier(f,-w/2+.38,.35,.45);palacePier(f,w/2-.38,.35,.45)
+      palacePier(f,-w/2+.38,.35,.45,details);palacePier(f,w/2-.38,.35,.45,details)
       cornice(f,w,true)
     } else {
       const river=outer&&a[1]<-272&&b[1]<-272&&a[0]-b[0]>6
@@ -416,11 +421,15 @@ function winterPalace(T,work,building,obstacles) {
   palacePortal(front,-1.1,8.6,details)
   palaceBalcony(front,details)
   for(const x of [-38.3,-33.5,-28.3,-27.3,-16.2,-14.63,-7.59,-6.02,3.92,5.5,12.41,13.95,25.58,26.6,31.5,37.36])
-    palacePier(front,x,.52,.535)
+    palacePier(front,x,.52,.535,details)
   const central=front.child(-.455,0)
   for(const [y,h,d,c] of [[8.9,.26,.88,shade],[9.13,.20,1.31,cream],[21.21,.38,1.06,shade],[21.65,.32,1.27,cream],[21.91,.17,1.56,cream]])
     central.box(0,y,.31,76.8,h,d,c)
   balustrade(central,76.8,true)
+  for(const x of [-28.27,26.36]){
+    pediment(front,x,3.396,2.374)
+    details.add('Площадь 0',56,()=>cartouche(front,x,23.237,.58,1.009))
+  }
   const clock=front.child(-1.1,.74)
   clock.box(0,22.72,0,14.4,1.59,1.10,mint)
   clock.panel(-7.3,7.3,22.02,23.65,.565,'winter',[429,120,495,132.4])
@@ -494,8 +503,9 @@ export function addPalaceSquare(THREE, scene, project, buildings) {
   const blocks=[footprint("r1453436"),footprint("w309796655"),footprint("r1453435")].filter(Boolean)
   generalStaff(THREE,work,blocks)
   obstacles.push(...blocks.map(b=>b.rings[0]))
-  alexanderColumn(work)
+  alexanderColumn(THREE,work)
   squareLights(work,obstacles)
+  addSquareLanterns(scene,obstacles)
   obstacles.push([[-12.49,-12.29],[-12.2,11.87],[12.63,11.61],[12.34,-12.55]].map(world))
   // The cut-stone pedestals stand proud of the wall, below the bronze.
   for(const s of [-1,1]) {
@@ -722,30 +732,11 @@ function generalStaff(T,work,buildings) {
   }
 }
 
-function candelabrum(f,scale=1) {
-  const patina=0x474137
-  for(const [a,b,r,t] of [[0,.22,.46,.44],[.22,.47,.39,.33],[.47,.76,.32,.25],[.76,1.3,.24,.21],[1.3,1.47,.27,.25],[1.47,4.76,.145,.096],[4.76,4.95,.19,.155],[4.95,6.72,.088,.071]])
-    f.cyl(0,a*scale,0,r*scale,(b-a)*scale,patina,t*scale,12,'metal')
-  for(const [base,count,distance,height] of [[4.46,4,.78,5.08],[4.95,4,1.32,5.76],[6.06,1,0,6.68]])for(let k=0;k<count;k++){
-    const t=k*TAU/count+(count===4&&distance<1?PI/4:0)
-    const x=Math.cos(t)*distance*scale,z=Math.sin(t)*distance*scale
-    if(distance){
-      f.bar([0,base*scale,0],[x,(height-.15)*scale,z],.05*scale,patina)
-      f.bar([x,(height-.15)*scale,z],[x,height*scale,z],.061*scale,patina)
-      f.bar([x*.13,(base+.34)*scale,z*.13],[x*.86,(height-.14)*scale,z*.86],.037*scale,patina)
-    }
-    const y=height*scale
-    f.cyl(x,y-.07*scale,z,.143*scale,.14*scale,bronze,.194*scale,6,'metal')
-    f.cyl(x,y+.07*scale,z,.16*scale,.46*scale,0xe6d7b6,.268*scale,6,'opal')
-    f.cyl(x,y+.53*scale,z,.308*scale,.22*scale,patina,.056*scale,6,'metal')
-    f.cyl(x,y+.73*scale,z,.062*scale,.21*scale,gold,.002*scale,6,'metal')
-    for(let i=0;i<6;i++) {
-      const t=i*TAU/6,dx=Math.sin(t)*scale,dz=Math.cos(t)*scale
-      f.bar([x+dx*.168,y+.05*scale,z+dz*.168],[x+dx*.28,y+.54*scale,z+dz*.28],.017*scale,bronze,'metal',.016*scale,4)
-    }
-  }
-}
-function alexanderColumn(work) {
+function alexanderColumn(T,work) {
+  const centre=new T.Group()
+  centre.name='Александровская колонна / литьё'
+  centre.rotation.y=.011
+  work.origin.add(centre)
   const {frame,flush}=work, f=frame(0,0,-.011)
   const red=0xf5ae99, gray=0x99938c, patina=0x514b44
   // The grey steps, red monolith and cast-bronze mouldings have distinct roughness.
@@ -792,34 +783,9 @@ function alexanderColumn(work) {
       const pt=t=>[t*2.50,8.51+.74*t*t,2.985-.09*t*t]
       g.bar(pt(j/9-1),pt((j+1)/9-1),.124,bronze,'metal',.145,6)
     }
-    // A second, finer inner fence stands inside an outer chain boundary.
-    const fence=g.child(0,7.96)
-    fence.box(0,.15,0,16.22,.30,.40,0x87726b)
-    for(const y of [.40,1.28,1.46])fence.box(0,y,0,16.16,.061,.071,bronze,'metal')
-    for(let i=0;i<69;i++){
-      const x=-7.96+i*15.92/69
-      fence.cyl(x,.31,0,.026,1.22,bronze,.024,5,'metal')
-      if(i%3===0){
-        fence.cyl(x,1.50,0,.083,.237,patina,.009,5,'metal')
-        fence.bar([x,.4,0],[x+.34,1.24,0],.024,patina,'metal',.020,4)
-        fence.bar([x,.4,0],[x-.34,1.24,0],.024,patina,'metal',.020,4)
-      }
-    }
-    for(let i=0;i<8;i++){
-      const x=-7.96+i*1.99
-      fence.box(x,.97,0,.118,1.50,.144,bronze,'metal')
-      fence.ball(x,1.78,0,.104,.158,.104,0x756147,'metal',6)
-    }
-    const chain=g.child(0,12.12)
-    for(let i=0;i<10;i++){
-      const x=-12.12+i*2.424
-      chain.cyl(x,.04,0,.061,.77,bronze,.053,7,'metal')
-      chain.ball(x,.84,0,.092,.10,.092,0x63513c,'metal',6)
-      const point=t=>[x+t*2.424,.71-.245*Math.sin(PI*t),0]
-      for(let j=0;j<5;j++)chain.bar(point(j/5),point((j+1)/5),.016,patina,'metal',.016,4)
-    }
   }
-  for(const [x,z] of [[-10.83,-10.81],[11.07,-10.98],[11.13,10.12],[-10.58,10.0]]) candelabrum(frame(x,z))
+  railings(centre,frame)
+  standards(centre,frame)
   flush('Александровская колонна')
 }
 
@@ -838,14 +804,9 @@ function pedestalRelief(f,side) {
   }
 }
 function squareLights(work,obstacles) {
-  // OSM street_lamp n11126126049 through n11126126073; keep the lamp axes
-  // separate from the photographic sources since they need parallax.
-  const pts=[[30.13,113.79],[61.06,106.11],[83.81,89.47],[99.97,61.21],
-    [102.85,24.91],[102.85,-13.52],[158.18,-71.38],[136.48,-54.88],
-    [115.11,-38.63],[170.29,-130.53],[138.95,-108.01],[108.85,-85.86],
-    [83.77,-91.95],[63.72,-119.32],[46.29,-142.97],[-85.32,-50.69],
-    [-65.53,-65.35],[-45.03,-80.21],[-25.91,-94.13],[-11.66,-104.39],
-    [16.38,-124.52],[30.21,-137.39],[-98.07,-41.66],[-125.84,-21.31],[-137.54,-13.00]]
+  // Leave n11126126055–60 on the two side streets unchanged.
+  const pts=[[158.18,-71.38],[136.48,-54.88],[115.11,-38.63],
+    [170.29,-130.53],[138.95,-108.01],[108.85,-85.86]]
   const iron=0x323532
   for(const [x,z] of pts) {
     const f=work.frame(...local([x,z]))

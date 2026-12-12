@@ -1,3 +1,4 @@
+import { registerGuard } from './guard.js'
 import { registerSinger } from './singer.js'
 import { registerBank } from './nevsky-bank.js'
 import { addKotomin } from './kotomin.js'
@@ -31,61 +32,6 @@ function row(f,n,bottom,top,lo,hi,width,opts={}) {
       head:typeof head==='function'?head(i):head,door,trim,sash,bars,rows})
     if(!bottom&&!door)f.band(-.12,Math.min(.72,H*lo*.71),.101,base,a,c)
   })
-}
-
-function guard(f,central=false){
-  const {H,L}=f
-  if(central){
-    const lower=L*.215
-    // Two-story entrance portals at the ends flank seven paired lower lights.
-    for(const a of [0,L-lower]){
-      const x=a+lower*.5
-      f.opening(a,a+lower,0,H*.433,{width:3.34,bottom:0,top:4.22,door:true,recess:.57})
-      f.block(f.finish,x-1.82,x+1.82,5.1,8.35,0,.135,bone)
-      for(const s of [-1,1]){
-        f.block(f.finish,x+s*.86-.63,x+s*.86+.63,5.28,8.08,.12,.143,iron)
-        f.column(x+s*2.18,0,8.97,.41,.175)
-      }
-      f.band(-.12,1.02,.16,base,a,x-2.66)
-      f.band(-.12,1.02,.16,base,x+2.66,a+lower)
-      for(const sign of [-1,1]){
-        const ax=x+sign*4.58
-        f.block(f.finish,ax-.064,ax+.064,1.86,8.52,0,.115,bone)
-        for(let i=0;i<5;i++)f.rosette(ax,2.1+i*1.34,.31,.12,bone,8)
-        f.block(f.detail,x+sign*.86-.05,x+sign*.86+.05,5.26,8.12,.14,.218,bone)
-      }
-      f.band(6.83,.08,.19,bone,x-1.71,x+1.71)
-      f.band(4.32,.42,.49,white,x-2.85,x+2.85)
-      f.cornice(9.29,.87,x-3.13,x+3.13)
-    }
-    const w=(L-2*lower)/7
-    sequence(7,i=>{
-      const a=lower+i*w
-      for(const [y0,y1,lo,hi] of [[0,.238,.086,.211],[.238,.433,.289,.394]]){
-        f.opening(a,a+w,H*y0,H*y1,{width:w*.4,bottom:H*lo,top:H*hi,rows:2})
-      }
-      f.band(-.11,1.02,.16,base,a,a+w)
-      if(i){
-        const x=a
-        f.block(f.detail,x-.17,x+.17,1.65,8.86,0,.047,bone)
-        for(const y of [2.4,4.52,6.57,8.51])f.rosette(x,y,.345,.068,white)
-      }
-    })
-    row(f,11,.433,.69,.478,.646,.414,{offset:L*.068,rows:3})
-    row(f,11,.69,1,.731,.821,.406,{offset:L*.068,rows:2})
-    sequence(12,i=>f.column(L*(.068+.864*i/11),.433*H,.862*H,.824,.265))
-    f.band(H*.411,.535,1.37)
-    f.band(H*.404,.13,.92,bone)
-    f.band(H*.858,.59,.923)
-    f.cornice(H-.91,1.44)
-  }else{
-    const n=Math.max(2,Math.round(L/4.2))
-    row(f,n,0,.238,.07,.208,.47)
-    row(f,n,.238,.433,.285,.394,.43)
-    row(f,n,.433,.685,.476,.64,.45,{head:'cap'})
-    row(f,n,.685,1,.735,.824,.45)
-  }
-  f.band(H*.416,.156,.286,bone);f.band(H*.681,.09,.156);f.cornice(H,1.12)
 }
 
 function hermitage(f,style){
@@ -376,8 +322,7 @@ export function addFrontages(T,scene,project,buildings) {
       face.build()
     }
   }
-  register('w41289421',24.2,4,'#e1c283','Штаб Гвардейского корпуса',[
-    [12,11,guard,true],[14,13,guard],[10,9,guard],[11,10,guard],[13,12,guard],[9,6,guard]])
+  registerGuard(register,byId,scene,stats)
   register('r1067948',22.4,3,'#acc398','Малый Эрмитаж',[
     [5,4,hermitage,'south'],[15,14,hermitage,'north']])
   register('r270634',23.6,3,'#d7ad79','Большой Эрмитаж',[[0,15,hermitage,'great']])

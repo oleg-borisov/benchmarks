@@ -16,6 +16,7 @@ import {
 import { flights } from '../src/embankment.js'
 import { buildBridge } from '../src/bridge.js'
 import { assemble } from '../src/capture/index.js'
+import { cinemaCourt } from '../src/capture/cinema-court.js'
 import { buildLife } from '../src/life.js'
 import { buildPlaces } from '../src/places.js'
 import { traffic } from '../src/traffic.js'
@@ -186,4 +187,29 @@ test('Culling bridge posts behind a moving low-grade camera is fully reversible'
     moving = measure(true)
   assert.ok(moving > 0 && moving < full)
   assert.equal(measure(false), full)
+})
+
+test('Победа: actual footways, seven steps, cross-terrace returns and wall barriers', () => {
+  const court = cinemaCourt(map, land),
+    mid = (court.left + court.right) / 2
+  const stops = [
+    [mid, 19.5],
+    [mid, 2.73],
+    [mid, 19.5],
+    [mid, 5.3],
+    [-2.65, 5.3],
+    [2 * mid + 2.65, 5.3],
+    [mid, 5.3],
+  ]
+  const p = route.start({ id: 'площадка', at: court.at(...stops[0]), aim: court.at(...stops[1]), tilt: 0 })
+  for (const step of stops.slice(1)) {
+    const [x, z] = court.at(...step)
+    route.move(p, x - p.x, z - p.z)
+    assert.ok(
+      Math.hypot(p.x - x, p.z - z) < 0.001,
+      'Blocked at ' + court.local(p.x, p.z) + ' heading to ' + step,
+    )
+  }
+  for (const u of [3, 2 * mid - 3]) assert.equal(route.locate(...court.at(u, 9)), null)
+  assert.equal(route.locate(...court.at(mid, 1.2)), null)
 })

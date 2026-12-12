@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { buildCinema, cinemaCoverage } from './cinema.js'
 
 // Survey grid: coordinates marked in each source photo at a working width
 // of 710 px, before any projection. Corners are TL, TR, BR, BL. "datum"
@@ -1217,7 +1218,6 @@ const controls = {
       [5.43, 7.896, 1.16, [0.032, 0.094, 0.155, 0.22, 0.278, 0.394, 0.47], -0.213],
     ],
   },
-  22: { hall: true },
   '24-26': {
     bands: [
       [0, 0.22, 0.324],
@@ -1461,201 +1461,6 @@ function bridgeStair({ sheet, pt, patch, w }) {
   for (const s of [0.503, 0.747, 0.992]) patch(s, s + 0.007, 8.63, 11.02, 1.17, 0.77)
 }
 
-// Geometrical cross-section of the cinema. The 2008 picture observes the
-// stair risers, the underside of the arch, the rolled mouldings and five
-// complete column shafts. Other shafts are obscured or out of frame. The
-// photographed parts of the columns are mapped to their *front hemisphere*,
-// not pasted as a second row over a copy of the same wall.
-function victory({ sheet, pt, w, patch, masked }) {
-  const center = 0.555,
-    r = 0.123,
-    L = center - r,
-    R = center + r
-  const spring = -0.39,
-    apex = -8.467,
-    at = (x) => apex + Math.abs(x - center) * (x < center ? 14.18 : 18.23)
-  const arch = (x) => spring - 4.19 * Math.sqrt(Math.max(0, 1 - ((x - center) / r) ** 2))
-  const lip = 1.366,
-    depth = -1.173,
-    floor = 8.069
-  const bs = [0, 0.232, 0.478, 0.735, 1.078]
-  for (const [left, right] of [
-    [0, L],
-    [R, 1],
-  ]) {
-    const row = left === 0 ? [0, 0.082, 0.182, 0.284, 0.39, L] : [R, 0.779, 0.884, 0.978, 1]
-    for (let i = 1; i < row.length; i++) {
-      const l = row[i - 1],
-        s = row[i]
-      sheet.poly([pt(l, at(l), lip), pt(l, 1.779, lip), pt(s, 1.779, lip), pt(s, at(s), lip)])
-      sheet.poly([pt(l, at(l), lip), pt(s, at(s), lip), pt(s, at(s), depth), pt(l, at(l), depth)], 0.47)
-      sheet.poly([pt(l, 1.779, lip), pt(s, 1.779, lip), pt(s, 1.779, depth), pt(l, 1.779, depth)], 0.51)
-    }
-    for (let i = 0; i < bs.length - 1; i++) {
-      const a = bs[i],
-        b = bs[i + 1],
-        d = lip + 0.055 + (i % 2 ? 0.052 : 0.18)
-      patch(left, right, a, b, d)
-      sheet.poly([pt(left, b, d), pt(left, b, lip), pt(right, b, lip), pt(right, b, d)], 0.57)
-      sheet.poly([pt(left, a, d), pt(left, a, lip), pt(right, a, lip), pt(right, a, d)], 0.85)
-    }
-  }
-  for (let i = 0; i < 32; i++) {
-    const a = L + (i * (R - L)) / 32,
-      b = L + ((i + 1) * (R - L)) / 32
-    const y = arch(a),
-      k = arch(b)
-    sheet.poly([pt(a, at(a), lip), pt(a, y, lip), pt(b, k, lip), pt(b, at(b), lip)])
-    sheet.poly([pt(a, at(a), lip), pt(b, at(b), lip), pt(b, at(b), depth), pt(a, at(a), depth)], 0.52)
-    // The soffit and the keeper of the inside fanlight have separate
-    // control points in the source; no tiling across the vault.
-    const ah = 0.565 + (a - center) * 0.622,
-      bh = 0.565 + (b - center) * 0.622
-    const endA = 0.829 + (y - spring) * 0.665,
-      endB = 0.829 + (k - spring) * 0.665
-    const ta = pt(a, y, depth, ah, endA),
-      tb = pt(b, k, depth, bh, endB)
-    sheet.poly([pt(a, y, lip), pt(b, k, lip), tb, ta], 0.79)
-    sheet.poly([ta, tb, pt(b, 1.16, depth, bh, 1.16), pt(a, 1.16, depth, ah, 1.16)])
-    const rim = [
-      pt(a, y - 0.296, lip + 0.095),
-      pt(a, y, lip + 0.095),
-      pt(b, k, lip + 0.095),
-      pt(b, k - 0.296, lip + 0.095),
-    ]
-    sheet.poly(rim)
-    sheet.poly([rim[1], pt(a, y, lip), pt(b, k, lip), rim[2]], 0.84)
-  }
-  for (const [x, tx] of [
-    [L, 0.489],
-    [R, 0.642],
-  ]) {
-    sheet.poly(
-      [pt(x, spring, lip), pt(x, 1.78, lip), pt(x, 1.78, depth, tx, 1.78), pt(x, spring, depth, tx, 0.829)],
-      0.83,
-    )
-    sheet.poly(
-      [pt(x, 1.78, lip), pt(x, floor, lip), pt(x, floor, depth, tx, floor), pt(x, 1.78, depth, tx, 1.78)],
-      0.78,
-    )
-  }
-  const store = (a, b, y, z, d = depth) => {
-    const u = (x) => 0.565 + (x - center) * 0.622
-    sheet.poly([pt(a, y, d, u(a), y), pt(b, y, d, u(b), y), pt(b, z, d, u(b), z), pt(a, z, d, u(a), z)])
-  }
-  store(L, R, 1.16, 4.212)
-  store(L, R, 4.212, 4.55, depth + 0.22)
-  store(L, R, 4.55, floor)
-  sheet.poly(
-    [pt(L, 4.55, depth + 0.22), pt(R, 4.55, depth + 0.22), pt(R, 4.55, depth), pt(L, 4.55, depth)],
-    0.56,
-  )
-  sheet.poly(
-    [pt(L, 4.212, depth + 0.22), pt(R, 4.212, depth + 0.22), pt(R, 4.212, depth), pt(L, 4.212, depth)],
-    0.8,
-  )
-  const axes = [0.014, 0.104, 0.196, 0.291, 0.402, 0.69, 0.78, 0.874, 0.955]
-  const shaft = 0.573
-  // A soft ramp between adjacent *wall tones* bridges the unseen strips
-  // behind pillars. No duplicate photographed column on the rear plane.
-  // This is inferred paint only; openings and ornaments are never cloned.
-  for (const [lo, hi] of [
-    [0, L],
-    [R, 1],
-  ]) {
-    let edge = lo
-    for (const axis of axes.filter((x) => x > lo && x < hi)) {
-      const trim = Math.max(lo, axis - 0.0181),
-        end = Math.min(axis + 0.0181, hi)
-      if (trim > edge) patch(edge, trim, 1.779, floor, depth, 0.89)
-      const ramp = (x, y, t) => {
-        const a = pt(x, y, depth, Math.max(lo + 0.006, trim - 0.005), y)
-        const b = pt(x, y, depth, Math.min(hi - 0.004, end + 0.005), y)
-        return [...a, ...b.slice(3), t]
-      }
-      sheet.poly([ramp(trim, 1.779, 0), ramp(end, 1.779, 1), ramp(end, floor, 1), ramp(trim, floor, 0)], 0.79)
-      edge = end
-    }
-    if (edge < hi) patch(edge, hi, 1.779, floor, depth, 0.89)
-  }
-  for (const x of axes) {
-    const profile = [
-      [1.778, 0.723],
-      [1.899, 0.726],
-      [2.043, 0.646],
-      [2.181, 0.508],
-      [2.291, 0.494],
-      [7.812, shaft],
-      [7.916, 0.621],
-      [floor, 0.644],
-    ]
-    for (let i = 1; i < profile.length; i++)
-      for (let j = 0; j < 20; j++) {
-        const vertex = (k, c) => {
-          const t = (c * Math.PI) / 10,
-            [y, radius] = profile[k]
-          const s = x + (radius * Math.cos(t)) / w
-          const norm = lip - 0.59 + radius * Math.sin(t)
-          return j < 10 ? pt(s, y, norm) : masked(s, y, norm)
-        }
-        sheet.poly(
-          [vertex(i - 1, j), vertex(i, j), vertex(i, j + 1), vertex(i - 1, j + 1)],
-          j < 10 ? 0.814 + 0.178 * Math.sin(((j + 0.5) * Math.PI) / 10) : 0.32,
-        )
-      }
-  }
-  // So the portico remains a real volume when viewed past its outer edges.
-  for (const x of [0, 1]) {
-    sheet.poly([pt(x, at(x), lip), pt(x, 1.78, lip), pt(x, 1.78, depth), pt(x, at(x), depth)], 0.72)
-    sheet.poly(
-      [masked(x, 0, depth), masked(x, at(x), depth), masked(x, at(x), -3.1), masked(x, 0, -3.1)],
-      0.83,
-    )
-    sheet.poly(
-      [masked(x, 0, -3.1), masked(x, at(x), -3.1), masked(center, apex, -3.1), masked(center, 0, -3.1)],
-      0.81,
-    )
-    sheet.poly(
-      [
-        masked(x, at(x), depth),
-        masked(center, apex, depth),
-        masked(center, apex, -3.1),
-        masked(x, at(x), -3.1),
-      ],
-      0.44,
-    )
-  }
-  sheet.poly([pt(0, floor, depth), pt(1, floor, depth), pt(1, floor, 1.75), pt(0, floor, 1.75)], 0.88)
-  for (let i = 0; i < 9; i++) {
-    const y = floor + i * 0.164,
-      d = 1.75 + i * 0.268,
-      ty = 8.55 + i * 0.402
-    sheet.poly(
-      [
-        pt(0, y, d, 0, ty),
-        pt(1, y, d, 1, ty),
-        pt(1, y, d + 0.268, 1, ty + 0.214),
-        pt(0, y, d + 0.268, 0, ty + 0.214),
-      ],
-      0.89,
-    )
-    sheet.poly(
-      [
-        pt(0, y, d + 0.268, 0, ty + 0.214),
-        pt(1, y, d + 0.268, 1, ty + 0.214),
-        pt(1, y + 0.164, d + 0.268, 1, ty + 0.402),
-        pt(0, y + 0.164, d + 0.268, 0, ty + 0.402),
-      ],
-      0.74,
-    )
-    for (const x of [0, 1])
-      sheet.poly(
-        [masked(x, y, d), masked(x, y, d + 0.268), masked(x, 10.99, d + 0.268), masked(x, 10.99, d)],
-        0.69,
-      )
-  }
-}
-
 const intersect = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u)
 const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -1817,11 +1622,6 @@ function wall(photo, cut, material, base, finish, top, land) {
   const masked = (s, y, d = 0) => [...pt(s, y, d).slice(0, 3), -1, -1, 1]
   if (cut?.gate) {
     passage({ sheet, pt, masked, w, photo, floor, circles: material.circles })
-    sheet.emit(material.group, photo.label, material.map, material.map ? 0xffffff : material.fallback)
-    return { gl, gr, w, extra }
-  }
-  if (cut?.hall) {
-    victory({ sheet, pt, w, patch, masked })
     sheet.emit(material.group, photo.label, material.map, material.map ? 0xffffff : material.fallback)
     return { gl, gr, w, extra }
   }
@@ -2020,13 +1820,6 @@ function buildBody(p, h, segments, tint, top, land, group, number) {
     }
   }
   const ring = p.map((v) => v.slice())
-  if (number === '22') {
-    // Stop the neutral roof behind, not through, the projected fanlight.
-    const ax = p[2][0] - p[0][0],
-      az = p[2][1] - p[0][1],
-      d = length(p[2], p[0])
-    for (const i of [0, 1, 2]) ring[i] = [p[i][0] + (az * 1.28) / d, p[i][1] - (ax * 1.28) / d]
-  }
   if (number === '17') ring.splice(6, 1, intersect(p[6], p[5], 0.071), intersect(p[0], p[6], 0.87))
   const roof = new Surface()
   const closeRoof = (poly, level) => {
@@ -2187,6 +1980,7 @@ function register([id, number, h, tint, segments]) {
     license: 'ODbL 1.0',
     role: 'geometry',
   })
+  if (number === '22') return cinemaCoverage(id, sources)
   return {
     id,
     name: 'Улица Ленина · ' + number,
@@ -2218,7 +2012,13 @@ function register([id, number, h, tint, segments]) {
 
 export const coverage = records.map(register)
 
-export async function build({ map, land, baseURL = './lenina-capture/', quality = 'balanced' }) {
+export async function build({
+  map,
+  land,
+  baseURL = './lenina-capture/',
+  quality = 'balanced',
+  textures: finishes,
+}) {
   const group = new T.Group()
   group.name = 'Ленина · фотопроекция'
   const loader = new T.TextureLoader()
@@ -2278,8 +2078,10 @@ export async function build({ map, land, baseURL = './lenina-capture/', quality 
     model.name = 'Ленина, ' + number
     const [l, r] = segments[0].edge
     const elevation = (land.ground(...p[l]) + land.ground(...p[r])) / 2
-    buildBody(p, h, segments, tint, elevation + h, land, model, number)
-    for (const seg of segments) {
+    if (number === '22') {
+      buildCinema({ group: model, p, elevation, map: textures['22'], finishes })
+    } else buildBody(p, h, segments, tint, elevation + h, land, model, number)
+    for (const seg of number === '22' ? [] : segments) {
       const [a, b] = seg.edge.map((i) => p[i])
       const [u, v] = seg.span || [0, 1]
       const start = seg.angle ? intersect(a, b, 0.87) : intersect(a, b, u)
@@ -2325,7 +2127,8 @@ export async function build({ map, land, baseURL = './lenina-capture/', quality 
           land,
         )
       }
-    for (const m of model.children) shades.push([m.material, m.material.color.clone()])
+    for (const m of model.children)
+      if (m.material.isMeshBasicMaterial) shades.push([m.material, m.material.color.clone()])
     group.add(model)
     replaces.push(id)
   }
@@ -2341,6 +2144,7 @@ export async function build({ map, land, baseURL = './lenina-capture/', quality 
       fullSize.length = 0
     }
     if (lastDusk === dusk) return
+    for (const model of group.children) model.userData.setDusk?.(dusk)
     for (const [m, c] of shades) m.color.copy(c).multiplyScalar(dusk ? 0.23 : 1)
     lastDusk = dusk
   }

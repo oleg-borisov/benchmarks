@@ -212,6 +212,7 @@ def test(browser, url, mobile, folder):
         p.locator("#sources [data-settings]").click()
     p.locator("#panel [data-map]").click()
     assert snap()["mode"] == "atlas" and p.locator("#locations button").count() == 8
+    assert "2020–2021" in p.locator("#locations button").nth(2).inner_text()
     shoot("map")
     for place in [6] if mobile else [6, 2, 5, 0, 7, 4, 1, 3]:
         if snap()["mode"] != "atlas":
@@ -298,7 +299,10 @@ def evidence(browser, url, folder):
         p.locator("#photo").click()
         assert p.locator("#wipe").input_value() == "100"
         p.goto(url + "sources.html#photographic-coverage")
-        assert p.locator("section[id$=-capture]").count() == 9
+        assert p.locator("section[id$=-capture]").count() == 10
+        assert "2020–2021" in p.locator("#cinema-capture").inner_text()
+        assert "08:15" in p.locator("#cinema-validation").inner_text()
+        assert p.locator("#cinema-validation video, #cinema-validation iframe").count() == 0
         assert p.locator("#photographic-coverage").count() == 1
         assert p.evaluate("document.body.scrollWidth <= innerWidth")
         assert p.locator('#square-capture a[href*="curid=137918378"]').count() >= 1

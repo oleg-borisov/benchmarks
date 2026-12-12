@@ -1,3 +1,4 @@
+import { cinemaCourt } from './capture/cinema-court.js'
 import { flights, stepLevel } from './embankment.js'
 import {
   ALEX,
@@ -17,7 +18,13 @@ import { medians } from './surface.js'
 export const stops = [
   { id: 'lenina', title: 'Улица Ленина', at: [-420.55, -72], aim: [-430.5, -125], tilt: 0.094 },
   { id: 'square', title: 'Площадь Ленина', at: [-465.4, -485.8], aim: [-508.4, -442.6], tilt: 0.079 },
-  { id: 'cinema', title: 'Кинотеатр «Победа»', at: [-428.3, -149], aim: [-407.4, -152.8], tilt: 0.237 },
+  {
+    id: 'cinema',
+    title: 'Кинотеатр «Победа» · 2020–2021',
+    at: [-428.3, -149],
+    aim: [-407.4, -152.8],
+    tilt: 0.237,
+  },
   {
     id: 'alexander',
     title: 'Александровский мост',
@@ -67,7 +74,7 @@ export function stoops(map, solids, captured = false) {
       right = len - margin
     solids.poly([pt(left, 0), pt(right, 0), pt(right, depth), pt(left, depth)])
   }
-  face('w115951078', 0, 2, 4.36)
+  face('w115951078', 0, 2, captured ? 2.28 : 4.36)
   face('w1137582717', 5, 4, 1.695)
   face('w1137582717', 5, 4, 3.165, 1.65, 3.52)
   face('r1393157', 15, 14, 0.62)
@@ -93,6 +100,7 @@ export function stoops(map, solids, captured = false) {
 
 export function nav(land, solids, bridge, cathedral, otherSpans = [], map = null) {
   const stairProfiles = map && land.captured ? flights(map, land) : []
+  const cinema = map && land.captured ? cinemaCourt(map, land) : null
   const theatre = map && land.captured ? map.buildings.find((o) => o.id === 'w96769886')?.p : null
   const forecourt = (x, z) => {
     if (!theatre) return null
@@ -165,6 +173,11 @@ export function nav(land, solids, bridge, cathedral, otherSpans = [], map = null
       }
     }
     if (land.wet(x, z) || land.shore(x, z) < 0.46 || blocked(x, z, radius)) return null
+    const insideCourt = cinema?.height(x, z)
+    if (insideCourt != null) {
+      if (previous && Math.abs(y0 - insideCourt) > 0.4) return null
+      return { y: insideCourt, area: 'land' }
+    }
     const y = forecourt(x, z) ?? stepLevel(stairProfiles, x, z) ?? land.ground(x, z)
     if (previous && Math.abs(y0 - y) > 0.4) return null
     if (z < 123 && z > -434) {

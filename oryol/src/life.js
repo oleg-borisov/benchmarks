@@ -1,3 +1,4 @@
+import { cinemaCourt } from './capture/cinema-court.js'
 import { fromRiver, toRiver, roadEdge } from './riverFrame.js'
 import * as T from 'three'
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js'
@@ -403,6 +404,7 @@ export function buildLife(scene, map, land, solids, tex, view) {
       shade(x, z, 1.3, 0.09)
     }
   }
+  if (land.captured) cinemaCourt(map, land)?.construct(scene, solids, trees, tex, view)
   // The headless route verifier needs the same deterministic placement and solids.
   if (!scene) return { treeCount: trees.length }
   const small = new T.Group()

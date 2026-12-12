@@ -10,6 +10,8 @@ const slugs = [
   'bank-capture',
   'rail-capture',
   'lenina-capture',
+  'cinema-capture',
+  'cinema-validation',
   'square-capture',
   'cathedral-capture',
   'yubileyny-capture',
